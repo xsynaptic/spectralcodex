@@ -1,6 +1,8 @@
 {
 	"name": "@xsynaptic/spectralcodex",
 	"version": "7.36.0",
+	"private": true,
+	"description": "Astro source for spectralcodex.com, a geospatial digital garden documenting historical sites and abandoned places in Taiwan and East Asia",
 	"scripts": {
 		"build": "astro check && astro build",
 		"check": "lefthook run check",
@@ -86,7 +88,7 @@
 		"@xsynaptic/analytics": "^0.1.1",
 		"@xsynaptic/astro-build-logger": "^1.2.0",
 		"@xsynaptic/astro-image-loader": "^1.4.1",
-		"@xsynaptic/astro-image-pipeline": "^0.16.0",
+		"@xsynaptic/astro-image-pipeline": "^0.17.0",
 		"@xsynaptic/astro-pagefind": "^0.3.0",
 		"@xsynaptic/astro-scripts": "^0.17.0",
 		"@xsynaptic/astro-sitemap-lastmod": "^0.3.1",

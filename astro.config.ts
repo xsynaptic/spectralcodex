@@ -197,7 +197,7 @@ export default defineConfig({
 				webp: { quality: imageQualityByFormat.webp },
 			},
 			mediaPath: contentMediaPath,
-			placeholders: { pixels: 250, quality: 10, saturation: 1.2 },
+			placeholders: { pixels: 200, saturation: 1.2, webp: { quality: 30 } },
 			storePath: getCachePaths(customCachePath).imagesPath,
 		}),
 		compressor({
