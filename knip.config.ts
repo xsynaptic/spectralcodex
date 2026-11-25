@@ -25,7 +25,6 @@ export default {
 			ignoreBinaries: ['check-content-demo', 'fix-content-demo'],
 		},
 		'packages/scripts': {
-			ignoreBinaries: ['ssh-add'],
 			ignoreDependencies: [
 				'@fontsource/.+', // loaded dynamically via require.resolve in og-image
 			],
