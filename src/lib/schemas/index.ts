@@ -8,7 +8,7 @@ const titleCharacterLength = 80;
 export const TitleSchema = z
 	.string()
 	.max(titleCharacterLength, {
-		message: `Titles must be ${String(titleCharacterLength)} characters or fewer.`,
+		error: `Titles must be ${String(titleCharacterLength)} characters or fewer.`,
 	})
 	.transform((value) => refineTypography(value).trim());
 
@@ -22,7 +22,7 @@ function isNotFutureDate(date: Date) {
 // YAML parses `YYYY-MM-DD` and `YYYY-MM-DD HH:mm:ss` into UTC dates
 // A time without seconds remains a string and will fail this check
 export const DateSchema = z.date().refine(isNotFutureDate, {
-	message: 'Dates must not be in the future.',
+	error: 'Dates must not be in the future.',
 });
 
 const DateValueSchema = z

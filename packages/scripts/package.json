@@ -31,7 +31,7 @@
 		"webmentions": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/webmentions/index.ts"
 	},
 	"devDependencies": {
-		"@duckdb/node-api": "2.0.0-r.1",
+		"@duckdb/node-api": "2.0.1-r.1",
 		"@fontsource/lora": "^5.3.0",
 		"@fontsource/noto-serif-tc": "^5.3.1",
 		"@fontsource/noto-serif-thai": "^5.3.0",
@@ -55,8 +55,8 @@
 		"@types/geojson": "^7946.0.16",
 		"@types/sanitize-html": "^2.16.2",
 		"@xsynaptic/astro-image-pipeline": "^0.17.0",
-		"@xsynaptic/astro-scripts": "^0.17.0",
-		"@xsynaptic/unified-tools": "^5.1.5",
+		"@xsynaptic/astro-scripts": "^0.18.0",
+		"@xsynaptic/unified-tools": "^5.1.6",
 		"astro": "^7.4.13",
 		"better-sqlite3": "^13.2.0",
 		"chalk": "^6.0.1",
@@ -64,15 +64,15 @@
 		"geokdbush": "^2.1.0",
 		"kdbush": "^4.1.0",
 		"p-limit": "^7.3.3",
-		"remeda": "^2.62.3",
+		"remeda": "^2.62.4",
 		"sanitize-html": "^2.18.2",
 		"satteri": "^0.11.7",
-		"sharp": "0.35.5",
+		"sharp": "0.35.6",
 		"svgo": "^4.1.0",
 		"takumi-js": "^2.22.1",
 		"tsx": "^4.23.15",
 		"usearch": "^2.26.5",
-		"vitest": "^4.1.12",
+		"vitest": "^5.1.2",
 		"zod": "^4.6.7",
 		"zx": "^8.8.5"
 	}

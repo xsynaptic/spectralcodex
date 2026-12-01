@@ -10,17 +10,6 @@ minimumReleaseAgeExclude:
   - '@xsynaptic/*'
   - '@astrojs/*'
   - astro
-  - '@typescript-eslint/eslint-plugin@8.72.1'
-  - '@typescript-eslint/parser@8.72.1'
-  - '@typescript-eslint/project-service@8.72.1'
-  - '@typescript-eslint/scope-manager@8.72.1'
-  - '@typescript-eslint/tsconfig-utils@8.72.1'
-  - '@typescript-eslint/type-utils@8.72.1'
-  - '@typescript-eslint/types@8.72.1'
-  - '@typescript-eslint/typescript-estree@8.72.1'
-  - '@typescript-eslint/utils@8.72.1'
-  - '@typescript-eslint/visitor-keys@8.72.1'
-  - typescript-eslint@8.72.1
 
 # TypeScript 7 native binaries for fallow's type-aware mode, which this project does not use
 ignoredOptionalDependencies:

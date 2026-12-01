@@ -52,7 +52,7 @@ export const locations = defineCollection({
 		})
 		.strict()
 		.refine((data) => data.override === undefined || data.hideGeometry === true, {
-			message: 'An Override requires `hideGeometry: true`',
+			error: 'An Override requires `hideGeometry: true`',
 			path: ['override'],
 		}),
 });

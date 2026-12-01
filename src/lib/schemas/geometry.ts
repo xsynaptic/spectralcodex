@@ -62,5 +62,5 @@ export const GeometryPointsSchema = z.strictObject({
 
 export const GeometryPointsArraySchema = GeometryPointsSchema.array().refine(
 	(points) => points.length < 2 || points.every((point) => point.title !== undefined),
-	{ message: 'Every Point of a Location with several needs a `title`' },
+	{ error: 'Every Point of a Location with several needs a `title`' },
 );

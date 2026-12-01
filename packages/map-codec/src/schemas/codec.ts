@@ -97,7 +97,7 @@ const sourceCodec = createFieldCodec(sourceFields, {
 const MapPopupImagePathSchema = z
 	.string()
 	.refine((path) => !path.startsWith('/') && !path.includes('://'), {
-		message: 'Popup image paths are relative to the image base URL',
+		error: 'Popup image paths are relative to the image base URL',
 	});
 
 const popupCodec = createFieldCodec(popupFields, {
@@ -208,7 +208,7 @@ export const MapDirectorySchema = z.codec(
 	z
 		.partialRecord(z.enum(mapDirectoryColumnKeys), z.array(z.unknown()))
 		.refine((columns) => new Set(Object.values(columns).map((column) => column.length)).size <= 1, {
-			message: 'Every directory column must hold one value per row',
+			error: 'Every directory column must hold one value per row',
 		})
 		.refine(
 			(columns) =>
@@ -216,7 +216,7 @@ export const MapDirectorySchema = z.codec(
 					columns[mapSourceKeys.backlinks],
 					Object.values(columns).at(0)?.length ?? 0,
 				),
-			{ message: 'Every Backlink must be the index of a directory row' },
+			{ error: 'Every Backlink must be the index of a directory row' },
 		),
 	z.array(MapSourceItemSchema),
 	{
