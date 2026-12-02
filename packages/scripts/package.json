@@ -57,7 +57,7 @@
 		"@xsynaptic/astro-image-pipeline": "^0.17.0",
 		"@xsynaptic/astro-scripts": "^0.18.0",
 		"@xsynaptic/unified-tools": "^5.1.6",
-		"astro": "^7.4.13",
+		"astro": "^7.4.14",
 		"better-sqlite3": "^13.2.0",
 		"chalk": "^6.0.1",
 		"d3-geo": "^3.1.2",
