@@ -1,6 +1,7 @@
 import { trackMap } from '@spectralcodex/react-map-component/track';
 
 import type { AtlasSheetRest } from '#lib/atlas/atlas-layout-factory.ts';
+import type { SheetDrag } from '#lib/atlas/atlas-sheet.ts';
 
 import { atlasSheetAttribute, atlasSheetRest } from '#lib/atlas/atlas-constants.ts';
 import { getSheetStepRest, getSheetTapRest } from '#lib/atlas/atlas-sheet-factory.ts';
@@ -33,13 +34,17 @@ function getTapRest() {
 	return getSheetTapRest({ from: readSheetRest(), preferred: readPreferredSheetRest() });
 }
 
+interface SheetPress {
+	drag: SheetDrag;
+	fromX: number;
+	fromY: number;
+	isDragged: boolean;
+	pointerId: number;
+}
+
 class AtlasSheetHandle extends HTMLElement {
 	#abortController: AbortController | undefined;
-	#drag: ReturnType<typeof grabSheet>;
-	#fromX = 0;
-	#fromY = 0;
-	#isDragged = false;
-	#pointerId: number | undefined;
+	#press: SheetPress | undefined;
 
 	connectedCallback() {
 		const button = this.querySelector('button');
@@ -101,7 +106,7 @@ class AtlasSheetHandle extends HTMLElement {
 
 	// Chromium hit-tests a moving press again and drags the link now under it, which cancels the pointer
 	#handleDragStart = (event: DragEvent) => {
-		if (this.#pointerId !== undefined) event.preventDefault();
+		if (this.#press) event.preventDefault();
 	};
 
 	#handleKeyDown = (event: KeyboardEvent) => {
@@ -114,45 +119,46 @@ class AtlasSheetHandle extends HTMLElement {
 	};
 
 	#handlePointerDown = (event: PointerEvent) => {
-		if (this.#pointerId !== undefined || event.button !== 0) return;
+		if (this.#press || event.button !== 0) return;
 		if (!(event.currentTarget instanceof Element)) return;
 
 		const drag = grabSheet();
 
 		if (!drag) return;
 
-		this.#drag = drag;
-		this.#pointerId = event.pointerId;
-		this.#fromX = event.clientX;
-		this.#fromY = event.clientY;
-		this.#isDragged = false;
+		this.#press = {
+			drag,
+			fromX: event.clientX,
+			fromY: event.clientY,
+			isDragged: false,
+			pointerId: event.pointerId,
+		};
 
 		event.currentTarget.setPointerCapture(event.pointerId);
 	};
 
 	#handlePointerEnd = (event: PointerEvent) => {
-		if (event.pointerId !== this.#pointerId) return;
+		const press = this.#press;
 
-		const drag = this.#drag;
+		if (event.pointerId !== press?.pointerId) return;
 
-		this.#drag = undefined;
-		this.#pointerId = undefined;
+		this.#press = undefined;
 
-		if (!drag) return;
-
-		const rest = drag.release(getReleaseKind(event.type, this.#isDragged));
+		const rest = press.drag.release(getReleaseKind(event.type, press.isDragged));
 
 		if (rest) commitRest(rest);
 	};
 
 	#handlePointerMove = (event: PointerEvent) => {
-		if (event.pointerId !== this.#pointerId || !this.#drag) return;
+		const press = this.#press;
 
-		const pointerPx = Math.hypot(event.clientX - this.#fromX, event.clientY - this.#fromY);
+		if (event.pointerId !== press?.pointerId) return;
 
-		if (pointerPx > tapTolerancePx) this.#isDragged = true;
+		const pointerPx = Math.hypot(event.clientX - press.fromX, event.clientY - press.fromY);
 
-		this.#drag.move(event.clientY - this.#fromY);
+		if (pointerPx > tapTolerancePx) press.isDragged = true;
+
+		press.drag.move(event.clientY - press.fromY);
 	};
 
 	#moveTo(rest: AtlasSheetRest) {

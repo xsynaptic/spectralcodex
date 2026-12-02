@@ -1,10 +1,12 @@
+import { fc, test } from '@fast-check/vitest';
 import { LocationStatusEnum } from '@spectralcodex/shared/map';
-import { describe, expect, test } from 'vitest';
+import { describe, expect } from 'vitest';
 
-import type { MapScope } from '#lib/types.ts';
+import type { MapClickOutcome, MapScope } from '#lib/types.ts';
+import type { MapDataStore, MapOverlay, MapSurface } from '#store/store-factory.ts';
 
 import { makeMapSourceItem } from '#lib/map-test-utils.ts';
-import { createMapStore } from '#store/store-factory.ts';
+import { createMapStore, selectSelectedId } from '#store/store-factory.ts';
 
 function popupOf(pointId: string) {
 	return { isEased: false, kind: 'popup', pointId } as const;
@@ -17,11 +19,11 @@ describe('createMapStore', () => {
 
 		applyClick(popupOf('location-1'));
 		setFilter({ status: [LocationStatusEnum.Abandoned] });
-		expect(store.getState().selectedId).toBeUndefined();
+		expect(selectSelectedId(store.getState())).toBeUndefined();
 
 		applyClick(popupOf('location-2'));
 		setFilter({ rating: 3 });
-		expect(store.getState().selectedId).toBeUndefined();
+		expect(selectSelectedId(store.getState())).toBeUndefined();
 		expect(store.getState().filter).toEqual({
 			objective: 1,
 			rating: 3,
@@ -32,21 +34,17 @@ describe('createMapStore', () => {
 	test('one overlay at a time: the popup, the filter menu and search each close the others', () => {
 		const store = createMapStore();
 		const { applyClick, setOverlay } = store.getState().actions;
-		const overlays = () => {
-			const { overlay, selectedId } = store.getState();
-
-			return { overlay, selectedId };
-		};
+		const overlays = () => store.getState().surface;
 
 		applyClick(popupOf('location-1'));
 		setOverlay('search', true);
-		expect(overlays()).toEqual({ overlay: 'search', selectedId: undefined });
+		expect(overlays()).toEqual({ kind: 'overlay', overlay: 'search' });
 
 		setOverlay('filter', true);
-		expect(overlays()).toEqual({ overlay: 'filter', selectedId: undefined });
+		expect(overlays()).toEqual({ kind: 'overlay', overlay: 'filter' });
 
 		applyClick(popupOf('location-2'));
-		expect(overlays()).toEqual({ overlay: undefined, selectedId: 'location-2' });
+		expect(overlays()).toEqual({ isVisible: true, kind: 'popup', pointId: 'location-2' });
 	});
 
 	test('closing one overlay leaves another that has since opened', () => {
@@ -55,7 +53,7 @@ describe('createMapStore', () => {
 
 		setOverlay('search', true);
 		setOverlay('filter', false);
-		expect(store.getState().overlay).toBe('search');
+		expect(store.getState().surface).toEqual({ kind: 'overlay', overlay: 'search' });
 	});
 
 	test('any click dismisses the open overlay before its outcome applies', () => {
@@ -64,11 +62,11 @@ describe('createMapStore', () => {
 
 		setOverlay('filter', true);
 		applyClick({ kind: 'clear' });
-		expect(store.getState().overlay).toBeUndefined();
+		expect(store.getState().surface).toEqual({ kind: 'none' });
 
 		setOverlay('search', true);
 		applyClick({ center: [0, 0], clusterId: 1, kind: 'expand-cluster' });
-		expect(store.getState().overlay).toBeUndefined();
+		expect(store.getState().surface).toEqual({ kind: 'none' });
 	});
 
 	test('opening a popup clears the hover label, but expanding a cluster keeps it', () => {
@@ -96,15 +94,16 @@ describe('createMapStore', () => {
 		expect(store.getState().isScopeEnabled).toBe(true);
 	});
 
-	test('closing the popup restores its visibility', () => {
+	test('closing a hidden popup leaves no surface for a late reveal to show', () => {
 		const store = createMapStore();
-		const { applyClick, clearSelection, setPopupVisible } = store.getState().actions;
+		const { applyClick, closePopup, setPopupVisible } = store.getState().actions;
 
 		applyClick(popupOf('location-1'));
 		setPopupVisible(false);
 
-		clearSelection();
-		expect(store.getState()).toMatchObject({ isPopupVisible: true, selectedId: undefined });
+		closePopup();
+		setPopupVisible(true);
+		expect(store.getState().surface).toEqual({ kind: 'none' });
 	});
 });
 
@@ -124,11 +123,11 @@ describe('syncView', () => {
 
 		applyClick(popupOf('location-1'));
 		syncView(minePage, items);
-		expect(store.getState()).toMatchObject({ selectedId: undefined, view: minePage.view });
+		expect(store.getState()).toMatchObject({ surface: { kind: 'none' }, view: minePage.view });
 
 		setOverlay('filter', true);
 		syncView(regionPage, items);
-		expect(store.getState().overlay).toBeUndefined();
+		expect(store.getState().surface).toEqual({ kind: 'none' });
 	});
 
 	test('the same view again leaves the selection, the filter panel and a Scope turned off alone', () => {
@@ -139,11 +138,136 @@ describe('syncView', () => {
 		setScopeEnabled(false);
 		applyClick(popupOf('location-1'));
 		syncView({ ...regionPage, view: { scope: region } }, items);
-		expect(store.getState()).toMatchObject({ isScopeEnabled: false, selectedId: 'location-1' });
+		expect(store.getState().isScopeEnabled).toBe(false);
+		expect(selectSelectedId(store.getState())).toBe('location-1');
 		expect(store.getState().view).toBe(view);
 
 		setOverlay('filter', true);
 		syncView(regionPage, items);
-		expect(store.getState().overlay).toBe('filter');
+		expect(store.getState().surface).toEqual({ kind: 'overlay', overlay: 'filter' });
+	});
+});
+
+function getIdentity(surface: MapSurface) {
+	if (surface.kind === 'popup') return `popup ${surface.pointId}`;
+	if (surface.kind === 'overlay') return `overlay ${surface.overlay}`;
+
+	return 'none';
+}
+
+describe('surface rules over any sequence of steps', () => {
+	const overlays = ['filter', 'search'] as const satisfies Array<MapOverlay>;
+	const views = [
+		{ view: {}, viewKey: undefined },
+		{ view: { targetIds: ['location-1'] }, viewKey: 'location-1' },
+	];
+	const clickOutcomes = [
+		{ kind: 'clear' },
+		{ kind: 'none' },
+		{ center: [0, 0], clusterId: 1, kind: 'expand-cluster' },
+		{ isScopeRestored: false, kind: 'open', url: '/elsewhere/' },
+	] as const satisfies Array<MapClickOutcome>;
+
+	const step = fc.oneof(
+		fc.record({ kind: fc.constant('pick'), pointId: fc.constantFrom('location-1', 'location-2') }),
+		fc.record({ kind: fc.constant('click'), outcome: fc.constantFrom(...clickOutcomes) }),
+		fc.record({ kind: fc.constantFrom('close', 'filter', 'hide', 'reveal') }),
+		fc.record({
+			isOpen: fc.boolean(),
+			kind: fc.constant('overlay'),
+			overlay: fc.constantFrom(...overlays),
+		}),
+		fc.record({ kind: fc.constant('sync'), viewIndex: fc.constantFrom(0, 1) }),
+	);
+
+	type Step = typeof step extends fc.Arbitrary<infer Next> ? Next : never;
+
+	function takeStep(actions: MapDataStore['actions'], next: Step) {
+		switch (next.kind) {
+			case 'click': {
+				actions.applyClick(next.outcome);
+				break;
+			}
+			case 'close': {
+				actions.closePopup();
+				break;
+			}
+			case 'filter': {
+				actions.setFilter({ rating: 2 });
+				break;
+			}
+			case 'hide':
+			case 'reveal': {
+				actions.setPopupVisible(next.kind === 'reveal');
+				break;
+			}
+			case 'overlay': {
+				actions.setOverlay(next.overlay, next.isOpen);
+				break;
+			}
+			case 'pick': {
+				actions.applyClick({ isEased: true, kind: 'popup', pointId: next.pointId });
+				break;
+			}
+			case 'sync': {
+				actions.syncView(views[next.viewIndex] ?? { view: {}, viewKey: undefined }, undefined);
+				break;
+			}
+		}
+	}
+
+	function expectOpenedOnlyByItsOpener(before: MapSurface, after: MapSurface, next: Step) {
+		if (after.kind === 'none' || getIdentity(after) === getIdentity(before)) return;
+
+		if (after.kind === 'popup') {
+			expect(next).toMatchObject({ kind: 'pick', pointId: after.pointId });
+			expect(after.isVisible).toBe(true);
+			return;
+		}
+
+		expect(next).toMatchObject({ isOpen: true, kind: 'overlay', overlay: after.overlay });
+	}
+
+	function expectVisibilityKeepsTheSurface(before: MapSurface, after: MapSurface, next: Step) {
+		if (next.kind !== 'hide' && next.kind !== 'reveal') return;
+
+		expect(getIdentity(after)).toBe(getIdentity(before));
+
+		if (after.kind === 'popup') expect(after.isVisible).toBe(next.kind === 'reveal');
+	}
+
+	// A popup goes hidden only when told to, so nothing else can strand one
+	function expectHiddenOnlyByHide(before: MapSurface, after: MapSurface, next: Step) {
+		if (after.kind !== 'popup' || after.isVisible || next.kind === 'hide') return;
+
+		expect(before).toEqual(after);
+	}
+
+	function expectClicksToDismiss(after: MapSurface, next: Step) {
+		if (next.kind !== 'click') return;
+
+		expect(after).toEqual({ kind: 'none' });
+	}
+
+	test('surfaces open only through their openers, hide only when told, and every other click dismisses', () => {
+		fc.assert(
+			fc.property(fc.array(step, { maxLength: 24 }), (steps) => {
+				const store = createMapStore();
+
+				for (const next of steps) {
+					const before = store.getState().surface;
+
+					takeStep(store.getState().actions, next);
+
+					const after = store.getState().surface;
+
+					expectOpenedOnlyByItsOpener(before, after, next);
+					expectVisibilityKeepsTheSurface(before, after, next);
+					expectHiddenOnlyByHide(before, after, next);
+					expectClicksToDismiss(after, next);
+				}
+			}),
+			{ numRuns: 500 },
+		);
 	});
 });

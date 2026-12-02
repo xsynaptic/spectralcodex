@@ -10,7 +10,7 @@ import { useMapRow } from '#data/data-query.ts';
 import { useIsDarkMode } from '#lib/dark-mode.ts';
 import { getPointsLabelPaint } from '#source/source-labels.tsx';
 import { getClustersLabelPaint } from '#source/source-points.tsx';
-import { isLabelledTarget, selectTargetIds } from '#store/store-factory.ts';
+import { isLabelledTarget, selectSelectedId, selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
 const MapHoverPointLabel: FC<{ row: MapSourceItem }> = function MapHoverPointLabel({ row }) {
@@ -58,7 +58,7 @@ const MapHoverClusterLabel: FC<{ cluster: MapHoverCluster }> = function MapHover
 export const MapHoverLabel: FC = function MapHoverLabel() {
 	const hoveredCluster = useMapStore((state) => state.hoveredCluster);
 	const hoveredId = useMapStore((state) => state.hoveredId);
-	const selectedId = useMapStore((state) => state.selectedId);
+	const selectedId = useMapStore(selectSelectedId);
 	const targetIds = useMapStore(selectTargetIds);
 
 	const hoveredRow = useMapRow(hoveredCluster || selectedId ? undefined : hoveredId);

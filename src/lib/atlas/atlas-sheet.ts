@@ -33,8 +33,15 @@ import { readStorage, writeStorage } from '#lib/utils/storage.ts';
 
 const sheetMoveDurationMs = { lower: 150, raise: 200 } as const;
 
-let currentDrag: object | undefined;
-let currentMove: Animation | undefined;
+export interface SheetDrag {
+	move: (offsetPx: number) => void;
+	release: (kind: AtlasSheetReleaseKind) => AtlasSheetRest | undefined;
+}
+
+// The pane's animations stay the truth for whether it is held, since a swap replaces the pane under a slide
+type SheetMotion = { drag: SheetDrag; kind: 'drag' } | { kind: 'slide'; move: Animation };
+
+let motion: SheetMotion | undefined;
 
 function getPane() {
 	return document.querySelector<HTMLElement>(atlasPaneSelector) ?? undefined;
@@ -213,9 +220,9 @@ export function startColdSheetArrival() {
 export function resetSheet() {
 	const pane = getPane();
 
-	currentMove?.cancel();
-	currentMove = undefined;
-	currentDrag = undefined;
+	if (motion?.kind === 'slide') motion.move.cancel();
+
+	motion = undefined;
 
 	if (pane) pane.style.translate = '';
 
@@ -253,6 +260,10 @@ function slidePane(pane: HTMLElement, keyframe: PropertyIndexedKeyframes, rest: 
 	});
 }
 
+function isCurrentSlide(move: Animation) {
+	return motion?.kind === 'slide' && motion.move === move;
+}
+
 // The height gate can take away the asked rest mid-slide
 export async function moveSheet(rest: AtlasSheetRest) {
 	const from = readSheetRest();
@@ -266,8 +277,7 @@ export async function moveSheet(rest: AtlasSheetRest) {
 
 	const move = slidePane(pane, getMoveKeyframe(from, rest, lines), rest);
 
-	currentDrag = undefined;
-	currentMove = move;
+	motion = { kind: 'slide', move };
 
 	try {
 		await move.finished;
@@ -276,7 +286,9 @@ export async function moveSheet(rest: AtlasSheetRest) {
 	}
 
 	// Only the current slide writes the rest; `resetSheet` may have cancelled it or another replaced it
-	if (move !== currentMove || !pane.isConnected) return;
+	if (!isCurrentSlide(move) || !pane.isConnected) return;
+
+	motion = undefined;
 
 	const landedRest = readSheetRests().includes(rest) ? rest : atlasSheetRest.raised;
 
@@ -284,6 +296,10 @@ export async function moveSheet(rest: AtlasSheetRest) {
 	setSheet(landedRest);
 	pane.style.translate = '';
 	move.cancel();
+}
+
+function isCurrentDrag(drag: SheetDrag) {
+	return motion?.kind === 'drag' && motion.drag === drag;
 }
 
 export function grabSheet() {
@@ -296,15 +312,15 @@ export function grabSheet() {
 	const rests = readSheetRests();
 	let linePx = lines[from];
 
-	const drag = {
-		move(offsetPx: number) {
-			if (drag !== currentDrag) return;
+	const drag: SheetDrag = {
+		move(offsetPx) {
+			if (!isCurrentDrag(drag)) return;
 
 			linePx = getSheetDragLine({ deltaY: offsetPx, from, lines });
 			pane.style.translate = `0 ${String(getSheetTranslate({ from, linePx, lines }))}px`;
 		},
-		release(kind: AtlasSheetReleaseKind) {
-			if (drag !== currentDrag) return;
+		release(kind) {
+			if (!isCurrentDrag(drag)) return;
 
 			const rest = getSheetReleaseRest({
 				from,
@@ -322,7 +338,7 @@ export function grabSheet() {
 		},
 	};
 
-	currentDrag = drag;
+	motion = { drag, kind: 'drag' };
 
 	return drag;
 }

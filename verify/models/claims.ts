@@ -26,6 +26,16 @@ export const claims = {
 		],
 		properties: [],
 	},
+	'map-popup': {
+		findings: [],
+		holds: ['TypeOK', 'HiddenUntilTheEaseEnds'],
+		mutants: [
+			{ mutant: 'ListenBeforeStop', replace: 'EaseToPopup', rule: 'HiddenUntilTheEaseEnds' },
+			{ mutant: 'RevealShowsNothing', replace: 'Reveal', rule: 'HiddenUntilTheEaseEnds' },
+			{ mutant: 'ListenAfterEase', replace: 'EaseToPopup', rule: 'HiddenUntilTheEaseEnds' },
+		],
+		properties: [],
+	},
 	'map-scope': {
 		findings: [],
 		holds: ['TypeOK', 'LocationKeepsOrClearsTheScope', 'ScopeHeldWhileOff', 'ScopeOnWhenAsked'],
@@ -49,6 +59,31 @@ export const claims = {
 			{ mutant: 'OffScopeStillDecides', replace: 'DecidesTheScope', rule: 'ScopeHeldWhileOff' },
 			{ mutant: 'ResyncReappliesTheView', replace: 'IsSameView', rule: 'ScopeHeldWhileOff' },
 			{ mutant: 'MapForgetsTheRestore', replace: 'ScopeRestored', rule: 'ScopeOnWhenAsked' },
+		],
+		properties: [],
+	},
+	'sheet-motion': {
+		findings: [],
+		holds: [
+			'TypeOK',
+			'GrabbedOnlyWhileHeld',
+			'TranslatedOnlyWhileGrabbed',
+			'SlideLands',
+			'ClosedSheetAtRest',
+			'HalfOnlyWithRoom',
+		],
+		mutants: [
+			{ mutant: 'HoldIgnoresTheSlide', replace: 'CanHold', rule: 'SlideLands' },
+			{ mutant: 'SlideLeavesTheMotion', replace: 'SlideMotion', rule: 'SlideLands' },
+			{ mutant: 'ResetLeavesTheSlide', replace: 'CancelledSlide', rule: 'SlideLands' },
+			{
+				mutant: 'ResetKeepsTheMotion',
+				replace: 'StoppedMotion',
+				rule: 'TranslatedOnlyWhileGrabbed',
+			},
+			{ mutant: 'CloseLeavesTheSheet', replace: 'CloseSheet', rule: 'ClosedSheetAtRest' },
+			{ mutant: 'LandKeepsTheGrab', replace: 'Ungrab', rule: 'GrabbedOnlyWhileHeld' },
+			{ mutant: 'LandIgnoresTheGate', replace: 'Landed', rule: 'HalfOnlyWithRoom' },
 		],
 		properties: [],
 	},

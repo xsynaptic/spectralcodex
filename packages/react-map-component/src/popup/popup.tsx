@@ -19,7 +19,7 @@ import {
 	getTargetPopupItem,
 } from '#popup/popup-factory.ts';
 import { useMapCanvasPopup, useMapHoverPreload, useMapPopupLayout } from '#popup/popup-hooks.ts';
-import { selectTargetIds } from '#store/store-factory.ts';
+import { isPopupHidden, selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
 function getGoogleMapsUrlFromGeometry(coordinates: LngLat) {
@@ -283,11 +283,11 @@ const popupPlacementNarrow = { anchor: 'top', offset: 10 } as const;
 
 const popupPlacementWide = { anchor: 'left', offset: 16 } as const;
 
-function getPopupClassName(isNarrow: boolean, isVisible: boolean) {
+function getPopupClassName(isNarrow: boolean, isHidden: boolean) {
 	const classNames = [];
 
 	if (isNarrow) classNames.push('map-popup-narrow');
-	if (!isVisible) classNames.push('map-popup-hidden');
+	if (isHidden) classNames.push('map-popup-hidden');
 
 	return classNames.join(' ');
 }
@@ -304,12 +304,12 @@ const MapPopupFrame: FC<{
 	isTarget: boolean;
 	popupItem: MapPopupItemExtended;
 }> = function MapPopupFrame({ isLoading, isTarget, popupItem }) {
-	const isPopupVisible = useMapStore((state) => state.isPopupVisible);
+	const isHidden = useMapStore(isPopupHidden);
 
 	const { isNarrow, maxWidthPx } = useMapPopupLayout();
 	const popupPlacement = getPopupPlacement(isNarrow, isTarget);
 
-	const { clearSelection } = useMapStore((state) => state.actions);
+	const { closePopup } = useMapStore((state) => state.actions);
 
 	const popupRef = useRef<MapLibrePopup>(null);
 	const frameRef = useRef<HTMLDivElement>(null);
@@ -336,10 +336,10 @@ const MapPopupFrame: FC<{
 			latitude={popupItem.popupCoordinates.lat}
 			longitude={popupItem.popupCoordinates.lng}
 			{...popupPlacement}
-			className={getPopupClassName(isNarrow, isPopupVisible)}
+			className={getPopupClassName(isNarrow, isHidden)}
 			closeOnClick={false}
 			maxWidth={`${String(maxWidthPx)}px`}
-			onClose={clearSelection}
+			onClose={closePopup}
 			ref={popupRef}
 		>
 			<div className="map-popup-frame" ref={frameRef}>

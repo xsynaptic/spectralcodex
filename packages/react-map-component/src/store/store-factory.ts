@@ -12,13 +12,13 @@ import { reduceMapScope, resolveMapScope } from '#store/store-scope.ts';
 export interface MapDataStore extends MapDataState {
 	actions: {
 		applyClick: (outcome: MapClickOutcome) => void;
-		clearSelection: () => void;
+		closePopup: () => void;
 		resolveScope: (items: ReadonlyArray<MapSourceItem>) => void;
 		setCanvasLoading: (isCanvasLoading: boolean) => void;
 		setFilter: (filter: Partial<MapFilter>) => void;
 		setHoveredId: (hoveredId: string | undefined, hoveredCluster?: MapHoverCluster) => void;
 		setOverlay: (overlay: MapOverlay, isOpen: boolean) => void;
-		setPopupVisible: (isPopupVisible: boolean) => void;
+		setPopupVisible: (isVisible: boolean) => void;
 		setScopeEnabled: (isScopeEnabled: boolean) => void;
 		syncView: (page: MapStoreView, items: ReadonlyArray<MapSourceItem> | undefined) => void;
 	};
@@ -26,14 +26,18 @@ export interface MapDataStore extends MapDataState {
 
 export type MapOverlay = 'filter' | 'search';
 
+// One surface sits over the map at a time; a popup hides while the camera eases to it
+export type MapSurface =
+	| { isVisible: boolean; kind: 'popup'; pointId: string }
+	| { kind: 'none' }
+	| { kind: 'overlay'; overlay: MapOverlay };
+
 interface MapDataState extends MapScopeState, MapStoreView {
 	filter: MapFilter;
 	hoveredCluster: MapHoverCluster | undefined;
 	hoveredId: string | undefined;
 	isCanvasLoading: boolean;
-	isPopupVisible: boolean;
-	overlay: MapOverlay | undefined;
-	selectedId: string | undefined;
+	surface: MapSurface;
 }
 
 const emptyTargetIds: Array<string> = [];
@@ -42,11 +46,20 @@ export function selectTargetIds({ view }: MapStoreView) {
 	return view.targetIds ?? emptyTargetIds;
 }
 
-export function selectConnectionSubjectId({
-	selectedId,
-	view,
-}: Pick<MapDataState, 'selectedId' | 'view'>) {
-	return view.targetIds?.[0] ?? selectedId;
+export function selectSelectedId({ surface }: Pick<MapDataState, 'surface'>) {
+	return surface.kind === 'popup' ? surface.pointId : undefined;
+}
+
+export function isPopupHidden({ surface }: Pick<MapDataState, 'surface'>) {
+	return surface.kind === 'popup' && !surface.isVisible;
+}
+
+export function isOverlayOpen({ surface }: Pick<MapDataState, 'surface'>, overlay: MapOverlay) {
+	return surface.kind === 'overlay' && surface.overlay === overlay;
+}
+
+export function selectConnectionSubjectId(state: Pick<MapDataState, 'surface' | 'view'>) {
+	return state.view.targetIds?.[0] ?? selectSelectedId(state);
 }
 
 export function isLabelledTarget(
@@ -67,7 +80,7 @@ export function isScopePending({ pendingTargetIds }: Pick<MapDataState, 'pending
 	return pendingTargetIds.length > 0;
 }
 
-const noOverlay = { isPopupVisible: true, overlay: undefined, selectedId: undefined } as const;
+const noSurface = { kind: 'none' } as const satisfies MapSurface;
 
 const noPage: MapStoreView = { view: {}, viewKey: undefined };
 
@@ -77,7 +90,7 @@ export function createMapStore(page = noPage) {
 		hoveredCluster: undefined,
 		hoveredId: undefined,
 		isCanvasLoading: true,
-		...noOverlay,
+		surface: noSurface,
 		...page,
 		...reduceMapScope(
 			{ isScopeEnabled: true, pendingTargetIds: [], scope: undefined },
@@ -91,16 +104,18 @@ export function createMapStore(page = noPage) {
 		actions: {
 			applyClick: (outcome) => {
 				set({
-					...noOverlay,
-					...(outcome.kind === 'popup' ? { selectedId: outcome.pointId } : {}),
+					surface:
+						outcome.kind === 'popup'
+							? { isVisible: true, kind: 'popup', pointId: outcome.pointId }
+							: noSurface,
 					...(outcome.kind === 'expand-cluster' || outcome.kind === 'none'
 						? {}
 						: { hoveredCluster: undefined, hoveredId: undefined }),
 					...(outcome.kind === 'open' && outcome.isScopeRestored ? { isScopeEnabled: true } : {}),
 				});
 			},
-			clearSelection: () => {
-				set(noOverlay);
+			closePopup: () => {
+				if (get().surface.kind === 'popup') set({ surface: noSurface });
 			},
 			resolveScope: (items) => {
 				const current = get();
@@ -113,21 +128,30 @@ export function createMapStore(page = noPage) {
 				set({ isCanvasLoading });
 			},
 			setFilter: (filter) => {
-				set({ filter: { ...get().filter, ...filter }, selectedId: undefined });
+				const { surface } = get();
+
+				set({
+					filter: { ...get().filter, ...filter },
+					surface: surface.kind === 'popup' ? noSurface : surface,
+				});
 			},
 			setHoveredId: (hoveredId, hoveredCluster) => {
 				set({ hoveredCluster, hoveredId });
 			},
 			setOverlay: (overlay, isOpen) => {
 				if (isOpen) {
-					set({ ...noOverlay, overlay });
+					set({ surface: { kind: 'overlay', overlay } });
 					return;
 				}
 
-				if (get().overlay === overlay) set({ overlay: undefined });
+				if (isOverlayOpen(get(), overlay)) set({ surface: noSurface });
 			},
-			setPopupVisible: (isPopupVisible) => {
-				set({ isPopupVisible });
+			setPopupVisible: (isVisible) => {
+				const { surface } = get();
+
+				if (surface.kind !== 'popup' || surface.isVisible === isVisible) return;
+
+				set({ surface: { ...surface, isVisible } });
 			},
 			setScopeEnabled: (isScopeEnabled) => {
 				set({ isScopeEnabled });
@@ -137,7 +161,7 @@ export function createMapStore(page = noPage) {
 
 				if (page.viewKey === current.viewKey) return;
 
-				set({ ...reduceMapScope(current, page, items), ...noOverlay, ...page });
+				set({ ...reduceMapScope(current, page, items), surface: noSurface, ...page });
 			},
 		},
 	}));

@@ -3,10 +3,11 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { MapOverlayClose } from '#lib/types.ts';
 import type { MapOverlay } from '#store/store-factory.ts';
 
+import { isOverlayOpen } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
 export function useOverlay(overlay: MapOverlay) {
-	const isOpen = useMapStore((state) => state.overlay === overlay);
+	const isOpen = useMapStore((state) => isOverlayOpen(state, overlay));
 	const { setOverlay } = useMapStore((state) => state.actions);
 
 	const openerRef = useRef<HTMLButtonElement>(null);

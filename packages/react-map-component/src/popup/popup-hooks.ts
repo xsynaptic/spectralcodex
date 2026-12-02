@@ -22,6 +22,7 @@ import {
 	getPopupImageSizes,
 	getPopupImageSrcSet,
 } from '#popup/popup-factory.ts';
+import { selectSelectedId } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
 export type MapPopupItemExtended = MapPopupItem &
@@ -49,7 +50,7 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 }
 
 export function useMapCanvasPopup() {
-	const selectedId = useMapStore((state) => state.selectedId);
+	const selectedId = useMapStore(selectSelectedId);
 	const selectedSourceItem = useMapRow(selectedId);
 	const { data: chunkData, isLoading } = useMapChunk(selectedSourceItem?.properties.chunkKey);
 

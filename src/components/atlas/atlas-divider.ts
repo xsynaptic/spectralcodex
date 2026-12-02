@@ -4,8 +4,13 @@ import { atlasPaneSizeProperty } from '#lib/atlas/atlas-constants.ts';
 import { getPaneWidthForKey, getPaneWidthRange } from '#lib/atlas/atlas-pane-factory.ts';
 import { getPaneLimits, getPaneWidth, requestPaneWidth } from '#lib/atlas/atlas-pane.ts';
 
+interface DividerDrag {
+	pointerId: number;
+	width?: number;
+}
+
 class AtlasDivider extends HTMLElement {
-	#dragWidth: number | undefined;
+	#drag: DividerDrag | undefined;
 	#handle: HTMLElement | undefined;
 
 	connectedCallback() {
@@ -44,32 +49,37 @@ class AtlasDivider extends HTMLElement {
 	};
 
 	#handlePointerDown = (event: PointerEvent) => {
-		if (event.button !== 0 || !this.#handle) return;
+		if (this.#drag || event.button !== 0 || !this.#handle) return;
 
 		event.preventDefault();
 		this.#handle.setPointerCapture(event.pointerId);
+		this.#drag = { pointerId: event.pointerId };
 		this.#handle.dataset.dragging = '';
 		this.#handle.focus();
 	};
 
 	#handlePointerMove = (event: PointerEvent) => {
-		if (!this.#handle?.hasPointerCapture(event.pointerId)) return;
+		const drag = this.#drag;
 
-		this.#dragWidth = Math.round(document.documentElement.clientWidth - event.clientX);
-		this.style.setProperty(atlasPaneSizeProperty, `${String(this.#dragWidth)}px`);
+		if (event.pointerId !== drag?.pointerId) return;
+
+		drag.width = Math.round(document.documentElement.clientWidth - event.clientX);
+		this.style.setProperty(atlasPaneSizeProperty, `${String(drag.width)}px`);
 	};
 
 	#handlePointerUp = (event: PointerEvent) => {
-		if (!this.#handle?.hasPointerCapture(event.pointerId)) return;
+		const drag = this.#drag;
 
+		if (event.pointerId !== drag?.pointerId || !this.#handle) return;
+
+		this.#drag = undefined;
 		this.#handle.releasePointerCapture(event.pointerId);
 		delete this.#handle.dataset.dragging;
 		this.style.removeProperty(atlasPaneSizeProperty);
 
-		if (this.#dragWidth === undefined) return;
+		if (drag.width === undefined) return;
 
-		this.#setPaneWidth(this.#dragWidth);
-		this.#dragWidth = undefined;
+		this.#setPaneWidth(drag.width);
 	};
 
 	#setPaneWidth(width: number) {

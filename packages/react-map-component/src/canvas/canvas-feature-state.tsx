@@ -4,12 +4,13 @@ import { useEffect } from 'react';
 import { useMap } from 'react-map-gl/maplibre';
 
 import { MapSourceIdEnum } from '#source/source-config.ts';
+import { selectSelectedId } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
-// Mirror selectedId into feature-state so the paint layers read ['feature-state', 'select']
+// Mirror the popup's Point into feature-state so the paint layers read ['feature-state', 'select']
 export const MapSelectionFeatureState: FC = function MapSelectionFeatureState() {
 	const { current: map } = useMap();
-	const selectedId = useMapStore((state) => state.selectedId);
+	const selectedId = useMapStore(selectSelectedId);
 
 	useEffect(() => {
 		if (!map || selectedId === undefined) return;

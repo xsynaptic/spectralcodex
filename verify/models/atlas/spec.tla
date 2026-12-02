@@ -8,7 +8,7 @@
 \* Models src/lib/atlas/atlas-mode.ts
 \* Models src/lib/atlas/atlas-sheet-factory.ts
 \* Models src/lib/atlas/atlas-sheet.ts
-\* Sync commit d1958624
+\* Sync commit 7efe8b5c
 
 VARIABLES page, screen, flag, remembered, rest, pref, slide, closing, island
 vars == <<page, screen, flag, remembered, rest, pref, slide, closing, island>>
@@ -18,7 +18,7 @@ MapPages == {"place", "atlas"}
 \* wide: --atlas-pane-layout split; tall and short: sheet, with and without --atlas-sheet-half
 Screens == {"wide", "tall", "short"}
 Rests == {"raised", "half", "lowered"}
-\* currentMove's target, or none
+\* The target of motion's slide, or none
 Slides == {"none", "raised", "half", "lowered"}
 \* none: no shell in this document; asleep: client:atlas waits; waking: hydrating; live: React runs
 Islands == {"none", "asleep", "waking", "live"}
