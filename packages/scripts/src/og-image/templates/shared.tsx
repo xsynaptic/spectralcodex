@@ -223,13 +223,16 @@ export interface TitleTokens {
 	scriptFontSize: Record<Script, number>;
 }
 
+// None of our fonts draw these, so the card shows 〇, the usual stand-in for a character that can't be typeset
+const undrawableHan = /[萐磜𦰡]/gu;
+
 function resolveScript({
 	titleJa,
 	titleTh,
 	titleZh,
 }: OpenGraphCardTitles): ScriptTitle | undefined {
-	if (titleZh) return { script: 'zh', title: titleZh };
-	if (titleJa) return { script: 'ja', title: titleJa };
+	if (titleZh) return { script: 'zh', title: titleZh.replaceAll(undrawableHan, '〇') };
+	if (titleJa) return { script: 'ja', title: titleJa.replaceAll(undrawableHan, '〇') };
 	if (titleTh) return { script: 'th', title: titleTh };
 
 	return;
