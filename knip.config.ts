@@ -17,7 +17,7 @@ export default {
 			],
 		},
 		'packages/content': {
-			entry: ['global.d.ts'],
+			entry: ['.mdxlintrc.mjs', 'global.d.ts'],
 			ignoreBinaries: ['check-content', 'content-schemas', 'fix-content', 'validate-content'],
 		},
 		'packages/content-demo': {
