@@ -32,13 +32,13 @@ image-carousel.img-group {
 	/* Top-align so a stray orientation mismatch leaves space below rather than stretching slides */
 	align-items: flex-start;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		border-radius: var(--radius-xs);
 	}
 }
 
 .img-group.img-group-full .carousel-container {
-	@media (width >= 40rem) {
+	@variant sm {
 		border-radius: 0;
 	}
 }

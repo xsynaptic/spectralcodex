@@ -1,10 +1,10 @@
-@theme {
+@theme static {
 	--breakpoint-xs: 22.5rem;
 	--spacing-content: 60.25rem;
 }
 
 /* Image shadow and caption sizes; caption min heights spread the gradient behind the text */
-@theme {
+@theme static {
 	--spacing-image-shadow-sm: 15vh;
 	--spacing-image-shadow-md: 20vh;
 	--spacing-image-shadow-lg: 25vh;
@@ -15,7 +15,7 @@
 	--spacing-image-caption-narrow: 55%;
 }
 
-@theme {
+@theme static {
 	--font-display:
 		var(--font-geologica), ui-sans-serif, system-ui, 'Noto Sans TC', 'Heiti TC',
 		'Microsoft JhengHei', 'PingFang TC', '微軟正黑體', sans-serif, 'Segoe UI Emoji',
@@ -30,7 +30,7 @@
 		serif;
 }
 
-@theme {
+@theme static {
 	--color-primary-50: var(--color-zinc-50);
 	--color-primary-100: var(--color-zinc-100);
 	--color-primary-200: var(--color-zinc-200);
@@ -78,7 +78,7 @@
 }
 
 /* Stacking order; image chrome sits under the header so the site chrome overlaps a hero */
-@theme {
+@theme static {
 	--z-index-image: 10;
 	--z-index-image-shadow: 11;
 	--z-index-image-header: 12;

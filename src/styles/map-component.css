@@ -1,0 +1,4 @@
+/* Host overrides sit directly in `components`, so they beat this sublayer whatever the load order */
+@layer properties, theme, base, prose, components, utilities;
+
+@import '@spectralcodex/react-map-component/styles/map-component.css' layer(components.map);

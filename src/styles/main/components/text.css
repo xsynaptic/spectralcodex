@@ -39,7 +39,7 @@
 	--wash-from: light-dark(var(--color-primary-800), var(--color-primary-100));
 	--wash-to: light-dark(var(--color-primary-600), var(--color-primary-300));
 
-	@media (width >= 40rem) {
+	@variant sm {
 		--wash-from: var(--color-primary-50);
 		--wash-to: light-dark(var(--color-primary-300), var(--color-primary-200));
 	}
@@ -69,7 +69,7 @@
 	--wash-from: light-dark(var(--color-accent-500), var(--color-accent-300));
 	--wash-to: light-dark(var(--color-accent-600), var(--color-accent-200));
 
-	@media (width >= 40rem) {
+	@variant sm {
 		--wash-from: var(--color-accent-100);
 		--wash-to: var(--color-accent-300);
 	}
@@ -94,7 +94,7 @@
 
 	display: inline;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		display: inline-flex;
 		gap: var(--divider-space, calc(var(--spacing) * 1));
 	}
@@ -109,7 +109,7 @@
 }
 
 /* Glyphs need spacing below sm breakpoint due to jsx whitespace handling */
-@media (width < 40rem) {
+@variant max-sm {
 	.divided-item::after {
 		margin-inline: var(--divider-space, calc(var(--spacing) * 1));
 	}
@@ -136,7 +136,7 @@
 	--divider-color-dark: var(--color-primary-600);
 }
 
-@media (width >= 40rem) {
+@variant sm {
 	.divided-hero .divided-item::after {
 		color: var(--color-primary-300);
 		opacity: 0.8;

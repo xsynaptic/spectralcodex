@@ -1,6 +1,5 @@
 ---
 import { ReactMapComponent } from '@spectralcodex/react-map-component';
-import mapCssUrl from '@spectralcodex/react-map-component/styles/map-component.css?url';
 
 import type { AtlasDirectiveOptions } from '#lib/atlas/atlas-directive.ts';
 
@@ -9,6 +8,7 @@ import MapLoading from '#components/map/map-loading.astro';
 import { atlasPersistName, atlasRootId } from '#lib/atlas/atlas-constants.ts';
 import { getAtlasMapData } from '#lib/atlas/atlas-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
+import mapCssUrl from '#styles/map-component.css?url';
 
 const { hasGeodata, props: mapComponentProps } = await getAtlasMapData();
 

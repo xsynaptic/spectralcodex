@@ -14,7 +14,7 @@ const children = await renderSlot(Astro.slots, 'default');
 ---
 
 {children ? (
-	<Tag class:list={['list-column', className]} {...props}>
+	<Tag class:list={['column-list', className]} {...props}>
 		<Fragment set:html={children} />
 	</Tag>
 ) : undefined}

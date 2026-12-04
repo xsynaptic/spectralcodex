@@ -1,4 +1,7 @@
-/* A component rule beats prose whatever the import order */
+/*
+ * A component rule beats prose whatever the import order
+ * The pre-paint guard in main-stylesheet.astro repeats this order
+ */
 @layer theme, base, prose, components, utilities;
 
 @import 'tailwindcss' source(none);
@@ -7,6 +10,10 @@
 @source '../components/**/*.astro';
 @source '../layouts/**/*.astro';
 @source '../pages/**/*.astro';
+
+/* Linked on their own and read theme variables at runtime; scanning them keeps those variables in the theme */
+@source './build-stats.css';
+@source './pagefind-component.css';
 
 /* Safelist utilities applied to HTML we don't author directly */
 @source inline('sr-only');
@@ -21,7 +28,7 @@
 @import './main/parts/theme.css';
 @import './main/parts/utilities.css';
 @import './main/parts/root.css';
-@import './main/parts/global.css';
+@import './main/parts/global.css' layer(base);
 @import './main/parts/base.css' layer(base);
 @import '@xsynaptic/share-kit/styles.css' layer(components.share-kit);
 @import './main/components/activity-graph.css' layer(components);
@@ -31,10 +38,11 @@
 @import './main/components/carousel.css' layer(components);
 @import './main/components/chrome.css' layer(components);
 @import './main/components/colophon.css' layer(components);
+@import './main/components/column-list.css' layer(components);
 @import './main/components/content-image.css' layer(components);
 @import './main/components/image-metadata.css' layer(components);
 @import './main/components/img-group.css' layer(components);
-@import './main/components/list-column.css' layer(components);
+@import './main/components/map.css' layer(components);
 @import './main/components/mode-toggle.css' layer(components);
 @import './main/components/navigation.css' layer(components);
 @import './main/components/not-found.css' layer(components);
@@ -45,6 +53,3 @@
 @import './main/components/share-dialog.css' layer(components);
 @import './main/components/similar.css' layer(components);
 @import './main/components/text.css' layer(components);
-
-/* The package stylesheet is unlayered, so a layered override would lose to it */
-@import './main/components/map.css';

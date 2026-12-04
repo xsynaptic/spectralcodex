@@ -55,7 +55,7 @@
 }
 
 /* Hero context; divided-hero also retunes the divider glyph color in text.css */
-@media (width >= 40rem) {
+@variant sm {
 	.divided-hero .anchor-accent {
 		--anchor-color: var(--color-accent-300);
 		--anchor-hover: var(--color-accent-200);

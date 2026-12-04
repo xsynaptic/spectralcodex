@@ -30,16 +30,7 @@ Scripts live in `package.json`. Only the ones with a catch are worth stating her
 
 ## Styling
 
-- Tailwind v4 provides the base and should be used when prototyping anything new but we prefer to avoid the more arcane and convoluted syntax where possible. If an atomic class isn't already in the main CSS output consider writing vanilla CSS.
-- Utilities inline by default; a rule in `src/styles/main/components/<component>.css` (registered in `main.css` under `layer(components)`) only when the selector or value cannot sit on the element: content not authored here (MDX, pagefind, maplibre), structural and state selectors, pseudo-elements carrying `content`, values with no theme step.
-- A decoration applied like a utility typically becomes a `@utility` in `parts/utilities.css`.
-- No `<style>` blocks (they bundle into the same file, sit outside the cascade layers, and stop at the component's own template); `main-stylesheet.astro` is the one `is:inline` exception (FOUC guard).
-- A hook class carries only what the stylesheet targets and shares a descriptive prefix or short-form representing the target. Avoid Microformat prefixes (`p-`, `h-`, `u-`, `dt-`, `e-`).
-- Colour in a stylesheet is `light-dark()`; a non-colour dark swap is `[data-mode='dark'] &`; a utility is `dark:` where dark mode is used.
-- Stylesheets read tokens as `var(--…)`; `@apply` where it replaces a media query or composes a project `@utility`.
-- `md:`, `lg:` and `xl:` measure the atlas pane, not the viewport (redefined in `main.css`), so content lays out the same in the split as on a regular page that wide; a stylesheet writes `@container pane (width >= …)` for those steps. `sm:` and `@media (width >= 40rem)` stay on the viewport, since the pane only differs from the viewport in the split, where it is at least 40rem wide.
-- Stacking order is `--z-index-*` applied as `z-*` utilities or `var()`.
-- Every `hover:` on a focusable element has its `focus-visible:` twin where relevant. A stylesheet `:hover` sits under `@media (hover: hover)`, as Tailwind's `hover:` does; its `:focus-visible` partner stays outside it.
+- `md:`, `lg:` and `xl:` (and `@variant md` and up in a stylesheet) measure the atlas pane, not the viewport (redefined in `main.css`), so content lays out the same in the split as on a regular page that wide; outside `.main-pane` they match nothing. `sm:` stays on the viewport, since the pane only differs from the viewport in the split, where it is at least 40rem wide. Layout that depends on the viewport itself (`atlas.css`) writes raw media queries.
 
 ## Map package
 

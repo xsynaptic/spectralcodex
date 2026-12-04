@@ -10,7 +10,7 @@
 	line-height: 1.75;
 	color: light-dark(var(--color-primary-700), var(--color-primary-300));
 
-	@container pane (width >= 64rem) {
+	@variant lg {
 		font-size: 1.125rem;
 		line-height: calc(32 / 18);
 	}
@@ -167,7 +167,7 @@
 		padding-inline: 0.2em;
 		color: light-dark(var(--color-primary-900), var(--color-white));
 		background-color: light-dark(var(--color-highlight-200), var(--color-highlight-900));
-		border-radius: var(--radius-xs, 0.125rem);
+		border-radius: var(--radius-xs);
 	}
 
 	& :where(hr) {
@@ -235,7 +235,7 @@
 		line-height: calc(28 / 14);
 	}
 
-	@container pane (width >= 64rem) {
+	@variant lg {
 		& > :where(.footnotes) ol {
 			font-size: var(--text-sm);
 			line-height: calc(24 / 14);
@@ -287,7 +287,7 @@
 	font-size: 0.875rem;
 	line-height: 1.75;
 
-	@container pane (width >= 64rem) {
+	@variant lg {
 		font-size: 1rem;
 	}
 }

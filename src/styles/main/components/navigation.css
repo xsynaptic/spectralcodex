@@ -3,7 +3,7 @@
 	position: relative;
 	padding-inline: calc(var(--spacing) * 4);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		padding-inline: 0;
 	}
 }
@@ -15,7 +15,7 @@
 	flex-wrap: wrap;
 	justify-content: space-between;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		flex-wrap: nowrap;
 	}
 }
@@ -27,7 +27,7 @@
 .nav-item {
 	padding-block: calc(var(--spacing) * 2);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		position: relative;
 	}
 }
@@ -43,7 +43,7 @@
 	font-weight: var(--font-weight-medium);
 	line-height: var(--text-sm--line-height);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		font-size: var(--text-base);
 		line-height: var(--text-base--line-height);
 	}
@@ -69,11 +69,11 @@
 	transition-property: opacity, visibility;
 	transition-behavior: allow-discrete;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		width: fit-content;
 	}
 
-	@container pane (width >= 48rem) {
+	@variant md {
 		max-width: 20rem;
 	}
 }
@@ -89,7 +89,7 @@
 	box-shadow: var(--shadow-md);
 	transition-duration: 200ms;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		left: -0.5rem;
 		min-width: 10rem;
 		max-width: 16rem;
@@ -122,7 +122,7 @@
 .nav-group-d3 {
 	left: 0;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		top: 0;
 		left: 100%;
 		min-width: 10rem;
@@ -151,7 +151,7 @@
 	font-size: var(--text-sm);
 	line-height: var(--text-sm--line-height);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		padding-inline: calc(var(--spacing) * 2);
 	}
 }
@@ -176,7 +176,7 @@
 	height: 100%;
 	color: var(--color-primary-400);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		visibility: visible;
 	}
 }
@@ -196,7 +196,7 @@
 }
 
 .nav-item:last-child > .nav-group-d1 {
-	@media (width >= 40rem) {
+	@variant sm {
 		right: -0.5rem;
 		left: auto;
 	}
@@ -226,7 +226,7 @@ site-navigation:not(:defined) {
 		}
 	}
 
-	@media (width >= 40rem) {
+	@variant sm {
 		.nav-sub-item:focus-within > :is(.nav-group-d2, .nav-group-d3) {
 			visibility: visible;
 			pointer-events: auto;

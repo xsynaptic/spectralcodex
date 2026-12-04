@@ -27,7 +27,7 @@
 		opacity: 1;
 	}
 
-	@media (width >= 40rem) {
+	@variant sm {
 		opacity: 0;
 
 		&:focus {
@@ -99,7 +99,7 @@
 	opacity: 0;
 	transition: opacity 200ms var(--default-transition-timing-function);
 
-	@media (width >= 40rem) {
+	@variant sm {
 		border-bottom-right-radius: var(--radius-xs);
 		border-bottom-left-radius: var(--radius-xs);
 	}

@@ -4,10 +4,13 @@
  * It is a brute force method but seems effective enough for our purposes
  * Note 1: the background colors match Tailwind colors applied to the body element
  * Note 2: these custom properties are also consumed by the mode-manager; use hex/rgb/hsl, not oklch!
+ * Note 3: the first sheet to name a layer fixes its order, so this repeats the order main.css compiles to (Tailwind puts `properties` first)
  */
 ---
 
 <style is:inline>
+	@layer properties, theme, base, prose, components, utilities;
+
 	@layer base {
 		:root {
 			--color-body-bg: #f4f4f5;

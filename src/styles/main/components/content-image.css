@@ -34,13 +34,13 @@
 	position: relative;
 	overflow: hidden;
 
-	@media (width >= 40rem) {
+	@variant sm {
 		border-radius: var(--radius-xs);
 	}
 }
 
 .figure-frame.figure-full .image-placeholder {
-	@media (width >= 40rem) {
+	@variant sm {
 		border-radius: 0;
 	}
 }
@@ -62,7 +62,7 @@
 }
 
 .figure-frame .figure-caption {
-	@media (width >= 40rem) {
+	@variant sm {
 		padding-inline: 0;
 	}
 }
