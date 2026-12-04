@@ -15,10 +15,6 @@
 		line-height: calc(32 / 18);
 	}
 
-	& > :where(:first-child) {
-		margin-top: 0;
-	}
-
 	& :where(h1) {
 		margin-top: 0;
 		margin-bottom: calc(var(--spacing) * 3);
@@ -276,8 +272,12 @@
 		content: ']';
 	}
 
-	/* After the element rules, which share its specificity */
-	& > :where(:last-child) {
+	/* Unwrapped, so they outrank the element rules wherever they sit */
+	& > :first-child {
+		margin-top: 0;
+	}
+
+	& > :last-child {
 		margin-bottom: 0;
 	}
 }

@@ -71,3 +71,8 @@
 .img-group.img-group-full .figure-caption {
 	@apply content-column-fill;
 }
+
+/* Prose's last-child reset sits a layer below this margin, so it is restated here */
+.prose-base > .figure-frame:last-child {
+	margin-bottom: 0;
+}

@@ -61,3 +61,8 @@ image-carousel.img-group {
 		opacity: 1;
 	}
 }
+
+/* Prose's last-child reset sits a layer below this margin, so it is restated here */
+.prose-base > .img-group:last-child {
+	margin-bottom: 0;
+}
