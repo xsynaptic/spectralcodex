@@ -1,36 +1,31 @@
-/* Note: this CSS file does not import Tailwind but relies on variables in the global context */
+/*
+ * Tailwind doesn't compile this sheet; it reads the site's theme variables at runtime
+ * It stays unlayered because Pagefind's own selectors are built to win against page styles on specificity
+ */
 @import '@pagefind/component-ui/css/pagefind-component-ui.css';
 
 :root {
-	--pf-text: var(--color-primary-600);
+	--pf-text: light-dark(var(--color-primary-600), var(--color-primary-400));
 	--pf-text-secondary: var(--color-primary-500);
-	--pf-text-muted: var(--color-primary-400);
-	--pf-background: var(--color-primary-100);
-	--pf-border: var(--color-primary-200);
+	--pf-text-muted: light-dark(var(--color-primary-400), var(--color-primary-600));
+	--pf-background: light-dark(var(--color-primary-100), var(--color-primary-800));
+	--pf-border: light-dark(var(--color-primary-200), var(--color-primary-600));
 	--pf-border-focus: var(--color-primary-400);
-	--pf-skeleton: var(--color-primary-200);
-	--pf-skeleton-shine: var(--color-primary-100);
-	--pf-hover: var(--color-primary-200);
-	--pf-mark: var(--color-highlight-600);
-	--pf-scroll-shadow: rgba(0, 0, 0, 0.08);
-	--pf-outline-focus: var(--color-accent-500);
+	--pf-skeleton: light-dark(var(--color-primary-200), var(--color-primary-700));
+	--pf-skeleton-shine: light-dark(var(--color-primary-100), var(--color-primary-800));
+	--pf-hover: light-dark(var(--color-primary-200), var(--color-primary-700));
+	--pf-mark: light-dark(var(--color-highlight-600), var(--color-primary-300));
+	--pf-scroll-shadow: rgb(0 0 0 / 8%);
+	--pf-outline-focus: light-dark(var(--color-accent-500), var(--color-accent-400));
 	--pf-font: var(--font-sans);
 	--pf-input-height: 36px;
 	--pf-border-radius: var(--radius-sm);
 }
 
-[data-mode='dark'] {
-	--pf-text: var(--color-primary-400);
-	--pf-text-secondary: var(--color-primary-500);
-	--pf-text-muted: var(--color-primary-600);
-	--pf-background: var(--color-primary-800);
-	--pf-border: var(--color-primary-600);
-	--pf-border-focus: var(--color-primary-400);
-	--pf-skeleton: var(--color-primary-700);
-	--pf-skeleton-shine: var(--color-primary-800);
-	--pf-hover: var(--color-primary-700);
-	--pf-outline-focus: var(--color-accent-400);
-	--pf-mark: var(--color-primary-300);
+/* Pagefind resets every property on its elements, colour scheme included, so its colours would follow the system instead of the site's toggle */
+pagefind-modal,
+pagefind-modal * {
+	color-scheme: inherit;
 }
 
 [data-pagefind-announcer] {
@@ -53,12 +48,12 @@ dialog.pf-modal::backdrop {
 /* Result thumbnail: wraps optional <img> in a <div> for empty-state placeholder */
 .pf-result-image {
 	--pf-skeleton: var(--color-primary-200) url('/seigaiha-light.svg') repeat;
-	border: 1px solid var(--pf-border);
-	overflow: hidden;
+
 	[data-mode='dark'] & {
 		--pf-skeleton: var(--color-primary-700) url('/seigaiha-dark.svg') repeat;
 	}
 }
+
 .pf-result-image img {
 	width: 100%;
 	height: 100%;
@@ -66,27 +61,29 @@ dialog.pf-modal::backdrop {
 }
 
 .pf-result-link {
-	--pf-text: var(--color-accent-500);
-	&:hover {
-		--pf-text: var(--color-accent-300);
-	}
-	[data-mode='dark'] & {
-		--pf-text: var(--color-accent-400);
+	--pf-text: light-dark(var(--color-accent-500), var(--color-accent-400));
+
+	@media (hover: hover) {
 		&:hover {
 			--pf-text: var(--color-accent-300);
 		}
 	}
+
+	&:focus-visible {
+		--pf-text: var(--color-accent-300);
+	}
 }
 
 .pf-heading-link {
-	--pf-text: var(--color-primary-600);
-	&:hover {
-		--pf-text: var(--color-primary-500);
-	}
-	[data-mode='dark'] & {
-		--pf-text: var(--color-primary-500);
+	--pf-text: light-dark(var(--color-primary-600), var(--color-primary-500));
+
+	@media (hover: hover) {
 		&:hover {
-			--pf-text: var(--color-primary-400);
+			--pf-text: light-dark(var(--color-primary-500), var(--color-primary-400));
 		}
+	}
+
+	&:focus-visible {
+		--pf-text: light-dark(var(--color-primary-500), var(--color-primary-400));
 	}
 }

@@ -23,7 +23,7 @@ const contentHidden = character.repeat(contentStripped.length);
 const t = getTranslations();
 
 // One string; Prettier wraps adjacent spans and the line break renders as a space
-const redactedHtml = `<span class="content-hidden" aria-hidden="true">${contentHidden}</span><span class="sr-only">${t('content.redacted.label')}</span>`;
+const redactedHtml = `<span aria-hidden="true">${contentHidden}</span><span class="sr-only">${t('content.redacted.label')}</span>`;
 ---
 
 <Fragment set:html={redactedHtml} />

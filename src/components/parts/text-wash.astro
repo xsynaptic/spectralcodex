@@ -12,6 +12,17 @@ const WashColorEnum = {
 	PrimaryFeatured: 'primary-featured',
 } as const;
 
+const washColorClasses = {
+	[WashColorEnum.Accent]: 'wash-accent',
+	[WashColorEnum.AccentBright]: 'wash-accent-bright',
+	[WashColorEnum.AccentFeatured]: 'wash-accent-featured',
+	[WashColorEnum.Highlight]: 'wash-highlight',
+	[WashColorEnum.HighlightBright]: 'wash-highlight-bright',
+	[WashColorEnum.Primary]: 'wash-primary',
+	[WashColorEnum.PrimaryBright]: 'wash-primary-bright',
+	[WashColorEnum.PrimaryFeatured]: 'wash-primary-featured',
+} as const;
+
 type Props<Tag extends HTMLTag = HTMLTag> = Polymorphic<{
 	as: Tag;
 	showDarkMode?: boolean | undefined;
@@ -32,7 +43,7 @@ const {
 <Tag
 	class:list={[
 		'wash-base',
-		`wash-${washColor}`,
+		washColorClasses[washColor],
 		showDarkMode ? undefined : 'wash-static',
 		className,
 	]}

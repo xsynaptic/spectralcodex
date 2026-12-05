@@ -1,0 +1,53 @@
+.divided-item {
+	--divider-glyph: var(--content-slash);
+
+	display: inline;
+
+	@variant sm {
+		display: inline-flex;
+		gap: var(--divider-space, calc(var(--spacing) * 1));
+	}
+}
+
+.divided-item:has(~ .divided-item)::after {
+	color: light-dark(
+		var(--divider-color, var(--color-primary-400)),
+		var(--divider-color-dark, var(--color-primary-500))
+	);
+	content: var(--content-word-joiner) var(--divider-glyph) var(--content-zero-width-space);
+}
+
+/* Glyphs need spacing below sm breakpoint due to jsx whitespace handling */
+@variant max-sm {
+	.divided-item::after {
+		margin-inline: var(--divider-space, calc(var(--spacing) * 1));
+	}
+}
+
+.divided-chevron {
+	--divider-glyph: var(--content-chevron);
+}
+
+.divided-chevron::after {
+	translate: 0 -1px;
+}
+
+.divided-dot {
+	--divider-glyph: var(--content-dot);
+}
+
+.divided-thin::after {
+	font-weight: var(--font-weight-light);
+}
+
+.divided-muted {
+	--divider-color: var(--color-primary-300);
+	--divider-color-dark: var(--color-primary-600);
+}
+
+@variant sm {
+	.divided-hero .divided-item::after {
+		color: var(--color-primary-300);
+		opacity: 0.8;
+	}
+}

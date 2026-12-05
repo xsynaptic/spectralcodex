@@ -1,6 +1,15 @@
 /* Shared by grid and carousel groups */
 .img-group {
-	@apply mb-2 sm:px-4 md:mb-4 md:px-8;
+	margin-bottom: calc(var(--spacing) * 2);
+
+	@variant sm {
+		padding-inline: calc(var(--spacing) * 4);
+	}
+
+	@variant md {
+		padding-inline: calc(var(--spacing) * 8);
+		margin-bottom: calc(var(--spacing) * 4);
+	}
 }
 
 /* Custom elements default to inline; the carousel host needs block */

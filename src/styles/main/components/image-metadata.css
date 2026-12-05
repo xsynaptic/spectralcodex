@@ -174,3 +174,18 @@
 	cursor: text;
 	user-select: text;
 }
+
+.meta-download {
+	color: light-dark(var(--color-accent-500), var(--color-accent-300));
+	transition: color 150ms ease-in;
+
+	&:focus-visible {
+		color: light-dark(var(--color-accent-300), var(--color-accent-200));
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			color: light-dark(var(--color-accent-300), var(--color-accent-200));
+		}
+	}
+}

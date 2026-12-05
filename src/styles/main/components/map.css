@@ -22,6 +22,9 @@
 	--map-radius-sm: var(--radius-sm);
 	--map-font-display: var(--font-display);
 	--map-font-sans: var(--font-sans);
+
+	/* Map labels stay in Helvetica, which reads better on the map than the site's body font */
+	--map-font-base: 'Helvetica Neue', arial, helvetica, sans-serif;
 	--map-loading-mask: url('/loading.svg');
 	--map-image-fallback: url('/seigaiha-light.svg');
 	--map-image-fallback-dark: url('/seigaiha-dark.svg');

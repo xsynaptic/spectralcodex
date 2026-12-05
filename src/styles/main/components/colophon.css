@@ -9,10 +9,11 @@
 	position: relative;
 	width: 10px;
 	height: 10px;
-	margin-left: 0.25rem;
+	margin-left: calc(var(--spacing) * 1);
 	background-color: var(--color-white);
 }
 
+/* Orange is the RSS icon's own colour, so it stays outside the site's colour roles */
 .colophon-rss-icon svg {
 	position: absolute;
 	top: 50%;

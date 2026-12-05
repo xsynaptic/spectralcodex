@@ -64,17 +64,28 @@
 	--color-highlight-800: #744a11;
 	--color-highlight-900: #603e14;
 	--color-highlight-950: #3d260c;
-	--color-alternate-50: #f5fee7;
-	--color-alternate-100: #e8fccb;
-	--color-alternate-200: #d2fa9c;
-	--color-alternate-300: #b3f363;
-	--color-alternate-400: #95e734;
-	--color-alternate-500: #72c614;
-	--color-alternate-600: #59a40c;
-	--color-alternate-700: #457d0e;
-	--color-alternate-800: #396311;
-	--color-alternate-900: #315314;
-	--color-alternate-950: #172e05;
+	--color-danger-50: var(--color-red-50);
+	--color-danger-100: var(--color-red-100);
+	--color-danger-200: var(--color-red-200);
+	--color-danger-300: var(--color-red-300);
+	--color-danger-400: var(--color-red-400);
+	--color-danger-500: var(--color-red-500);
+	--color-danger-600: var(--color-red-600);
+	--color-danger-700: var(--color-red-700);
+	--color-danger-800: var(--color-red-800);
+	--color-danger-900: var(--color-red-900);
+	--color-danger-950: var(--color-red-950);
+	--color-success-50: var(--color-green-50);
+	--color-success-100: var(--color-green-100);
+	--color-success-200: var(--color-green-200);
+	--color-success-300: var(--color-green-300);
+	--color-success-400: var(--color-green-400);
+	--color-success-500: var(--color-green-500);
+	--color-success-600: var(--color-green-600);
+	--color-success-700: var(--color-green-700);
+	--color-success-800: var(--color-green-800);
+	--color-success-900: var(--color-green-900);
+	--color-success-950: var(--color-green-950);
 }
 
 /* Stacking order; image chrome sits under the header so the site chrome overlaps a hero */

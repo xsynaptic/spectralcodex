@@ -3,7 +3,15 @@ import type { HTMLAttributes } from 'astro/types';
 
 import { renderSlot } from '#lib/utils/astro.ts';
 
-type AnchorColor = 'accent' | 'highlight' | 'primary' | 'primary-bright' | 'title';
+const anchorColorClasses = {
+	accent: 'anchor-accent',
+	highlight: 'anchor-highlight',
+	primary: 'anchor-primary',
+	'primary-bright': 'anchor-primary-bright',
+	title: 'anchor-title',
+} as const;
+
+type AnchorColor = keyof typeof anchorColorClasses;
 
 interface Props extends HTMLAttributes<'a'> {
 	anchorColor?: AnchorColor | undefined;
@@ -26,7 +34,7 @@ const children = await renderSlot(Astro.slots, 'default');
 <a
 	class:list={[
 		'anchor-base',
-		`anchor-${anchorColor}`,
+		anchorColorClasses[anchorColor],
 		isActive ? 'anchor-active' : undefined,
 		showDarkMode ? undefined : 'anchor-static',
 		className,

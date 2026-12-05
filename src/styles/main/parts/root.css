@@ -16,3 +16,8 @@
 [data-mode='dark'] {
 	color-scheme: dark;
 }
+
+/* Without JavaScript there is no mode attribute and the dark: classes stay light, so light-dark() has to stay light too */
+:root:not([data-mode]) {
+	color-scheme: light;
+}

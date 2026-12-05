@@ -7,6 +7,7 @@ import { ReactMapComponent } from '@spectralcodex/react-map-component';
 import MapLoading from '#components/map/map-loading.astro';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { formatStringTemplate } from '#lib/utils/text.ts';
+// Linked in the body so a full page load styles the map before first paint; after a client-side navigation the loading placeholder covers the map until it is ready
 import mapCssUrl from '#styles/map-component.css?url';
 
 interface Props extends HTMLAttributes<'div'> {

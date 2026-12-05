@@ -40,7 +40,7 @@ const { imageProps, placeholderProps } = await getImageFeaturedProps({
 {imageProps ? (
 	<ImagePlaceholder
 		as="figure"
-		class:list={['relative', className]}
+		class:list={[className, 'relative']}
 		placeholderProps={placeholderProps}
 	>
 		<Image

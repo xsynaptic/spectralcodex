@@ -3,6 +3,7 @@
  *
  * Hand-rolled replacement for @tailwindcss/typography
  * All element selectors are wrapped in :where() so prose rules have specificity (0,1,0)
+ * Add .not-prose to a nested component to keep the element rules off it
  */
 .prose-base {
 	font-family: var(--font-serif);
@@ -13,220 +14,6 @@
 	@variant lg {
 		font-size: 1.125rem;
 		line-height: calc(32 / 18);
-	}
-
-	& :where(h1) {
-		margin-top: 0;
-		margin-bottom: calc(var(--spacing) * 3);
-		font-size: 2em;
-		font-weight: var(--font-weight-extrabold);
-		line-height: 1.25;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(h2) {
-		margin-top: calc(var(--spacing) * 8);
-		margin-bottom: calc(var(--spacing) * 4);
-		font-size: 1.5em;
-		font-weight: var(--font-weight-bold);
-		line-height: 1.333;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(h3) {
-		margin-top: calc(var(--spacing) * 6);
-		margin-bottom: calc(var(--spacing) * 2);
-		font-size: 1.25em;
-		font-weight: var(--font-weight-semibold);
-		line-height: 1.4;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(h4) {
-		margin-top: calc(var(--spacing) * 6);
-		margin-bottom: calc(var(--spacing) * 2);
-		font-weight: var(--font-weight-semibold);
-		line-height: 1.5;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(:is(h1, h2, h3, h4) + *) {
-		margin-top: 0;
-	}
-
-	& :where(:is(h1, h2, h3, h4) strong) {
-		font-weight: var(--font-weight-extrabold);
-		color: inherit;
-	}
-
-	& :where(:is(h1, h2, h3, h4) code) {
-		color: inherit;
-	}
-
-	& :where(a) {
-		color: light-dark(var(--color-accent-500), var(--color-accent-300));
-		transition:
-			color 150ms ease-in,
-			text-decoration-color 150ms ease-in;
-	}
-
-	/* Halo in the page background colour, so a link stays legible over a busy hero; `anchor-plain` opts out */
-	& :where(a:not(.anchor-plain)) {
-		font-weight: var(--font-weight-medium);
-		text-decoration-line: underline;
-		text-decoration-color: light-dark(var(--color-accent-200), var(--color-accent-500));
-		text-underline-offset: 2px;
-		text-shadow:
-			1px 1px 0 var(--color-body-bg),
-			-1px 1px 0 var(--color-body-bg),
-			2px 0 1px var(--color-body-bg),
-			-2px 0 1px var(--color-body-bg);
-	}
-
-	& :where(a):focus-visible {
-		color: light-dark(var(--color-accent-300), var(--color-accent-200));
-		text-decoration-color: light-dark(var(--color-accent-100), var(--color-accent-400));
-	}
-
-	@media (hover: hover) {
-		& :where(a):hover {
-			color: light-dark(var(--color-accent-300), var(--color-accent-200));
-			text-decoration-color: light-dark(var(--color-accent-100), var(--color-accent-400));
-		}
-	}
-
-	& :where(a strong),
-	& :where(a code) {
-		color: inherit;
-	}
-
-	& :where(p) {
-		margin-top: 0;
-		margin-bottom: calc(var(--spacing) * 5);
-	}
-
-	& :where(strong) {
-		font-weight: var(--font-weight-semibold);
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(blockquote strong),
-	& :where(thead th strong) {
-		color: inherit;
-	}
-
-	& :where(ul) {
-		padding: 0;
-		margin: 0 0 calc(var(--spacing) * 5);
-		list-style-type: disc;
-	}
-
-	& :where(ol) {
-		padding: 0;
-		margin: 0 0 calc(var(--spacing) * 5);
-		list-style-type: decimal;
-	}
-
-	& :where(li) {
-		margin: 0 0 calc(var(--spacing) * 2) calc(var(--spacing) * 6);
-	}
-
-	& :where(:is(ul, ol) > li)::marker {
-		color: light-dark(var(--color-primary-300), var(--color-primary-600));
-	}
-
-	/* Digit strokes read fainter than a solid disc at the same ramp step */
-	& :where(ol > li)::marker {
-		font-size: 0.875em;
-		font-weight: var(--font-weight-normal);
-		color: light-dark(var(--color-primary-400), var(--color-primary-500));
-	}
-
-	& :where(:is(ul, ol) :is(ul, ol)) {
-		margin-top: calc(var(--spacing) * 2);
-		margin-bottom: calc(var(--spacing) * 2);
-	}
-
-	& :where(blockquote) {
-		padding-inline-start: calc(var(--spacing) * 5);
-		margin: calc(var(--spacing) * 6) 0;
-		font-style: italic;
-		font-weight: var(--font-weight-normal);
-		color: light-dark(var(--color-primary-500), var(--color-primary-300));
-		border-inline-start: 0.25rem solid
-			light-dark(var(--color-primary-200), var(--color-primary-700));
-	}
-
-	& :where(code) {
-		font-size: 0.875em;
-		font-weight: var(--font-weight-semibold);
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	& :where(mark) {
-		padding-inline: 0.2em;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-		background-color: light-dark(var(--color-highlight-200), var(--color-highlight-900));
-		border-radius: var(--radius-xs);
-	}
-
-	& :where(hr) {
-		margin: calc(var(--spacing) * 10) 0;
-		border: 0;
-		border-top: 1px solid light-dark(var(--color-primary-300), var(--color-primary-700));
-	}
-
-	& :where(hr + *) {
-		margin-top: 0;
-	}
-
-	& :where(table) {
-		max-width: 100%;
-		margin: calc(var(--spacing) * 8) 0;
-		font-size: 0.875em;
-		line-height: 1.7;
-		text-align: start;
-		border-collapse: collapse;
-	}
-
-	& :where(thead) {
-		border-bottom: 1px solid light-dark(var(--color-primary-300), var(--color-primary-700));
-	}
-
-	& :where(thead th) {
-		padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
-		font-weight: var(--font-weight-semibold);
-		vertical-align: bottom;
-		color: light-dark(var(--color-primary-900), var(--color-white));
-	}
-
-	/* A column alignment arrives as an `align` attribute, which any author rule here would beat */
-	& :where(thead th:not([align])) {
-		text-align: start;
-	}
-
-	& :where(tbody tr) {
-		border-bottom: 1px solid light-dark(var(--color-primary-200), var(--color-primary-800));
-	}
-
-	& :where(tbody tr:last-child) {
-		border-bottom: 0;
-	}
-
-	& :where(tbody td) {
-		padding: calc(var(--spacing) * 2);
-		vertical-align: baseline;
-	}
-
-	/* The outer edges align with the text column rather than sitting inset by the cell padding */
-	& :where(thead th:first-child),
-	& :where(tbody td:first-child) {
-		padding-inline-start: 0;
-	}
-
-	& :where(thead th:last-child),
-	& :where(tbody td:last-child) {
-		padding-inline-end: 0;
 	}
 
 	/* Footnote markup comes from remark-rehype */
@@ -248,30 +35,6 @@
 		color: light-dark(var(--color-accent-300), var(--color-accent-400));
 	}
 
-	& :where(.footnotes li p) {
-		margin: 0;
-	}
-
-	& :where([data-footnote-ref]),
-	& :where([data-footnote-backref]) {
-		font-weight: var(--font-weight-medium);
-		text-decoration-line: none;
-		user-select: none;
-	}
-
-	& :where([data-footnote-ref])::before {
-		margin-inline-start: 1px;
-		font-weight: var(--font-weight-light);
-		color: light-dark(var(--color-accent-300), var(--color-accent-400));
-		content: '[';
-	}
-
-	& :where([data-footnote-ref])::after {
-		font-weight: var(--font-weight-light);
-		color: light-dark(var(--color-accent-300), var(--color-accent-400));
-		content: ']';
-	}
-
 	/* Unwrapped, so they outrank the element rules wherever they sit */
 	& > :first-child {
 		margin-top: 0;
@@ -279,6 +42,243 @@
 
 	& > :last-child {
 		margin-bottom: 0;
+	}
+}
+
+.prose-base :where(:not(.not-prose, .not-prose *)) {
+	&:where(h1) {
+		margin-top: 0;
+		margin-bottom: calc(var(--spacing) * 3);
+		font-size: 2em;
+		font-weight: var(--font-weight-extrabold);
+		line-height: 1.25;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(h2) {
+		margin-top: calc(var(--spacing) * 8);
+		margin-bottom: calc(var(--spacing) * 4);
+		font-size: 1.5em;
+		font-weight: var(--font-weight-bold);
+		line-height: 1.333;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(h3) {
+		margin-top: calc(var(--spacing) * 6);
+		margin-bottom: calc(var(--spacing) * 2);
+		font-size: 1.25em;
+		font-weight: var(--font-weight-semibold);
+		line-height: 1.4;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(h4) {
+		margin-top: calc(var(--spacing) * 6);
+		margin-bottom: calc(var(--spacing) * 2);
+		font-weight: var(--font-weight-semibold);
+		line-height: 1.5;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(:is(h1, h2, h3, h4) + *) {
+		margin-top: 0;
+	}
+
+	&:where(:is(h1, h2, h3, h4) strong) {
+		font-weight: var(--font-weight-extrabold);
+		color: inherit;
+	}
+
+	&:where(:is(h1, h2, h3, h4) code) {
+		color: inherit;
+	}
+
+	/* The halo in the page background colour keeps links readable over busy hero images */
+	&:where(a) {
+		font-weight: var(--font-weight-medium);
+		color: light-dark(var(--color-accent-500), var(--color-accent-300));
+		text-decoration-line: underline;
+		text-decoration-color: light-dark(var(--color-accent-200), var(--color-accent-500));
+		text-underline-offset: 2px;
+		text-shadow:
+			1px 1px 0 var(--color-body-bg),
+			-1px 1px 0 var(--color-body-bg),
+			2px 0 1px var(--color-body-bg),
+			-2px 0 1px var(--color-body-bg);
+		transition:
+			color 150ms ease-in,
+			text-decoration-color 150ms ease-in;
+	}
+
+	&:where(a):focus-visible {
+		color: light-dark(var(--color-accent-300), var(--color-accent-200));
+		text-decoration-color: light-dark(var(--color-accent-100), var(--color-accent-400));
+	}
+
+	@media (hover: hover) {
+		&:where(a):hover {
+			color: light-dark(var(--color-accent-300), var(--color-accent-200));
+			text-decoration-color: light-dark(var(--color-accent-100), var(--color-accent-400));
+		}
+	}
+
+	&:where(a strong),
+	&:where(a code) {
+		color: inherit;
+	}
+
+	&:where(p) {
+		margin-top: 0;
+		margin-bottom: calc(var(--spacing) * 5);
+	}
+
+	&:where(strong) {
+		font-weight: var(--font-weight-semibold);
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(blockquote strong),
+	&:where(thead th strong) {
+		color: inherit;
+	}
+
+	&:where(ul) {
+		padding: 0;
+		margin: 0 0 calc(var(--spacing) * 5);
+		list-style-type: disc;
+	}
+
+	&:where(ol) {
+		padding: 0;
+		margin: 0 0 calc(var(--spacing) * 5);
+		list-style-type: decimal;
+	}
+
+	&:where(li) {
+		margin: 0 0 calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+	}
+
+	&:where(:is(ul, ol) > li)::marker {
+		color: light-dark(var(--color-primary-300), var(--color-primary-600));
+	}
+
+	/* Digit strokes read fainter than a solid disc at the same ramp step */
+	&:where(ol > li)::marker {
+		font-size: 0.875em;
+		font-weight: var(--font-weight-normal);
+		color: light-dark(var(--color-primary-400), var(--color-primary-500));
+	}
+
+	&:where(:is(ul, ol) :is(ul, ol)) {
+		margin-top: calc(var(--spacing) * 2);
+		margin-bottom: calc(var(--spacing) * 2);
+	}
+
+	&:where(blockquote) {
+		padding-inline-start: calc(var(--spacing) * 5);
+		margin: calc(var(--spacing) * 6) 0;
+		font-style: italic;
+		font-weight: var(--font-weight-normal);
+		color: light-dark(var(--color-primary-500), var(--color-primary-300));
+		border-inline-start: 0.25rem solid
+			light-dark(var(--color-primary-200), var(--color-primary-700));
+	}
+
+	&:where(code) {
+		font-size: 0.875em;
+		font-weight: var(--font-weight-semibold);
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	&:where(mark) {
+		padding-inline: 0.2em;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+		background-color: light-dark(var(--color-highlight-200), var(--color-highlight-900));
+		border-radius: var(--radius-xs);
+	}
+
+	&:where(hr) {
+		margin: calc(var(--spacing) * 10) 0;
+		border: 0;
+		border-top: 1px solid light-dark(var(--color-primary-300), var(--color-primary-700));
+	}
+
+	&:where(hr + *) {
+		margin-top: 0;
+	}
+
+	&:where(table) {
+		max-width: 100%;
+		margin: calc(var(--spacing) * 8) 0;
+		font-size: 0.875em;
+		line-height: 1.7;
+		text-align: start;
+		border-collapse: collapse;
+	}
+
+	&:where(thead) {
+		border-bottom: 1px solid light-dark(var(--color-primary-300), var(--color-primary-700));
+	}
+
+	&:where(thead th) {
+		padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+		font-weight: var(--font-weight-semibold);
+		vertical-align: bottom;
+		color: light-dark(var(--color-primary-900), var(--color-white));
+	}
+
+	/* A column alignment arrives as an `align` attribute, which any author rule here would beat */
+	&:where(thead th:not([align])) {
+		text-align: start;
+	}
+
+	&:where(tbody tr) {
+		border-bottom: 1px solid light-dark(var(--color-primary-200), var(--color-primary-800));
+	}
+
+	&:where(tbody tr:last-child) {
+		border-bottom: 0;
+	}
+
+	&:where(tbody td) {
+		padding: calc(var(--spacing) * 2);
+		vertical-align: baseline;
+	}
+
+	/* The outer edges align with the text column rather than sitting inset by the cell padding */
+	&:where(thead th:first-child),
+	&:where(tbody td:first-child) {
+		padding-inline-start: 0;
+	}
+
+	&:where(thead th:last-child),
+	&:where(tbody td:last-child) {
+		padding-inline-end: 0;
+	}
+
+	&:where(.footnotes li p) {
+		margin: 0;
+	}
+
+	&:where([data-footnote-ref]),
+	&:where([data-footnote-backref]) {
+		font-weight: var(--font-weight-medium);
+		text-decoration-line: none;
+		user-select: none;
+	}
+
+	&:where([data-footnote-ref])::before {
+		margin-inline-start: 1px;
+		font-weight: var(--font-weight-light);
+		color: light-dark(var(--color-accent-300), var(--color-accent-400));
+		content: '[';
+	}
+
+	&:where([data-footnote-ref])::after {
+		font-weight: var(--font-weight-light);
+		color: light-dark(var(--color-accent-300), var(--color-accent-400));
+		content: ']';
 	}
 }
 
@@ -292,6 +292,6 @@
 	}
 }
 
-.prose-block > *:not(.prose-escape) {
+.prose-block > *:not(.prose-breakout) {
 	@apply content-column;
 }

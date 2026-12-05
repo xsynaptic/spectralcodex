@@ -242,7 +242,8 @@ const colorRamps = [
 	{ name: 'primary', source: 'zinc' },
 	{ name: 'accent', source: 'calypso' },
 	{ name: 'highlight', source: 'honey' },
-	{ name: 'alternate', source: 'lima' },
+	{ name: 'danger', source: 'red' },
+	{ name: 'success', source: 'green' },
 ];
 
 const colorSteps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -327,7 +328,7 @@ const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-prim
 		<Section title="Foundations">
 			<Specimen
 				name="Color ramps"
-				note="Each ramp aliases a named primitive; only <code>primary</code> comes from Tailwind."
+				note="Each ramp aliases a named primitive; <code>primary</code>, <code>danger</code> and <code>success</code> come from Tailwind."
 				source="styles/main/parts/theme.css"
 			>
 				<div class="flex flex-col gap-5">
@@ -469,13 +470,13 @@ const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-prim
 			<Specimen
 				bleed={true}
 				name="prose (showBlocks)"
-				note="Direct children sit in <code>content-column</code>; <code>prose-escape</code> breaks the measure."
+				note="Direct children sit in <code>content-column</code>; <code>prose-breakout</code> breaks the measure."
 				source="components/parts/prose.astro"
 			>
 				<Prose showBlocks={true}>
 					<p>A paragraph inside a blocked prose surface, held to the measure.</p>
-					<div class="prose-escape rounded-xs bg-accent-100 py-3 text-center text-sm dark:bg-accent-900">
-						A child marked <code>prose-escape</code>, reaching past it
+					<div class="prose-breakout rounded-xs bg-accent-100 py-3 text-center text-sm dark:bg-accent-900">
+						A child marked <code>prose-breakout</code>, reaching past it
 					</div>
 					<p>And the text picks the measure back up on the far side.</p>
 				</Prose>

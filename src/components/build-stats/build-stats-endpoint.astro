@@ -1,19 +1,19 @@
 ---
-import type { ComponentProps } from 'astro/types';
-
-import type BuildStatsChart from '#components/build-stats/build-stats-chart.astro';
+import type { StatsSeries } from '#components/build-stats/build-stats-series.ts';
 import type { PagesGeometry } from '#lib/build-stats/build-stats-geometry.ts';
+
+import { statsSeriesClasses } from '#components/build-stats/build-stats-series.ts';
 
 interface Props {
 	end: PagesGeometry['end'];
-	series: ComponentProps<typeof BuildStatsChart>['series'];
+	series: StatsSeries;
 }
 
 const { end, series } = Astro.props;
 ---
 
 <circle
-	class:list={['stats-endpoint', `stats-series-${series}`]}
+	class:list={['stats-endpoint', statsSeriesClasses[series]]}
 	cx={end.cx}
 	cy={end.cy}
 	r="4"

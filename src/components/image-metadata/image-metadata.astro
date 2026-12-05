@@ -36,7 +36,7 @@ const downloadUrl = downloadWidth ? getImageUrl(downloadWidth) : undefined;
 	import '#components/image-metadata/image-metadata.ts';
 </script>
 
-<div class="meta-overlay" data-pagefind-ignore {...props}>
+<div class="meta-overlay not-prose" data-pagefind-ignore {...props}>
 	<details class="meta-details" data-meta-image={entry.id}>
 		<summary
 			aria-label={
@@ -123,7 +123,7 @@ const downloadUrl = downloadWidth ? getImageUrl(downloadWidth) : undefined;
 						{t('collection.images.metadata.download.label')}
 					</Fragment>
 					{downloadUrl && downloadHeight ? (
-						<a class="anchor-plain" data-meta-download={entry.id} href={downloadUrl}>
+						<a class="meta-download" data-meta-download={entry.id} href={downloadUrl}>
 							<Fragment
 								set:html={`${String(downloadWidth)}&#8202;&#215;&#8202;${String(downloadHeight)}`}
 							/>

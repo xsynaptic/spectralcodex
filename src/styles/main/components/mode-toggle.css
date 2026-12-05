@@ -1,3 +1,18 @@
+mode-toggle {
+	opacity: 0.6;
+	transition: opacity var(--default-transition-duration) var(--default-transition-timing-function);
+}
+
+mode-toggle:focus-within {
+	opacity: 1;
+}
+
+@media (hover: hover) {
+	mode-toggle:hover {
+		opacity: 1;
+	}
+}
+
 /* Until the element upgrades the button does nothing and its static label may name the wrong mode */
 mode-toggle:not(:defined) {
 	visibility: hidden;

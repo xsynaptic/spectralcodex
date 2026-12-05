@@ -1,5 +1,5 @@
 // 2026Q1: TypeScript doesn't deal well with Astro files exporting types and interfaces
-// Values map onto divided-* classes in text.css
+// Values map onto divided-* classes in divided.css
 export type DividerColor = 'default' | 'muted';
 
 export type DividerContent = 'chevron' | 'dot' | 'slash';

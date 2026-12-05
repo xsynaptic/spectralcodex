@@ -9,14 +9,14 @@
 }
 
 .nav-ul {
-	@apply gap-x-4 sm:gap-x-2;
-
 	display: flex;
 	flex-wrap: wrap;
+	column-gap: calc(var(--spacing) * 4);
 	justify-content: space-between;
 
 	@variant sm {
 		flex-wrap: nowrap;
+		column-gap: calc(var(--spacing) * 2);
 	}
 }
 

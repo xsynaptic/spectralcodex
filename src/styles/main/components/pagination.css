@@ -115,7 +115,7 @@
 	}
 
 	.pagination-control option:checked {
-		font-weight: 600;
+		font-weight: var(--font-weight-semibold);
 		color: light-dark(var(--color-accent-700), var(--color-accent-300));
 	}
 }

@@ -1,200 +1,201 @@
-/*
- * Linked by the MDX component rather than bundled into main.css; only one page renders a chart
- * Unlayered as a result, so it outranks main.css's layered rules; nothing else targets these hooks
- */
-.stats-chart {
-	--stats-ink: light-dark(var(--color-primary-900), var(--color-primary-100));
-	--stats-ink-muted: light-dark(var(--color-primary-500), var(--color-primary-400));
-	--stats-grid: light-dark(var(--color-primary-200), var(--color-primary-700));
-	--stats-axis: light-dark(var(--color-primary-300), var(--color-primary-600));
-	--stats-annotation: light-dark(var(--color-primary-400), var(--color-primary-500));
-	--stats-duration: light-dark(var(--color-accent-500), var(--color-accent-400));
-	--stats-pages: light-dark(var(--color-highlight-500), var(--color-highlight-400));
+/* Only one page shows these charts, so the component inlines this sheet instead of adding it to main.css */
+@layer properties, theme, base, prose, components, utilities;
 
-	position: relative;
-	display: block;
-	font-family: var(--font-sans);
-	font-size: var(--text-base);
-	line-height: 1.5;
-	color: var(--stats-ink);
-}
+@layer components {
+	.stats-chart {
+		--stats-ink: light-dark(var(--color-primary-900), var(--color-primary-100));
+		--stats-ink-muted: light-dark(var(--color-primary-500), var(--color-primary-400));
+		--stats-grid: light-dark(var(--color-primary-200), var(--color-primary-700));
+		--stats-axis: light-dark(var(--color-primary-300), var(--color-primary-600));
+		--stats-annotation: light-dark(var(--color-primary-400), var(--color-primary-500));
+		--stats-duration: light-dark(var(--color-accent-500), var(--color-accent-400));
+		--stats-pages: light-dark(var(--color-highlight-500), var(--color-highlight-400));
 
-.stats-chart + .stats-chart {
-	margin-block-start: calc(var(--spacing) * 8);
-}
-
-/* Bleeds past the page padding so a scrolled plot runs off the edge rather than ending at a hard crop */
-.stats-frame {
-	margin-inline-end: calc(var(--spacing) * -4);
-
-	/* Plain sheet with no Tailwind compile, so this copies the `md` pane query from main.css */
-	@container pane (width >= 48rem) {
-		margin-inline-end: calc(var(--spacing) * -8);
+		position: relative;
+		display: block;
+		font-family: var(--font-sans);
+		font-size: var(--text-base);
+		line-height: 1.5;
+		color: var(--stats-ink);
 	}
-}
 
-/* Sized by its own width and height attributes; scaling down to a phone puts every tick label below legibility */
-.stats-plot {
-	display: block;
-	font-family: var(--font-sans);
-}
+	.stats-chart + .stats-chart {
+		margin-block-start: calc(var(--spacing) * 8);
+	}
 
-.stats-chart-label {
-	font-size: 13px;
-	font-weight: 600;
-	fill: var(--stats-ink);
-}
+	/* Bleeds past the page padding so a scrolled plot runs off the edge rather than ending at a hard crop */
+	.stats-frame {
+		margin-inline-end: calc(var(--spacing) * -4);
 
-.stats-note {
-	font-size: 11px;
-	fill: var(--stats-ink-muted);
-}
+		/* Plain sheet with no Tailwind compile, so this copies the `md` pane query from main.css */
+		@container pane (width >= 48rem) {
+			margin-inline-end: calc(var(--spacing) * -8);
+		}
+	}
 
-.stats-tick {
-	font-size: 11px;
-	font-variant-numeric: tabular-nums;
-	fill: var(--stats-ink-muted);
-}
+	/* Sized by its own width and height attributes; scaling down to a phone puts every tick label below legibility */
+	.stats-plot {
+		display: block;
+		font-family: var(--font-sans);
+	}
 
-.stats-endpoint-label {
-	font-size: 12px;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-	fill: var(--stats-ink);
-}
+	.stats-chart-label {
+		font-size: 13px;
+		font-weight: var(--font-weight-semibold);
+		fill: var(--stats-ink);
+	}
 
-.stats-grid,
-.stats-axis {
-	stroke-width: 1;
-}
+	.stats-note {
+		font-size: 11px;
+		fill: var(--stats-ink-muted);
+	}
 
-.stats-grid {
-	stroke: var(--stats-grid);
-}
+	.stats-tick {
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		fill: var(--stats-ink-muted);
+	}
 
-.stats-grid-month {
-	opacity: 0.55;
-}
+	.stats-endpoint-label {
+		font-size: 12px;
+		font-weight: var(--font-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		fill: var(--stats-ink);
+	}
 
-.stats-axis {
-	stroke: var(--stats-axis);
-}
+	.stats-grid,
+	.stats-axis {
+		stroke-width: 1;
+	}
 
-/* Distinct from the gridlines it crosses */
-.stats-annotation {
-	stroke: var(--stats-annotation);
-	stroke-width: 1;
-	stroke-dasharray: 3 3;
-}
+	.stats-grid {
+		stroke: var(--stats-grid);
+	}
 
-/* Stronger than its own line, so the two do not read as one mark where they meet */
-.stats-annotation-label {
-	font-size: 11px;
-	font-weight: 500;
-	fill: var(--stats-ink-muted);
-}
+	.stats-grid-month {
+		opacity: 0.55;
+	}
 
-/* Marks overlap heavily in the fast era; density does the shading, not a binned heatmap */
-.stats-dots circle {
-	fill: var(--stats-duration);
-	fill-opacity: 0.28;
-}
+	.stats-axis {
+		stroke: var(--stats-axis);
+	}
 
-.stats-line {
-	fill: none;
-	stroke: var(--stats-series);
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
+	/* Distinct from the gridlines it crosses */
+	.stats-annotation {
+		stroke: var(--stats-annotation);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
 
-.stats-area {
-	fill: var(--stats-series);
-	fill-opacity: 0.1;
-	stroke: none;
-}
+	/* Stronger than its own line, so the two do not read as one mark where they meet */
+	.stats-annotation-label {
+		font-size: 11px;
+		font-weight: var(--font-weight-medium);
+		fill: var(--stats-ink-muted);
+	}
 
-.stats-endpoint {
-	fill: var(--stats-series);
-	stroke: var(--color-body-bg);
-	stroke-width: 2;
-}
+	/* Marks overlap heavily in the fast era; density does the shading, not a binned heatmap */
+	.stats-dots circle {
+		fill: var(--stats-duration);
+		fill-opacity: 0.28;
+	}
 
-.stats-series-duration {
-	--stats-series: var(--stats-duration);
-}
+	.stats-line {
+		fill: none;
+		stroke: var(--stats-series);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
 
-.stats-series-pages {
-	--stats-series: var(--stats-pages);
-}
+	.stats-area {
+		fill: var(--stats-series);
+		fill-opacity: 0.1;
+		stroke: none;
+	}
 
-.stats-crosshair {
-	pointer-events: none;
-	opacity: 0;
-}
+	.stats-endpoint {
+		fill: var(--stats-series);
+		stroke: var(--color-body-bg);
+		stroke-width: 2;
+	}
 
-.stats-tooltip {
-	position: absolute;
-	top: 0;
-	left: 0;
-	min-width: 150px;
-	padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-	font-size: var(--text-xs);
-	line-height: 1.5;
-	color: var(--stats-ink-muted);
-	pointer-events: none;
-	background-color: var(--color-body-bg);
-	border: 1px solid var(--stats-grid);
-	border-radius: var(--radius-md);
-	box-shadow: var(--shadow-md);
-	opacity: 0;
-	transform: translateX(-50%);
-	transition: opacity 100ms linear;
-}
+	.stats-series-duration {
+		--stats-series: var(--stats-duration);
+	}
 
-.stats-tooltip[data-visible] {
-	opacity: 1;
-}
+	.stats-series-pages {
+		--stats-series: var(--stats-pages);
+	}
 
-.stats-tooltip-date {
-	margin-block-end: calc(var(--spacing) * 1);
-	color: var(--stats-ink-muted);
-}
+	.stats-crosshair {
+		pointer-events: none;
+		opacity: 0;
+	}
 
-.stats-tooltip-row {
-	display: flex;
-	gap: calc(var(--spacing) * 3);
-	align-items: center;
-	justify-content: space-between;
-}
+	.stats-tooltip {
+		position: absolute;
+		top: 0;
+		left: 0;
+		min-width: 150px;
+		padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--stats-ink-muted);
+		pointer-events: none;
+		background-color: var(--color-body-bg);
+		border: 1px solid var(--stats-grid);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		opacity: 0;
+		transform: translateX(-50%);
+		transition: opacity 100ms linear;
+	}
 
-.stats-tooltip-row b {
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-	color: var(--stats-ink);
-}
+	.stats-tooltip[data-visible] {
+		opacity: 1;
+	}
 
-.stats-tooltip-key {
-	display: flex;
-	gap: calc(var(--spacing) * 1);
-	align-items: center;
-}
+	.stats-tooltip-date {
+		margin-block-end: calc(var(--spacing) * 1);
+		color: var(--stats-ink-muted);
+	}
 
-.stats-swatch {
-	flex: none;
-	inline-size: 7px;
-	block-size: 7px;
-	border-radius: 50%;
-}
+	.stats-tooltip-row {
+		display: flex;
+		gap: calc(var(--spacing) * 3);
+		align-items: center;
+		justify-content: space-between;
+	}
 
-.stats-swatch-duration {
-	background-color: color-mix(in srgb, var(--stats-duration) 35%, transparent);
-}
+	.stats-tooltip-row b {
+		font-weight: var(--font-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		color: var(--stats-ink);
+	}
 
-.stats-swatch-median {
-	background-color: var(--stats-duration);
-}
+	.stats-tooltip-key {
+		display: flex;
+		gap: calc(var(--spacing) * 1);
+		align-items: center;
+	}
 
-.stats-swatch-pages {
-	background-color: var(--stats-pages);
+	.stats-swatch {
+		flex: none;
+		inline-size: 7px;
+		block-size: 7px;
+		border-radius: 50%;
+	}
+
+	.stats-swatch-duration {
+		background-color: color-mix(in srgb, var(--stats-duration) 35%, transparent);
+	}
+
+	.stats-swatch-median {
+		background-color: var(--stats-duration);
+	}
+
+	.stats-swatch-pages {
+		background-color: var(--stats-pages);
+	}
 }

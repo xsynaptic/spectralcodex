@@ -42,7 +42,7 @@ const segments = content && !parenthesis ? [content, ...(additional ?? [])] : []
 	<>
 		{index > 0 ? '／' : undefined}
 		<Tag
-			class:list={[className, isCjkLanguage(segment.lang) ? 'cjk-text' : undefined]}
+			class:list={[isCjkLanguage(segment.lang) ? 'cjk-text' : undefined, className]}
 			lang={segment.lang}
 			{...props}
 			set:html={segment.value.trim()}

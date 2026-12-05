@@ -11,7 +11,7 @@
 @source '../layouts/**/*.astro';
 @source '../pages/**/*.astro';
 
-/* Linked on their own and read theme variables at runtime; scanning them keeps those variables in the theme */
+/* These sheets compile outside main.css and read theme variables at runtime, so scanning them keeps those variables in the build */
 @source './build-stats.css';
 @source './pagefind-component.css';
 
@@ -30,6 +30,7 @@
 @import './main/parts/root.css';
 @import './main/parts/global.css' layer(base);
 @import './main/parts/base.css' layer(base);
+@import '@xsynaptic/astro-pagefind/search-toggle.css' layer(components.search-toggle);
 @import '@xsynaptic/share-kit/styles.css' layer(components.share-kit);
 @import './main/components/activity-graph.css' layer(components);
 @import './main/components/anchor.css' layer(components);
@@ -40,16 +41,20 @@
 @import './main/components/colophon.css' layer(components);
 @import './main/components/column-list.css' layer(components);
 @import './main/components/content-image.css' layer(components);
+@import './main/components/divided.css' layer(components);
+@import './main/components/division.css' layer(components);
 @import './main/components/image-metadata.css' layer(components);
 @import './main/components/img-group.css' layer(components);
 @import './main/components/map.css' layer(components);
 @import './main/components/mode-toggle.css' layer(components);
 @import './main/components/navigation.css' layer(components);
 @import './main/components/not-found.css' layer(components);
+@import './main/components/notice.css' layer(components);
 @import './main/components/pagination.css' layer(components);
 @import './main/components/preview-card.css' layer(components);
 @import './main/components/prose.css' layer(prose);
 @import './main/components/search.css' layer(components);
 @import './main/components/share-dialog.css' layer(components);
 @import './main/components/similar.css' layer(components);
-@import './main/components/text.css' layer(components);
+@import './main/components/title.css' layer(components);
+@import './main/components/wash.css' layer(components);

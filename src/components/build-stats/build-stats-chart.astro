@@ -1,4 +1,5 @@
 ---
+import type { StatsSeries, StatsSwatch } from '#components/build-stats/build-stats-series.ts';
 import type {
 	AxisTick,
 	ChartFrame,
@@ -6,6 +7,10 @@ import type {
 	ValueTick,
 } from '#lib/build-stats/build-stats-geometry.ts';
 
+import {
+	statsSeriesClasses,
+	statsSwatchClasses,
+} from '#components/build-stats/build-stats-series.ts';
 import { buildStatsLayout } from '#lib/build-stats/build-stats-geometry.ts';
 
 interface Props {
@@ -14,8 +19,8 @@ interface Props {
 	frame: ChartFrame;
 	label: string;
 	points: Array<TooltipPoint>;
-	series: 'duration' | 'pages';
-	tooltipRows: Array<{ label: string; series: string }>;
+	series: StatsSeries;
+	tooltipRows: Array<{ label: string; series: StatsSwatch }>;
 	valueTicks: Array<ValueTick>;
 }
 
@@ -110,7 +115,7 @@ const tooltipData = JSON.stringify(points)
 			<g aria-hidden="true" class="stats-crosshair" data-chart-crosshair>
 				<line class="stats-axis" data-crosshair-line y1={frame.top} y2={frame.bottom}></line>
 				<circle
-					class:list={['stats-endpoint', `stats-series-${series}`]}
+					class:list={['stats-endpoint', statsSeriesClasses[series]]}
 					data-crosshair-dot
 					r="4"
 				></circle>
@@ -130,7 +135,7 @@ const tooltipData = JSON.stringify(points)
 		{tooltipRows.map((row) => (
 			<div class="stats-tooltip-row" data-tooltip-row>
 				<span class="stats-tooltip-key">
-					<span class:list={['stats-swatch', `stats-swatch-${row.series}`]} />
+					<span class:list={['stats-swatch', statsSwatchClasses[row.series]]} />
 					{row.label}
 				</span>
 				<b data-tooltip-value />

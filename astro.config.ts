@@ -134,6 +134,7 @@ export default defineConfig({
 	experimental: {
 		contentIntellisense: true,
 	},
+	// Fallback stacks live in theme.css because they chain Chinese fonts after each Latin font
 	fonts: [
 		{
 			cssVariable: '--font-commissioner',

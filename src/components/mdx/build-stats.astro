@@ -4,7 +4,7 @@ import BuildStatsPages from '#components/build-stats/build-stats-pages.astro';
 import { getBuildStatsGeometry } from '#lib/build-stats/build-stats-geometry.ts';
 import { getBuildRecords } from '#lib/build-stats/build-stats-loader.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
-import buildStatsCssUrl from '#styles/build-stats.css?url';
+import buildStatsCss from '#styles/build-stats.css?inline';
 
 interface Props {
 	daysLimit?: number;
@@ -16,11 +16,14 @@ const { daysLimit = Infinity, trendWindowDays = 14 } = Astro.props;
 const t = getTranslations();
 
 const geometry = getBuildStatsGeometry(await getBuildRecords(), { daysLimit, trendWindowDays });
+
+// Stylelint reads a <style> tag in the template as an empty stylesheet, so the tag is built here instead
+const buildStatsStyle = `<style>${buildStatsCss}</style>`;
 ---
 
 {geometry ? (
 	<Fragment>
-		<link href={buildStatsCssUrl} rel="stylesheet" />
+		<Fragment set:html={buildStatsStyle} />
 		<BuildStatsDuration axisTicks={geometry.axisTicks} geometry={geometry.duration} />
 		{geometry.pages ? (
 			<BuildStatsPages axisTicks={geometry.axisTicks} geometry={geometry.pages} />

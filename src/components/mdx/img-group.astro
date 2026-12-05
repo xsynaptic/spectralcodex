@@ -68,7 +68,7 @@ const t = getTranslations();
 	<image-carousel
 		aria-label={t('collection.images.labelPlural')}
 		aria-roledescription="carousel"
-		class:list={['img-group prose-escape carousel-group', layoutClass]}
+		class:list={['img-group prose-breakout carousel-group', layoutClass]}
 		data-slide-label={t('carousel.slide.label')}
 		role="group"
 		{...props}
@@ -82,7 +82,10 @@ const t = getTranslations();
 	</image-carousel>
 ) : undefined}
 {renderMode === 'grid' ? (
-	<div class:list={['img-group prose-escape', layoutClass, gridColumnClasses[columns]]} {...props}>
+	<div
+		class:list={['img-group prose-breakout', layoutClass, gridColumnClasses[columns]]}
+		{...props}
+	>
 		<Fragment set:html={slotContents} />
 	</div>
 ) : undefined}

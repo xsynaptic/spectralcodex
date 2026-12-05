@@ -33,9 +33,9 @@ const hasHeroCarousel = !!imageFeaturedGroup && imageFeaturedGroup.length > 1;
 {hasHeroImage ? (
 	<div
 		class:list={[
+			hasHeroCarousel ? 'carousel-group' : 'overflow-hidden',
 			'sm:relative',
 			'sm:bg-primary-300',
-			hasHeroCarousel ? 'carousel-group' : 'overflow-hidden',
 			className,
 		]}
 		{...props}

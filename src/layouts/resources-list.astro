@@ -24,7 +24,7 @@ const { page } = Astro.props;
 				<Anchor href={getContentPath(entry.collection, entry.id)}>{entry.data.title}</Anchor>
 				{entry.data._entryCount ? (
 					<span
-						class="text-sm text-gray-500"
+						class="text-sm text-primary-500"
 						set:html={`(${formatNumber({ number: entry.data._entryCount })})`}
 					/>
 				) : undefined}

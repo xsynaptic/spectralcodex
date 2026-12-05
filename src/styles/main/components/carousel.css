@@ -5,11 +5,6 @@
 	scroll-behavior: smooth;
 	scroll-snap-type: x mandatory;
 	scrollbar-width: none;
-	-ms-overflow-style: none;
-}
-
-.carousel-container::-webkit-scrollbar {
-	display: none;
 }
 
 .carousel-item {
@@ -36,7 +31,7 @@
 	opacity: 0;
 	filter: grayscale(100%);
 	translate: 0 -50%;
-	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition-timing-function: var(--default-transition-timing-function);
 	transition-duration: 200ms;
 	transition-property: color, background-color, opacity, scale;
 

@@ -19,7 +19,7 @@ const t = getTranslations();
 
 <site-navigation>
 	<nav aria-label={t('site.navigation.header.label')} class="nav-items" data-nosnippet>
-		<ul class:list={['nav-ul', hasHeroImage ? 'nav-hero' : 'nav-no-hero']}>
+		<ul class:list={['nav-ul', hasHeroImage ? undefined : 'nav-no-hero']}>
 			{navigationItems.map((item) => {
 				const children = item.children ?? [];
 				const hasChildren = children.length > 0;

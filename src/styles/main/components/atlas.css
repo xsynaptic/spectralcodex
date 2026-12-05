@@ -11,6 +11,8 @@
 
 	/* Hidden rather than removed so the live canvas keeps its size and state */
 	visibility: hidden;
+
+	/* Focus moves here so screen readers follow the map, but a ring around the whole map would be noise */
 	outline: none;
 
 	.maplibregl-ctrl:has(> .map-ctrl-expand) {
@@ -26,6 +28,7 @@
 }
 
 .main-pane {
+	/* Focus returns here when the atlas closes, also without a ring */
 	outline: none;
 }
 
@@ -88,7 +91,6 @@
 	height: 100%;
 	touch-action: none;
 	cursor: col-resize;
-	outline: none;
 
 	&::before,
 	&::after {
@@ -120,6 +122,11 @@
 		&::after {
 			opacity: 1;
 		}
+	}
+
+	/* stylelint-disable-next-line a11y/no-outline-none -- forced colours mode hides the highlight above, so this invisible outline becomes the focus ring there */
+	&:focus-visible {
+		outline: 2px solid transparent;
 	}
 
 	@media (hover: hover) {

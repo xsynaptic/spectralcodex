@@ -1,0 +1,7 @@
+/* The region outline SVG reads these two properties for its stroke */
+.division-base {
+	--division-stroke-color: light-dark(var(--color-primary-300), var(--color-primary-500));
+	--division-stroke-width: 4;
+
+	color: light-dark(var(--color-primary-200), var(--color-primary-700));
+}

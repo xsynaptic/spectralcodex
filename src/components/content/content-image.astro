@@ -96,17 +96,22 @@ const image = await getImageProps();
 
 const caption = slotContents ? sanitizeImageCaption(slotContents) : undefined;
 
+const figureLayoutClasses = {
+	[ImageLayoutEnum.Default]: undefined,
+	[ImageLayoutEnum.Full]: 'figure-full',
+	[ImageLayoutEnum.Wide]: 'figure-wide',
+} as const;
+
 // Standalone images take their layout width; grouped images defer to their container
 function getFigureClass() {
 	if (context === ImageContextEnum.Carousel) return 'img-group-item';
 	if (context === ImageContextEnum.Grid) return;
-	if (layout === ImageLayoutEnum.Default) return;
-	return `figure-${layout}`;
+	return figureLayoutClasses[layout];
 }
 ---
 
 {image && !isFeed ? (
-	<figure class:list={['figure-frame prose-escape', getFigureClass()]} {...props}>
+	<figure class:list={['figure-frame prose-breakout', getFigureClass()]} {...props}>
 		<ImagePlaceholder placeholderProps={image.placeholderProps}>
 			<Image style={{ aspectRatio: image.aspectRatioString }} {...image.imageProps} />
 			{showMetadata && context !== ImageContextEnum.Carousel ? (

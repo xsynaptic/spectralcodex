@@ -1,4 +1,6 @@
 ---
+import type { ComponentProps } from 'astro/types';
+
 import type { AxisTick, PagesGeometry } from '#lib/build-stats/build-stats-geometry.ts';
 
 import BuildStatsChart from '#components/build-stats/build-stats-chart.astro';
@@ -15,7 +17,9 @@ const { axisTicks, geometry } = Astro.props;
 
 const t = getTranslations();
 
-const tooltipRows = [{ label: t('buildStats.tooltip.pages'), series: 'pages' }];
+const tooltipRows = [
+	{ label: t('buildStats.tooltip.pages'), series: 'pages' },
+] satisfies ComponentProps<typeof BuildStatsChart>['tooltipRows'];
 ---
 
 <BuildStatsChart

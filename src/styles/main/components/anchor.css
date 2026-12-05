@@ -54,7 +54,7 @@
 	--anchor-hover: light-dark(var(--color-accent-500), var(--color-accent-400));
 }
 
-/* Hero context; divided-hero also retunes the divider glyph color in text.css */
+/* Hero context; divided-hero also retunes the divider glyph color in divided.css */
 @variant sm {
 	.divided-hero .anchor-accent {
 		--anchor-color: var(--color-accent-300);

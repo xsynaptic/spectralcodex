@@ -1,4 +1,18 @@
 /* Similar section disclosure; hooks: .similar-more */
+.similar-more {
+	color: light-dark(var(--color-primary-600), var(--color-primary-400));
+
+	&:focus-visible {
+		color: light-dark(var(--color-accent-500), var(--color-accent-300));
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			color: light-dark(var(--color-accent-500), var(--color-accent-300));
+		}
+	}
+}
+
 .similar-more::-webkit-details-marker {
 	display: none;
 }

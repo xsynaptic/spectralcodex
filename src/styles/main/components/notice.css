@@ -1,0 +1,47 @@
+.notice-box {
+	color: var(--notice-ink);
+	background-color: var(--notice-fill);
+	border-color: var(--notice-edge);
+}
+
+.notice-icon {
+	color: var(--notice-icon-ink);
+	background-color: var(--notice-icon-fill);
+	border-color: var(--notice-icon-edge);
+}
+
+.notice-error {
+	--notice-edge: light-dark(var(--color-danger-300), var(--color-danger-600));
+	--notice-fill: light-dark(var(--color-danger-100), var(--color-danger-700));
+	--notice-ink: light-dark(var(--color-danger-700), var(--color-danger-200));
+	--notice-icon-edge: light-dark(var(--color-danger-200), var(--color-danger-600));
+	--notice-icon-fill: light-dark(var(--color-danger-50), var(--color-danger-600));
+	--notice-icon-ink: light-dark(var(--color-danger-500), var(--color-danger-300));
+}
+
+.notice-info {
+	--notice-edge: light-dark(var(--color-primary-300), var(--color-primary-900));
+	--notice-fill: light-dark(var(--color-primary-200), var(--color-primary-600));
+	--notice-ink: light-dark(var(--color-primary-600), var(--color-primary-200));
+	--notice-icon-edge: light-dark(var(--color-primary-300), var(--color-primary-600));
+	--notice-icon-fill: light-dark(var(--color-primary-100), var(--color-primary-600));
+	--notice-icon-ink: light-dark(var(--color-primary-500), var(--color-primary-300));
+}
+
+.notice-success {
+	--notice-edge: light-dark(var(--color-success-300), var(--color-success-900));
+	--notice-fill: light-dark(var(--color-success-100), var(--color-success-600));
+	--notice-ink: light-dark(var(--color-success-600), var(--color-success-200));
+	--notice-icon-edge: light-dark(var(--color-success-200), var(--color-success-600));
+	--notice-icon-fill: light-dark(var(--color-success-50), var(--color-success-600));
+	--notice-icon-ink: light-dark(var(--color-success-500), var(--color-success-300));
+}
+
+.notice-warning {
+	--notice-edge: light-dark(var(--color-highlight-300), var(--color-highlight-600));
+	--notice-fill: light-dark(var(--color-highlight-100), var(--color-highlight-700));
+	--notice-ink: light-dark(var(--color-highlight-700), var(--color-highlight-200));
+	--notice-icon-edge: light-dark(var(--color-highlight-200), var(--color-highlight-600));
+	--notice-icon-fill: light-dark(var(--color-highlight-50), var(--color-highlight-600));
+	--notice-icon-ink: light-dark(var(--color-highlight-500), var(--color-highlight-300));
+}
