@@ -403,10 +403,12 @@
 	}
 
 	/* `:only-child` matches a side that is entering or leaving, which gets the default fade back */
+	/* stylelint-disable-next-line selector-no-unmatchable -- upstream false positive; view-transition pseudo-elements match :only-child */
 	::view-transition-new(atlas-map):only-child {
 		animation-name: -ua-view-transition-fade-in;
 	}
 
+	/* stylelint-disable-next-line selector-no-unmatchable -- upstream false positive; view-transition pseudo-elements match :only-child */
 	::view-transition-old(atlas-map):only-child {
 		animation-name: -ua-view-transition-fade-out;
 	}
@@ -436,6 +438,7 @@
 		}
 	}
 
+	/* stylelint-disable-next-line selector-no-unmatchable -- upstream false positive; view-transition pseudo-elements match :only-child */
 	:root[data-atlas-from='map']::view-transition-old(atlas-map):only-child {
 		animation: atlas-exit-left 150ms ease-out both;
 	}
