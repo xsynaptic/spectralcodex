@@ -1,6 +1,8 @@
+import type { GeometryBoundingBox } from '@spectralcodex/shared/schemas';
 import type { BBox, Feature } from 'geojson';
 
 import { bbox } from '@turf/bbox';
+import { bboxClip } from '@turf/bbox-clip';
 import { bboxPolygon } from '@turf/bbox-polygon';
 import { difference } from '@turf/difference';
 import { distance } from '@turf/distance';
@@ -50,16 +52,22 @@ export function convertToFeatureCollection(
 	);
 }
 
-export async function saveDivisionMask(
-	divisionFeatureCollection: DivisionFeatureCollection,
-	id: string,
-	outputDir: string,
-) {
+export async function saveDivisionMask({
+	divisionClippingBBox,
+	divisionFeatureCollection,
+	id,
+	outputDir,
+}: {
+	divisionClippingBBox?: GeometryBoundingBox;
+	divisionFeatureCollection: DivisionFeatureCollection;
+	id: string;
+	outputDir: string;
+}) {
 	const [division] = divisionFeatureCollection.features;
 
 	if (!division) throw new Error(`No Division geometry to mask for ${id}`);
 
-	const toleranceMetres = getMaskToleranceMetres(division);
+	const toleranceMetres = getMaskToleranceMetres(division, divisionClippingBBox);
 	const simplified = simplify(division, {
 		highQuality: true,
 		tolerance: lengthToDegrees(toleranceMetres, 'meters'),
@@ -79,9 +87,28 @@ export async function saveDivisionMask(
 	log.detail(`Saved ${id}.json (tolerance ${toleranceMetres.toFixed(1)} m)`);
 }
 
-function getMaskToleranceMetres(division: Feature<DivisionGeometry>) {
-	const [west, south, east, north] = bbox(division);
+// Outlying islands the clipping box leaves out of view would otherwise inflate the diagonal
+function getMaskToleranceMetres(
+	division: Feature<DivisionGeometry>,
+	divisionClippingBBox?: GeometryBoundingBox,
+) {
+	const [west, south, east, north] = getVisibleBounds(division, divisionClippingBBox);
 	const diagonalKm = distance([west, south], [east, north]);
 
 	return maskToleranceMetresPerKm * diagonalKm ** maskToleranceExponent;
+}
+
+function getVisibleBounds(
+	division: Feature<DivisionGeometry>,
+	divisionClippingBBox?: GeometryBoundingBox,
+) {
+	const divisionBounds = bbox(division);
+
+	if (!divisionClippingBBox) return divisionBounds;
+
+	const { latMax, latMin, lngMax, lngMin } = divisionClippingBBox;
+	const clippedBounds = bbox(bboxClip(division, [lngMin, latMin, lngMax, latMax]));
+
+	// An inherited clipping box can miss a Division entirely
+	return clippedBounds.every((value) => Number.isFinite(value)) ? clippedBounds : divisionBounds;
 }

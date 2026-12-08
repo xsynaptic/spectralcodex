@@ -36,7 +36,11 @@ describe('saveDivisionMask', () => {
 
 		const division = JSON.parse(await readFile(taipeiDivisionPath, 'utf8')) as Polygon;
 
-		await saveDivisionMask(featureCollection([feature(division)]), 'taipei', outputDir);
+		await saveDivisionMask({
+			divisionFeatureCollection: featureCollection([feature(division)]),
+			id: 'taipei',
+			outputDir,
+		});
 
 		const mask = JSON.parse(await readFile(path.join(outputDir, 'taipei.json'), 'utf8')) as Polygon;
 		const decimals = coordAll(feature(mask)).flatMap((position) => position.map(countDecimals));

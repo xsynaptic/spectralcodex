@@ -102,14 +102,18 @@ async function didProcessRegion(
 	if (divisionItems.length === 0) return false;
 
 	const divisionFeatureCollection = convertToFeatureCollection(divisionItems);
+	const divisionClippingBBox = resolveBoundingBox(region, regionsById, 'divisionClippingBBox');
 
 	if (needsGeometry) {
-		await saveDivisionMask(divisionFeatureCollection, region.id, cachePath);
+		await saveDivisionMask({
+			...(divisionClippingBBox ? { divisionClippingBBox } : {}),
+			divisionFeatureCollection,
+			id: region.id,
+			outputDir: cachePath,
+		});
 	}
 
 	if (needsSvg) {
-		const divisionClippingBBox = resolveBoundingBox(region, regionsById, 'divisionClippingBBox');
-
 		await saveSvg({
 			geojsonData: divisionFeatureCollection,
 			id: region.id,
