@@ -8,6 +8,8 @@ export const atlasLinkParam = 'atlas';
 export const atlasPersistName = 'atlas-map';
 export const atlasShellSelector = `[data-astro-transition-persist="${atlasPersistName}"]`;
 
+export const atlasRasterLayersPath = '/dev/raster-layers';
+
 export const atlasRootId = 'atlas-root';
 
 export const atlasPaneSelector = '.main-pane';

@@ -26,6 +26,7 @@ export interface MapComponentProps extends Partial<
 	messages?: Partial<MapMessages> | undefined;
 	payloadBase: MapPayloadBase;
 	protomapsApiKey?: string | undefined;
+	rasterLayersUrl?: string | undefined;
 	style?: CSSProperties | undefined;
 	targetIds?: Array<string> | undefined;
 }

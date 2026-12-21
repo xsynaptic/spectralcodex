@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 
+import { lazy, Suspense } from 'react';
 import {
 	AttributionControl,
 	FullscreenControl,
@@ -13,8 +14,17 @@ import { HostControl } from '#controls/controls-host.tsx';
 import { MetricsControl } from '#controls/controls-metrics.tsx';
 import { useMapConfig } from '#lib/config.tsx';
 
+// Checking `DEV` here keeps the control's script and styles out of the public build
+const RasterControl = import.meta.env.DEV
+	? lazy(async () => {
+			const { RasterControl: Control } = await import('#controls/controls-raster.tsx');
+
+			return { default: Control };
+		})
+	: undefined;
+
 export const MapControls: FC = function MapControls() {
-	const { host, isInteractive } = useMapConfig();
+	const { host, isInteractive, rasterLayersUrl } = useMapConfig();
 
 	return (
 		<>
@@ -33,6 +43,11 @@ export const MapControls: FC = function MapControls() {
 					/>
 					<NavigationControl position="top-left" showCompass={true} />
 					<FilterControl position="top-left" />
+					{RasterControl && rasterLayersUrl ? (
+						<Suspense>
+							<RasterControl position="top-left" url={rasterLayersUrl} />
+						</Suspense>
+					) : undefined}
 					{host.controls.map((name) => (
 						<HostControl key={name} name={name} position="top-right" />
 					))}

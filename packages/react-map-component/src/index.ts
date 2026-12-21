@@ -1,3 +1,4 @@
+export type { RasterLayer } from '#data/data-raster.ts';
 export type {
 	MapComponentProps,
 	MapFeaturesRule,

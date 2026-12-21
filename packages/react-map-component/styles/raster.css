@@ -1,0 +1,71 @@
+.map-raster,
+.map-ctrl-raster {
+	position: relative;
+}
+
+.map-raster-panel {
+	position: absolute;
+	top: 0;
+	left: calc(100% + var(--map-control-margin));
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: min(15rem, 70cqw);
+	padding: 0.5rem;
+	font-family: var(--map-font-sans);
+	font-size: 0.75rem;
+	color: var(--map-text);
+	background-color: var(--map-surface);
+	border-radius: var(--map-radius-sm);
+	box-shadow: var(--map-elevation);
+}
+
+.map-raster-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+
+.map-raster-choice {
+	align-self: start;
+	padding: 0.125rem 0.5rem;
+	cursor: pointer;
+	border: 1px solid var(--map-divider);
+	border-radius: var(--map-radius-sm);
+
+	&[data-partial] {
+		color: var(--map-text-muted);
+		border-style: dashed;
+	}
+
+	&[aria-pressed='true'] {
+		background-color: var(--map-surface-active);
+		border-color: var(--map-accent);
+	}
+}
+
+.map-raster-opacity {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+
+	& input {
+		flex: 1;
+		min-width: 0;
+		accent-color: var(--map-accent);
+	}
+}
+
+.map-raster-notice:empty {
+	display: none;
+}
+
+@media (forced-colors: active) {
+	.map-raster-panel {
+		outline: 2px solid ButtonText;
+	}
+
+	.map-raster-choice[aria-pressed='true'] {
+		outline: 2px solid Highlight;
+	}
+}

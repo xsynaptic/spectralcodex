@@ -30,6 +30,7 @@ import { loadEnv } from 'vite';
 
 import { mdxComponentFiles } from '#constants.ts';
 import devInventory from '#dev/inventory/inventory-integration.ts';
+import devRasterLayers from '#dev/raster-layers/raster-layers-integration.ts';
 import atlas from '#lib/atlas/atlas-integration.ts';
 import { getUrlPathIndexing } from '#lib/utils/seo-indexing.ts';
 
@@ -208,6 +209,7 @@ export default defineConfig({
 		}),
 		buildLogger(),
 		devInventory(),
+		devRasterLayers({ cachePath: customCachePath }),
 	],
 	markdown: {
 		processor: satteri({

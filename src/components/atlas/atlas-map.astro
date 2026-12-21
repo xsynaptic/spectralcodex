@@ -5,7 +5,11 @@ import type { AtlasDirectiveOptions } from '#lib/atlas/atlas-directive.ts';
 
 import AtlasDivider from '#components/atlas/atlas-divider.astro';
 import MapLoading from '#components/map/map-loading.astro';
-import { atlasPersistName, atlasRootId } from '#lib/atlas/atlas-constants.ts';
+import {
+	atlasPersistName,
+	atlasRasterLayersPath,
+	atlasRootId,
+} from '#lib/atlas/atlas-constants.ts';
 import { getAtlasMapData } from '#lib/atlas/atlas-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import mapCssUrl from '#styles/map-component.css?url';
@@ -13,6 +17,8 @@ import mapCssUrl from '#styles/map-component.css?url';
 const { hasGeodata, props: mapComponentProps } = await getAtlasMapData();
 
 const t = getTranslations();
+
+const rasterLayersProps = import.meta.env.DEV ? { rasterLayersUrl: atlasRasterLayersPath } : {};
 
 const directiveOptions: AtlasDirectiveOptions = { css: mapCssUrl };
 
@@ -32,6 +38,7 @@ const zIndex = 10;
 		>
 			<ReactMapComponent
 				{...mapComponentProps}
+				{...rasterLayersProps}
 				client:atlas={JSON.stringify(directiveOptions)}
 				controls={['exit', 'expand']}
 				host={{ fullscreenContainerId: atlasRootId }}

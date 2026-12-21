@@ -288,7 +288,7 @@ export const FilterControl: FC<{ position: ControlPosition }> = function FilterC
 					<MapControlIcon>
 						<MapIconFilters />
 					</MapControlIcon>
-					<span className="map-filter-indicator" {...getActiveAttribute(isFilterActive)}></span>
+					<span className="map-ctrl-indicator" {...getActiveAttribute(isFilterActive)}></span>
 				</button>
 			</CustomControlPortal>
 			{isOpen ? (

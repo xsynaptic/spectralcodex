@@ -23,7 +23,7 @@ import { fetchTimeoutMs } from '#lib/constants.ts';
 import { useMapStore } from '#store/store.tsx';
 
 // Payloads are validated when the build encodes them and share a deploy hash with this script
-async function fetchMapJson<Payload>(url: string): Promise<Payload> {
+export async function fetchMapJson<Payload>(url: string): Promise<Payload> {
 	const response = await fetch(url, { signal: AbortSignal.timeout(fetchTimeoutMs) });
 
 	if (!response.ok) throw new Error(`[Map] Fetch failed: ${String(response.status)} ${url}`);
