@@ -1,3 +1,5 @@
+import { writeClipboard } from '@spectralcodex/shared/clipboard';
+
 const copiedDurationMs = 2000;
 
 class CopyCoordinates extends HTMLElement {
@@ -21,29 +23,25 @@ class CopyCoordinates extends HTMLElement {
 		this.#setCopied(false);
 	}
 
-	async #copy() {
+	#copy() {
 		const value = this.querySelector('[data-copy-value]')?.textContent.trim();
 
 		if (!value) return;
 
-		try {
-			await navigator.clipboard.writeText(value);
-		} catch {
-			return;
-		}
+		void writeClipboard(value, () => {
+			if (!this.isConnected) return;
 
-		if (!this.isConnected) return;
+			this.#setCopied(true);
 
-		this.#setCopied(true);
-
-		clearTimeout(this.#resetTimeout);
-		this.#resetTimeout = setTimeout(() => {
-			this.#setCopied(false);
-		}, copiedDurationMs);
+			clearTimeout(this.#resetTimeout);
+			this.#resetTimeout = setTimeout(() => {
+				this.#setCopied(false);
+			}, copiedDurationMs);
+		});
 	}
 
 	#handleClick = () => {
-		void this.#copy();
+		this.#copy();
 	};
 
 	#setCopied(isCopied: boolean) {
@@ -61,8 +59,6 @@ class CopyCoordinates extends HTMLElement {
 if (!customElements.get('copy-coordinates')) {
 	customElements.define('copy-coordinates', CopyCoordinates);
 }
-
-export {};
 
 declare global {
 	interface HTMLElementTagNameMap {

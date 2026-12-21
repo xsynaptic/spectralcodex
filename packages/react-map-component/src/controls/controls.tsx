@@ -14,6 +14,14 @@ import { HostControl } from '#controls/controls-host.tsx';
 import { MetricsControl } from '#controls/controls-metrics.tsx';
 import { useMapConfig } from '#lib/config.tsx';
 
+const ContextMenuControl = import.meta.env.DEV
+	? lazy(async () => {
+			const { ContextMenuControl: Control } = await import('#controls/controls-context-menu.tsx');
+
+			return { default: Control };
+		})
+	: undefined;
+
 const RasterControl = import.meta.env.DEV
 	? lazy(async () => {
 			const { RasterControl: Control } = await import('#controls/controls-raster.tsx');
@@ -45,6 +53,11 @@ export const MapControls: FC = function MapControls() {
 					{RasterControl ? (
 						<Suspense>
 							<RasterControl position="top-left" />
+						</Suspense>
+					) : undefined}
+					{ContextMenuControl ? (
+						<Suspense>
+							<ContextMenuControl />
 						</Suspense>
 					) : undefined}
 					{host.controls.map((name) => (

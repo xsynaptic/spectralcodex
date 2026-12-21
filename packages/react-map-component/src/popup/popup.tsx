@@ -1,6 +1,7 @@
 import type { LngLat, Popup as MapLibrePopup } from 'maplibre-gl';
 import type { FC, MouseEvent, ReactNode } from 'react';
 
+import { writeClipboard } from '@spectralcodex/shared/clipboard';
 import { useEffect, useRef } from 'react';
 import { Popup } from 'react-map-gl/maplibre';
 
@@ -10,6 +11,7 @@ import { useMapLinkClick } from '#host/host-click.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { mapControlClassName } from '#lib/constants.ts';
+import { getGoogleMapsUrl } from '#lib/google-maps.ts';
 import { MapIconCopy, MapIconGoogle, MapIconWarning, MapIconWikipedia } from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 import {
@@ -21,23 +23,6 @@ import {
 import { useMapCanvasPopup, useMapHoverPreload, useMapPopupLayout } from '#popup/popup-hooks.ts';
 import { isPopupHidden, selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
-
-function getGoogleMapsUrlFromGeometry(coordinates: LngLat) {
-	const url = new URL('https://www.google.com/maps/search/');
-
-	url.searchParams.set('api', '1');
-	url.searchParams.set('query', `${String(coordinates.lat)},${String(coordinates.lng)}`);
-
-	return url.href;
-}
-
-async function copyToClipboard(value: string) {
-	try {
-		await navigator.clipboard.writeText(value);
-	} catch {
-		console.warn('[Map] Could not copy coordinates!');
-	}
-}
 
 const MapPopupPrecision: FC<{ precision: number | undefined }> = function MapPopupPrecision({
 	precision,
@@ -153,7 +138,7 @@ const MapPopupFooter: FC<{
 	wikipediaUrl: string | undefined;
 }> = function MapPopupFooter({ googleMapsUrl, popupCoordinates, title, url, wikipediaUrl }) {
 	const coordinatesString = `${String(popupCoordinates.lat)}, ${String(popupCoordinates.lng)}`;
-	const mapsUrl = googleMapsUrl ?? getGoogleMapsUrlFromGeometry(popupCoordinates);
+	const mapsUrl = googleMapsUrl ?? getGoogleMapsUrl(popupCoordinates);
 	const { messages } = useMapConfig();
 
 	return (
@@ -161,7 +146,7 @@ const MapPopupFooter: FC<{
 			<button
 				className="map-popup-coord"
 				onClick={() => {
-					void copyToClipboard(coordinatesString);
+					void writeClipboard(coordinatesString);
 				}}
 				type="button"
 			>

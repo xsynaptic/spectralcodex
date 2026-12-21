@@ -1,0 +1,25 @@
+.map-context-menu .maplibregl-popup-content {
+	padding-block: 0.25rem;
+	font-family: var(--map-font-sans);
+	font-size: 0.8125rem;
+}
+
+.map-context-menu-item {
+	display: block;
+	width: 100%;
+	padding: 0.375rem 0.75rem;
+	color: var(--map-text);
+	text-align: start;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline-offset: -2px;
+		background-color: var(--map-surface-hover);
+	}
+}
+
+@media (hover: hover) {
+	.map-context-menu-item:hover {
+		background-color: var(--map-surface-hover);
+	}
+}

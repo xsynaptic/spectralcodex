@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		"./cache": "./src/cache.ts",
+		"./clipboard": "./src/clipboard.ts",
 		"./collections": "./src/collections.ts",
 		"./constants": "./src/constants.ts",
 		"./entries": "./src/entries.ts",
