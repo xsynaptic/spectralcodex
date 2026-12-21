@@ -24,7 +24,7 @@ export interface MapDataStore extends MapDataState {
 	};
 }
 
-export type MapOverlay = 'filter' | 'search';
+export type MapOverlay = 'context-menu' | 'filter' | 'raster' | 'search';
 
 // One surface sits over the map at a time; a popup hides while the camera eases to it
 export type MapSurface =

@@ -1,12 +1,4 @@
-.map-raster,
-.map-ctrl-raster {
-	position: relative;
-}
-
-.map-raster-panel {
-	position: absolute;
-	top: 0;
-	left: calc(100% + var(--map-control-margin));
+.map-raster-panel .maplibregl-popup-content {
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
@@ -14,10 +6,6 @@
 	padding: 0.5rem;
 	font-family: var(--map-font-sans);
 	font-size: 0.75rem;
-	color: var(--map-text);
-	background-color: var(--map-surface);
-	border-radius: var(--map-radius-sm);
-	box-shadow: var(--map-elevation);
 }
 
 .map-raster-choices {
@@ -32,6 +20,21 @@
 	cursor: pointer;
 	border: 1px solid var(--map-divider);
 	border-radius: var(--map-radius-sm);
+	transition: background-color var(--map-duration-fast) var(--map-ease);
+
+	&:focus-visible {
+		background-color: var(--map-surface-hover);
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background-color: var(--map-surface-hover);
+		}
+	}
+
+	&:active {
+		background-color: var(--map-surface-active);
+	}
 
 	&[data-partial] {
 		color: var(--map-text-muted);
@@ -61,10 +64,6 @@
 }
 
 @media (forced-colors: active) {
-	.map-raster-panel {
-		outline: 2px solid ButtonText;
-	}
-
 	.map-raster-choice[aria-pressed='true'] {
 		outline: 2px solid Highlight;
 	}

@@ -19,7 +19,7 @@ export const MetricsControl: FC<{
 	const { isLoading: isSourceDataLoading } = useMapRows();
 
 	return (
-		<CustomControlPortal className="maplibregl-ctrl" position={position}>
+		<CustomControlPortal isGroup={false} position={position}>
 			{isSourceDataLoading ? (
 				<div className="map-ctrl-metrics-loading">
 					<div className="map-loading-animation" {...getActiveAttribute(isSourceDataLoading)} />

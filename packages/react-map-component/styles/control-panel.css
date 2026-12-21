@@ -1,0 +1,27 @@
+.map-control-panel {
+	--map-panel-gap: 8px;
+	--map-panel-shift: clamp(
+		var(--map-panel-gap) - var(--map-panel-y),
+		-50%,
+		100cqh - var(--map-cover-bottom) - var(--map-panel-gap) - var(--map-panel-y) - 100%
+	);
+
+	z-index: var(--map-z-control-panel);
+	max-width: min(350px, 80vw);
+	max-height: calc(100% - var(--map-cover-bottom) - 2 * var(--map-panel-gap));
+	padding-left: 10px;
+	transform: translate(var(--map-panel-x), var(--map-panel-y)) translateY(var(--map-panel-shift));
+}
+
+.map-control-panel .maplibregl-popup-tip {
+	position: absolute;
+	top: calc(-1 * var(--map-panel-shift));
+	left: 0;
+	translate: 0 -50%;
+}
+
+.map-control-panel .maplibregl-popup-content {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+}

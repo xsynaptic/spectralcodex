@@ -5,6 +5,7 @@ import { writeClipboard } from '@spectralcodex/shared/clipboard';
 import { useCallback, useEffect, useState } from 'react';
 import { Popup, useMap } from 'react-map-gl/maplibre';
 
+import { useOverlay } from '#controls/controls-overlay.ts';
 import { getGoogleMapsUrl, getStreetViewUrl } from '#lib/google-maps.ts';
 
 import '../../styles/context-menu.css';
@@ -45,18 +46,6 @@ const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
 	function ContextMenu({ coordinates, onClose }) {
 		const coordinatesText = `${String(coordinates.lat)}, ${String(coordinates.lng)}`;
 
-		useEffect(() => {
-			function handleKeyDown(event: KeyboardEvent) {
-				if (event.key === 'Escape') onClose();
-			}
-
-			document.addEventListener('keydown', handleKeyDown);
-
-			return () => {
-				document.removeEventListener('keydown', handleKeyDown);
-			};
-		}, [onClose]);
-
 		return (
 			<Popup
 				className="map-context-menu"
@@ -93,26 +82,30 @@ const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
 export const ContextMenuControl: FC = function ContextMenuControl() {
 	const { current: map } = useMap();
 	const [coordinates, setCoordinates] = useState<MenuCoordinates>();
+	const { close, isOpen, open } = useOverlay('context-menu', { isClosedFromOutside: false });
 
-	const close = useCallback(() => {
-		setCoordinates(undefined);
-	}, []);
+	const dismiss = useCallback(() => {
+		close('dismiss');
+	}, [close]);
 
 	useEffect(() => {
 		if (!map) return;
 
 		function handleContextMenu({ lngLat }: MapMouseEvent) {
 			setCoordinates(roundCoordinates(lngLat.wrap()));
+			open();
 		}
 
 		map.on('contextmenu', handleContextMenu);
-		map.on('movestart', close);
+		map.on('movestart', dismiss);
 
 		return () => {
 			map.off('contextmenu', handleContextMenu);
-			map.off('movestart', close);
+			map.off('movestart', dismiss);
 		};
-	}, [close, map]);
+	}, [dismiss, map, open]);
 
-	return coordinates ? <ContextMenu coordinates={coordinates} onClose={close} /> : undefined;
+	return isOpen && coordinates ? (
+		<ContextMenu coordinates={coordinates} onClose={dismiss} />
+	) : undefined;
 };

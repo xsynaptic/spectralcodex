@@ -1,18 +1,22 @@
-.maplibregl-ctrl button {
+.maplibregl-ctrl button,
+.map-scope-button {
 	transition: background-color var(--map-duration-fast) var(--map-ease);
 }
 
-.maplibregl-ctrl-group {
+.maplibregl-ctrl-group,
+.map-scope-bar {
 	background-color: var(--map-surface);
 	border-radius: var(--map-radius-sm);
 
+	&:not(:empty) {
+		box-shadow: var(--map-elevation);
+	}
+}
+
+.maplibregl-ctrl-group {
 	& button {
 		width: var(--map-control-size);
 		height: var(--map-control-size);
-	}
-
-	&:not(:empty) {
-		box-shadow: var(--map-elevation);
 	}
 
 	& button + button {
@@ -58,17 +62,20 @@
 	box-shadow: none;
 }
 
-.maplibregl-ctrl button:not(:disabled):focus-visible {
+.maplibregl-ctrl button:not(:disabled):focus-visible,
+.map-scope-button:not(:disabled):focus-visible {
 	background-color: var(--map-surface-hover);
 }
 
 @media (hover: hover) {
-	.maplibregl-ctrl button:not(:disabled):hover {
+	.maplibregl-ctrl button:not(:disabled):hover,
+	.map-scope-button:not(:disabled):hover {
 		background-color: var(--map-surface-hover);
 	}
 }
 
-.maplibregl-ctrl button:not(:disabled):active {
+.maplibregl-ctrl button:not(:disabled):active,
+.map-scope-button:not(:disabled):active {
 	background-color: var(--map-surface-active);
 }
 
@@ -90,7 +97,7 @@
 	user-select: none;
 }
 
-.map-ctrl-filter {
+.map-ctrl-button {
 	position: relative;
 }
 
@@ -127,12 +134,12 @@
 	color: var(--map-icon);
 }
 
-.map-ctrl-filter[aria-expanded='true'] .map-ctrl-icon {
+.map-ctrl-button[aria-expanded='true'] .map-ctrl-icon {
 	margin-top: 1px;
 	opacity: 0.6;
 }
 
-.map-ctrl-filter:disabled .map-ctrl-icon {
+.map-ctrl-button:disabled .map-ctrl-icon {
 	opacity: 0.6;
 }
 
@@ -191,6 +198,7 @@
 /* Forced colours drop every `box-shadow`, MapLibre's `ButtonText` edge included, and a tint alone vanishes */
 @media (forced-colors: active) {
 	.maplibregl-ctrl-group:not(:empty),
+	.map-scope-bar,
 	.maplibregl-compact {
 		outline: 2px solid ButtonText;
 	}

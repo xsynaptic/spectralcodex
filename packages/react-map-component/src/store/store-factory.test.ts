@@ -156,7 +156,12 @@ function getIdentity(surface: MapSurface) {
 }
 
 describe('surface rules over any sequence of steps', () => {
-	const overlays = ['filter', 'search'] as const satisfies Array<MapOverlay>;
+	const overlays = [
+		'context-menu',
+		'filter',
+		'raster',
+		'search',
+	] as const satisfies Array<MapOverlay>;
 	const views = [
 		{ view: {}, viewKey: undefined },
 		{ view: { targetIds: ['location-1'] }, viewKey: 'location-1' },

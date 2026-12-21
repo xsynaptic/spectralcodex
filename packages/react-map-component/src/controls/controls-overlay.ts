@@ -6,7 +6,10 @@ import type { MapOverlay } from '#store/store-factory.ts';
 import { isOverlayOpen } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 
-export function useOverlay(overlay: MapOverlay) {
+export function useOverlay(
+	overlay: MapOverlay,
+	{ isClosedFromOutside = true }: { isClosedFromOutside?: boolean } = {},
+) {
 	const isOpen = useMapStore((state) => isOverlayOpen(state, overlay));
 	const { setOverlay } = useMapStore((state) => state.actions);
 
@@ -62,15 +65,18 @@ export function useOverlay(overlay: MapOverlay) {
 		}
 
 		document.addEventListener('keydown', handleKeyDown);
-		document.addEventListener('pointerdown', handlePointerDown, { capture: true });
-		document.addEventListener('focusout', handleFocusOut);
+
+		if (isClosedFromOutside) {
+			document.addEventListener('pointerdown', handlePointerDown, { capture: true });
+			document.addEventListener('focusout', handleFocusOut);
+		}
 
 		return () => {
 			document.removeEventListener('keydown', handleKeyDown);
 			document.removeEventListener('pointerdown', handlePointerDown, { capture: true });
 			document.removeEventListener('focusout', handleFocusOut);
 		};
-	}, [close, isOpen]);
+	}, [close, isClosedFromOutside, isOpen]);
 
 	return { close, isOpen, open, openerRef, overlayRef };
 }

@@ -5,29 +5,12 @@ import { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useControl, useMap } from 'react-map-gl/maplibre';
 
-interface CustomControlConfig {
-	className?: string | undefined;
-	position: ControlPosition;
-}
-
-type CustomControlProps = Pick<CustomControlConfig, 'className' | 'position'> & {
-	children: ReactElement;
-};
-
 class CustomControl implements IControl {
 	#container = document.createElement('div');
-	#position: ControlPosition = 'top-left';
 
-	constructor({
-		className = 'maplibregl-ctrl maplibregl-ctrl-group',
-		position,
-	}: CustomControlConfig) {
-		this.#container.className = className;
-		this.#position = position;
-	}
-
-	getDefaultPosition?() {
-		return this.#position;
+	constructor(isGroup: boolean) {
+		this.#container.classList.add('maplibregl-ctrl');
+		this.#container.classList.toggle('maplibregl-ctrl-group', isGroup);
 	}
 
 	getElement() {
@@ -43,8 +26,16 @@ class CustomControl implements IControl {
 	}
 }
 
-export function CustomControlPortal({ children, className, position }: CustomControlProps) {
-	const customControl = useControl<CustomControl>(() => new CustomControl({ className, position }));
+export function CustomControlPortal({
+	children,
+	isGroup = true,
+	position,
+}: {
+	children: ReactElement;
+	isGroup?: boolean;
+	position: ControlPosition;
+}) {
+	const customControl = useControl(() => new CustomControl(isGroup), { position });
 
 	return createPortal(children, customControl.getElement());
 }

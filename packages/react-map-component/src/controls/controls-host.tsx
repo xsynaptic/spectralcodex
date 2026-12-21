@@ -3,10 +3,11 @@ import type { ControlPosition } from 'react-map-gl/maplibre';
 
 import type { MapHostControlName, MapMessages } from '#lib/types.ts';
 
+import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useMapConfig } from '#lib/config.tsx';
 import { getHostControlClassName } from '#lib/constants.ts';
-import { MapControlIcon, MapIconClose } from '#lib/icons.tsx';
+import { MapIconClose } from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 
 interface HostControlSpec {
@@ -54,21 +55,18 @@ export const HostControlButton: FC<{ name: MapHostControlName }> = function Host
 	const trackMap = useTrackMap();
 
 	const { icon, labelKey, viewBox } = hostControls[name];
-	const label = messages[labelKey];
 
 	return (
-		<button
-			aria-label={label}
+		<ControlButton
 			className={getHostControlClassName(name)}
+			icon={icon}
+			label={messages[labelKey]}
 			onClick={() => {
 				host.send(name);
 				trackMap({ name: `map-${name}` });
 			}}
-			title={label}
-			type="button"
-		>
-			<MapControlIcon viewBox={viewBox}>{icon}</MapControlIcon>
-		</button>
+			viewBox={viewBox}
+		/>
 	);
 };
 

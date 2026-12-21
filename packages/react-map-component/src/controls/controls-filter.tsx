@@ -1,19 +1,21 @@
 import type { CSSProperties, FC, PropsWithChildren, RefObject } from 'react';
 import type { ControlPosition } from 'react-map-gl/maplibre';
 
-import { memo, useId, useLayoutEffect } from 'react';
+import { memo, useId } from 'react';
 
 import type { MapFilterStatusOption } from '#data/data-filter.ts';
 
+import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useOverlay } from '#controls/controls-overlay.ts';
+import { ControlPanel } from '#controls/controls-panel.tsx';
 import { hasActiveFilter, mapFilterStatusOptions } from '#data/data-filter.ts';
 import { useIsMapLoading } from '#data/data-query.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { mapControlClassName } from '#lib/constants.ts';
-import { MapControlIcon, MapIconFilters, MapIconRating } from '#lib/icons.tsx';
+import { MapIconFilters, MapIconRating } from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { useMapStore, useMapStoreApi } from '#store/store.tsx';
 
@@ -191,30 +193,6 @@ const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
 	);
 };
 
-const filterMenuOffsetPx = 8;
-
-function useFilterMenuPlacement(
-	menuRef: RefObject<HTMLDivElement | null>,
-	openerRef: RefObject<HTMLButtonElement | null>,
-) {
-	useLayoutEffect(() => {
-		const menu = menuRef.current;
-		const parent = menu?.offsetParent;
-		const opener = openerRef.current;
-
-		if (!menu || !parent || !opener) return;
-
-		const { x: parentX, y: parentY } = parent.getBoundingClientRect();
-		const { height, width, x, y } = opener.getBoundingClientRect();
-
-		menu.style.setProperty(
-			'--map-filter-x',
-			`${String(x - parentX + width + filterMenuOffsetPx)}px`,
-		);
-		menu.style.setProperty('--map-filter-y', `${String(y - parentY + height / 2)}px`);
-	}, [menuRef, openerRef]);
-}
-
 const MapControlsFilterMenu: FC<{
 	id: string;
 	openerRef: RefObject<HTMLButtonElement | null>;
@@ -223,30 +201,21 @@ const MapControlsFilterMenu: FC<{
 	const hiddenStatuses = useMapStore((state) => state.filter.status);
 	const isObjectiveFilterEnabled = useMapConfig().isObjectiveFilterEnabled;
 
-	useFilterMenuPlacement(ref, openerRef);
-
 	return (
-		<div
-			className="maplibregl-popup maplibregl-popup-anchor-left map-filter-menu"
-			id={id}
-			ref={ref}
-		>
-			<div className="maplibregl-popup-tip"></div>
-			<div className="maplibregl-popup-content">
-				<ul className="map-filter-menu-list">
-					{mapFilterStatusOptions.map((option) => (
-						<MapFilterStatusMenuItem
-							isFiltered={hiddenStatuses.includes(option.status)}
-							key={option.status}
-							option={option}
-						/>
-					))}
-					<MapFilterStatusShowHideMenu />
-					<MapFilterRatingMenuItem />
-					{isObjectiveFilterEnabled ? <MapFilterObjectiveMenuItem /> : undefined}
-				</ul>
-			</div>
-		</div>
+		<ControlPanel className="map-filter-menu" id={id} openerRef={openerRef} ref={ref}>
+			<ul className="map-filter-menu-list">
+				{mapFilterStatusOptions.map((option) => (
+					<MapFilterStatusMenuItem
+						isFiltered={hiddenStatuses.includes(option.status)}
+						key={option.status}
+						option={option}
+					/>
+				))}
+				<MapFilterStatusShowHideMenu />
+				<MapFilterRatingMenuItem />
+				{isObjectiveFilterEnabled ? <MapFilterObjectiveMenuItem /> : undefined}
+			</ul>
+		</ControlPanel>
 	);
 };
 
@@ -263,14 +232,14 @@ export const FilterControl: FC<{ position: ControlPosition }> = function FilterC
 	return (
 		<>
 			<CustomControlPortal position={position}>
-				<button
+				<ControlButton
 					aria-controls={panelId}
 					aria-expanded={isOpen}
-					aria-label={
-						isFilterActive ? messages.filterMenuActiveAriaLabel : messages.filterMenuAriaLabel
-					}
 					className={mapControlClassName.filter}
 					disabled={isLoading}
+					icon={<MapIconFilters />}
+					isIndicatorActive={isFilterActive}
+					label={isFilterActive ? messages.filterMenuActiveAriaLabel : messages.filterMenuAriaLabel}
 					onClick={(event) => {
 						if (isLoading) return;
 
@@ -283,13 +252,7 @@ export const FilterControl: FC<{ position: ControlPosition }> = function FilterC
 						open();
 					}}
 					ref={openerRef}
-					type="button"
-				>
-					<MapControlIcon>
-						<MapIconFilters />
-					</MapControlIcon>
-					<span className="map-ctrl-indicator" {...getActiveAttribute(isFilterActive)}></span>
-				</button>
+				/>
 			</CustomControlPortal>
 			{isOpen ? (
 				<MapControlsFilterMenu id={panelId} openerRef={openerRef} ref={overlayRef} />

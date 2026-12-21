@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, RefObject } from 'react';
 import type { ControlPosition, MapRef } from 'react-map-gl/maplibre';
 
 import { useEffect, useId, useState } from 'react';
@@ -6,11 +6,12 @@ import { useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#data/data-raster.ts';
 
+import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
+import { useOverlay } from '#controls/controls-overlay.ts';
+import { ControlPanel } from '#controls/controls-panel.tsx';
 import { useRasterLayers } from '#data/data-raster.ts';
-import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { useMapConfig } from '#lib/config.tsx';
-import { MapControlIcon } from '#lib/icons.tsx';
 import { getMinMapZoom, MapSourceRaster, useHasFailedTiles } from '#source/source-raster.tsx';
 
 import '../../styles/raster.css';
@@ -194,12 +195,14 @@ const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 		);
 	};
 
-const RasterPanel: FC<{ id: string; panel: RasterPanelState }> = function RasterPanel({
-	id,
-	panel,
-}) {
+const RasterPanel: FC<{
+	id: string;
+	openerRef: RefObject<HTMLButtonElement | null>;
+	panel: RasterPanelState;
+	ref: RefObject<HTMLDivElement | null>;
+}> = function RasterPanel({ id, openerRef, panel, ref }) {
 	return (
-		<div className="map-raster-panel" id={id}>
+		<ControlPanel className="map-raster-panel" id={id} openerRef={openerRef} ref={ref}>
 			{panel.layer ? <RasterLayerChoices panel={panel} /> : undefined}
 			{panel.layer && panel.isOn ? (
 				<RasterLayerOptions layer={panel.layer} panel={panel} />
@@ -207,51 +210,57 @@ const RasterPanel: FC<{ id: string; panel: RasterPanelState }> = function Raster
 			<p className="map-raster-notice" role="status" title={panel.layer?.center?.note}>
 				{getNotice(panel)}
 			</p>
-		</div>
+		</ControlPanel>
+	);
+};
+
+const RasterIcon: FC = function RasterIcon() {
+	return (
+		<path
+			d="M4 5h16v14H4zM4 16l4.5-5l3.5 4l2.5-2.5L20 17M15.5 9h.01"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth="2"
+		/>
 	);
 };
 
 const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
 	function RasterLayersControl({ position, url }) {
 		const panelId = useId();
-		const [isOpen, setIsOpen] = useState(false);
+		const { close, isOpen, open, openerRef, overlayRef } = useOverlay('raster', {
+			isClosedFromOutside: false,
+		});
 		const panel = useRasterPanel(url, isOpen);
 		const { isOn, layer, opacity } = panel;
-		const buttonLabel = isOn ? labels.buttonOn : labels.button;
 
 		return (
 			<>
-				<CustomControlPortal className="maplibregl-ctrl map-raster" position={position}>
-					<>
-						<div className="maplibregl-ctrl-group">
-							<button
-								aria-controls={panelId}
-								aria-expanded={isOpen}
-								aria-label={buttonLabel}
-								className="map-ctrl-raster"
-								onClick={() => {
-									setIsOpen(!isOpen);
-									if (!isOpen) panel.setIsOn(true);
-								}}
-								title={buttonLabel}
-								type="button"
-							>
-								<MapControlIcon>
-									<path
-										d="M4 5h16v14H4zM4 16l4.5-5l3.5 4l2.5-2.5L20 17M15.5 9h.01"
-										fill="none"
-										stroke="currentColor"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth="2"
-									/>
-								</MapControlIcon>
-								<span className="map-ctrl-indicator" {...getActiveAttribute(isOn)}></span>
-							</button>
-						</div>
-						{isOpen ? <RasterPanel id={panelId} panel={panel} /> : undefined}
-					</>
+				<CustomControlPortal position={position}>
+					<ControlButton
+						aria-controls={panelId}
+						aria-expanded={isOpen}
+						className="map-ctrl-raster"
+						icon={<RasterIcon />}
+						isIndicatorActive={isOn}
+						label={isOn ? labels.buttonOn : labels.button}
+						onClick={(event) => {
+							if (isOpen) {
+								close(event.detail === 0 ? 'keyboard' : 'pointer');
+								return;
+							}
+
+							panel.setIsOn(true);
+							open();
+						}}
+						ref={openerRef}
+					/>
 				</CustomControlPortal>
+				{isOpen ? (
+					<RasterPanel id={panelId} openerRef={openerRef} panel={panel} ref={overlayRef} />
+				) : undefined}
 				{isOn && layer ? <MapSourceRaster layer={layer} opacity={opacity} /> : undefined}
 			</>
 		);
