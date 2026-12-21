@@ -12,6 +12,8 @@ export const mapBacklinkDistanceLimitKm = 20;
 
 export const atlasRegionId = 'taiwan';
 
+export const authorImageId = 'v/a-synaptic-2025-1.jpg';
+
 export const mapDisplayRegionIds = new Set([
 	'canada',
 	'hong-kong',

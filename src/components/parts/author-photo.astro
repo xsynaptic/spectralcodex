@@ -4,6 +4,7 @@ import { ImageSizeEnum } from '@spectralcodex/shared/images';
 import ImagePlaceholder from '#components/image/image-placeholder.astro';
 import Image from '#components/parts/image.astro';
 import { MicroformatClassNames } from '#components/types.ts';
+import { authorImageId } from '#constants.ts';
 import { getImageByIdFunction, getImageSource } from '#lib/collections/images/images-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { sanitizeImageAltAttribute } from '#lib/utils/text.ts';
@@ -14,20 +15,18 @@ interface Props {
 
 const { sizes } = Astro.props;
 
-const imageSrc = 'v/a-synaptic-2025-1.jpg';
-
 const t = getTranslations();
 
 const getImageById = await getImageByIdFunction();
 
-const imageEntry = getImageById(imageSrc);
+const imageEntry = getImageById(authorImageId);
 const imageSource = imageEntry ? getImageSource(imageEntry) : undefined;
 ---
 
 {imageSource ? (
 	<ImagePlaceholder
 		class="relative overflow-hidden rounded-xs grayscale"
-		placeholderProps={{ imageId: imageSrc }}
+		placeholderProps={{ imageId: authorImageId }}
 	>
 		<Image
 			alt={sanitizeImageAltAttribute(t('author.photo.alt'))}
