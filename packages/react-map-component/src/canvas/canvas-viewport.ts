@@ -49,7 +49,7 @@ function getViewportStorageKey(mapId: string) {
 	return `${mapViewportStorageKeyPrefix}${mapId}`;
 }
 
-function readSavedViewport(mapId: string | undefined): SavedViewport | undefined {
+export function readSavedViewport(mapId: string | undefined): SavedViewport | undefined {
 	if (!mapId) return;
 
 	const { latitude, longitude, zoom } =

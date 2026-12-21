@@ -5,15 +5,22 @@ import { useState } from 'react';
 import type { MapDataLayer } from '#lib/types.ts';
 
 import { LayerChoice, LayerOpacity } from '#controls/controls-layer-options.tsx';
+import { readSavedDataLayer, writeSavedDataLayer } from '#controls/controls-saved-layers.ts';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { useIsDarkMode } from '#lib/dark-mode.ts';
+import { usePageHide } from '#lib/page-hide.ts';
 import { getLevelOpacities } from '#source/source-data-layer.tsx';
 
 export function useDataLayerPanel() {
-	const { dataLayers = [] } = useMapConfig();
-	const [layerId, setLayerId] = useState<string>();
-	const [opacity, setOpacity] = useState(1);
+	const { dataLayers = [], mapId } = useMapConfig();
+	const [saved] = useState(() => readSavedDataLayer(mapId));
+	const [layerId, setLayerId] = useState(saved.layerId);
+	const [opacity, setOpacity] = useState(saved.opacity);
+
+	usePageHide(() => {
+		writeSavedDataLayer(mapId, { layerId, opacity });
+	});
 
 	return {
 		layer: dataLayers.find(({ id }) => id === layerId),

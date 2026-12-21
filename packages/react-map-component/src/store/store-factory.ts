@@ -88,12 +88,17 @@ const noScope: MapScopeState = { isScopeEnabled: true, pendingTargetIds: [], sco
 
 interface MapStoreOptions {
 	page?: MapStoreView;
+	savedFilter?: MapFilter | undefined;
 	savedScope?: MapScopeState | undefined;
 }
 
-export function createMapStore({ page = noPage, savedScope = noScope }: MapStoreOptions = {}) {
+export function createMapStore({
+	page = noPage,
+	savedFilter = defaultMapFilter,
+	savedScope = noScope,
+}: MapStoreOptions = {}) {
 	const state: MapDataState = {
-		filter: defaultMapFilter,
+		filter: savedFilter,
 		hoveredCluster: undefined,
 		hoveredId: undefined,
 		isCanvasLoading: true,

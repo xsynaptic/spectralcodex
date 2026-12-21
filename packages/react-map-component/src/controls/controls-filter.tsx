@@ -9,7 +9,7 @@ import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { ControlPanel } from '#controls/controls-panel.tsx';
-import { hasActiveFilter, mapFilterStatusOptions } from '#data/data-filter.ts';
+import { hasActiveFilter, mapFilterLevels, mapFilterStatusOptions } from '#data/data-filter.ts';
 import { useIsMapLoading } from '#data/data-query.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
@@ -24,8 +24,6 @@ const chineseShowHideLabels = {
 	hideAll: '隱藏全部',
 	showAll: '顯示全部',
 } as const;
-
-const filterLevels = [1, 2, 3, 4, 5] as const;
 
 interface StatusSwatchStyle extends CSSProperties {
 	'--map-status-edge': string;
@@ -141,7 +139,7 @@ const MapFilterRatingMenuItem: FC = function MapFilterRatingMenuItem() {
 	return (
 		<li>
 			<span className={mapControlClassName.filterRating}>
-				{filterLevels.map((value) => (
+				{mapFilterLevels.map((value) => (
 					<button
 						aria-label={`${messages.ratingFilterAriaLabel} ${String(value)}`}
 						aria-pressed={rating === value}
@@ -177,7 +175,7 @@ const MapFilterLevelMenuItem: FC<{
 		<li>
 			<div aria-label={label} className="map-filter-level-row" role="group">
 				<span className="map-filter-level-label">{label}</span>
-				{filterLevels.map((value) => (
+				{mapFilterLevels.map((value) => (
 					<button
 						aria-pressed={level === value}
 						className="map-filter-level-button"

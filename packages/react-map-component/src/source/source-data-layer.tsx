@@ -2,6 +2,7 @@ import type { ExpressionSpecification } from 'maplibre-gl';
 import type { FC } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
+import { useCallback, useSyncExternalStore } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { MapDataLayer } from '#lib/types.ts';
@@ -37,14 +38,31 @@ function getFirstBasemapLabelId(map: MapRef | undefined) {
 	});
 }
 
+function useFirstBasemapLabelId() {
+	const { current: map } = useMap();
+
+	const subscribe = useCallback(
+		(callback: () => void) => {
+			map?.on('styledata', callback);
+
+			return () => {
+				map?.off('styledata', callback);
+			};
+		},
+		[map],
+	);
+
+	return useSyncExternalStore(subscribe, () => getFirstBasemapLabelId(map));
+}
+
 export const MapSourceDataLayer: FC<{
 	isAboveBasemapLabels: boolean;
 	layer: MapDataLayer;
 	opacity: number;
 }> = function MapSourceDataLayer({ isAboveBasemapLabels, layer, opacity }) {
-	const { current: map } = useMap();
+	const firstLabelId = useFirstBasemapLabelId();
 	const palette = getCanvasPalette(useIsDarkMode());
-	const labelId = isAboveBasemapLabels ? undefined : getFirstBasemapLabelId(map);
+	const labelId = isAboveBasemapLabels ? undefined : firstLabelId;
 
 	return (
 		<Source

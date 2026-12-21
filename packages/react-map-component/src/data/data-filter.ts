@@ -27,6 +27,8 @@ export const mapFilterStatusOptions: ReadonlyArray<MapFilterStatusOption> = loca
 	},
 );
 
+export const mapFilterLevels = [1, 2, 3, 4, 5] as const;
+
 export const defaultMapFilter: MapFilter = { objective: 1, precision: 5, rating: 1, status: [] };
 
 export function hasActiveFilter(filter: MapFilter) {

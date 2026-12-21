@@ -8,6 +8,7 @@ import type { MapDataStore } from '#store/store-factory.ts';
 
 import { useMapConfig } from '#lib/config.tsx';
 import { createMapStore } from '#store/store-factory.ts';
+import { readSavedFilter, writeSavedFilter } from '#store/store-saved-filter.ts';
 import { readSavedScope, writeSavedScope } from '#store/store-saved-scope.ts';
 
 const MapStoreContext = createContext<ReturnType<typeof createMapStore> | undefined>(undefined);
@@ -15,18 +16,26 @@ const MapStoreContext = createContext<ReturnType<typeof createMapStore> | undefi
 export function MapStoreProvider({ children, page }: { children: ReactNode; page: MapStoreView }) {
 	const { mapId, scopeVersion } = useMapConfig();
 	const [mapStore] = useState(() =>
-		createMapStore({ page, savedScope: readSavedScope({ mapId, scopeVersion }) }),
+		createMapStore({
+			page,
+			savedFilter: readSavedFilter(mapId),
+			savedScope: readSavedScope({ mapId, scopeVersion }),
+		}),
 	);
 
 	useEffect(() => {
-		function saveScope() {
-			writeSavedScope({ mapId, scopeVersion }, mapStore.getState());
+		function saveState() {
+			const state = mapStore.getState();
+
+			writeSavedFilter(mapId, state.filter);
+			writeSavedScope({ mapId, scopeVersion }, state);
 		}
 
-		addEventListener('pagehide', saveScope);
+		addEventListener('pagehide', saveState);
 
 		return () => {
-			removeEventListener('pagehide', saveScope);
+			removeEventListener('pagehide', saveState);
+			writeSavedFilter(mapId, mapStore.getState().filter);
 		};
 	}, [mapId, mapStore, scopeVersion]);
 

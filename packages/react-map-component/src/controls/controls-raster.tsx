@@ -7,8 +7,11 @@ import { useMap } from 'react-map-gl/maplibre';
 import type { RasterLayer, RasterPhoto } from '#data/data-raster.ts';
 
 import { LayerChoice, LayerOpacity } from '#controls/controls-layer-options.tsx';
+import { readSavedRasterLayer, writeSavedRasterLayer } from '#controls/controls-saved-layers.ts';
 import { useRasterCenter, useRasterLayers } from '#data/data-raster.ts';
+import { useMapConfig } from '#lib/config.tsx';
 import { MapIconClose } from '#lib/icons.tsx';
+import { usePageHide } from '#lib/page-hide.ts';
 import { getMinMapZoom } from '#source/source-raster.tsx';
 
 const labels = {
@@ -68,12 +71,36 @@ function pickLayer(layers: Array<RasterLayer>, layerId: string | undefined) {
 	return layers.find(({ id }) => id === layerId) ?? layers[0];
 }
 
+function useRasterChoices() {
+	const { mapId } = useMapConfig();
+	const [saved] = useState(() => readSavedRasterLayer(mapId));
+	const [isOn, setIsOn] = useState(saved.isOn);
+	const [layerId, setLayerId] = useState(saved.layerId);
+	const [opacity, setOpacity] = useState(saved.opacity);
+	const [topId, setTopId] = useState(saved.topId);
+	const [year, setYear] = useState(saved.year);
+
+	usePageHide(() => {
+		writeSavedRasterLayer(mapId, { isOn, layerId, opacity, topId, year });
+	});
+
+	return {
+		isOn,
+		layerId,
+		opacity,
+		setIsOn,
+		setLayerId,
+		setOpacity,
+		setTopId,
+		setYear,
+		topId,
+		year,
+	};
+}
+
 export function useRasterPanel(url: string, isOpen: boolean) {
-	const [isOn, setIsOn] = useState(false);
-	const [layerId, setLayerId] = useState<string>();
-	const [opacity, setOpacity] = useState(1);
-	const [topId, setTopId] = useState<string>();
-	const [year, setYear] = useState<number>();
+	const { layerId, ...choices } = useRasterChoices();
+	const { isOn, setYear, year } = choices;
 	const { bounds, position, zoom } = useSettledView();
 	const lookup = useRasterLayers(url, { bounds, isEnabled: isOpen || isOn, year });
 	const layers = lookup.data ?? [];
@@ -84,20 +111,12 @@ export function useRasterPanel(url: string, isOpen: boolean) {
 	if (year === undefined && oldestYear !== undefined) setYear(oldestYear);
 
 	return {
-		isOn,
+		...choices,
 		isTooFarOut,
 		layer,
 		layers,
 		lookup,
-		opacity,
 		position,
-		setIsOn,
-		setLayerId,
-		setOpacity,
-		setTopId,
-		setYear,
-		topId,
-		year,
 	};
 }
 

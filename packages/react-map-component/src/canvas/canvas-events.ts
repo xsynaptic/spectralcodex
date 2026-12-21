@@ -3,17 +3,18 @@ import type { MapCallbacks, MapLayerMouseEvent, ViewStateChangeEvent } from 'rea
 
 import { GeometryTypeEnum } from '@spectralcodex/shared/map';
 import { GPUInitializationError } from 'maplibre-gl';
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as R from 'remeda';
 
 import type { MapCanvasClickInput, MapHoverInput } from '#canvas/canvas-events-factory.ts';
 import type { MapHoverCluster } from '#lib/types.ts';
 
 import { decideHoverIntent, getCanvasClickHit } from '#canvas/canvas-events-factory.ts';
-import { writeSavedViewport } from '#canvas/canvas-viewport.ts';
+import { readSavedViewport, writeSavedViewport } from '#canvas/canvas-viewport.ts';
 import { useMapRows } from '#data/data-query.ts';
 import { useMapClick } from '#host/host-click.ts';
 import { useMapConfig } from '#lib/config.tsx';
+import { usePageHide } from '#lib/page-hide.ts';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { getTrackedErrorMessage, trackMapErrorOnce } from '#lib/track.ts';
 import { MapLayerIdEnum, MapSourceIdEnum } from '#source/source-config.ts';
@@ -117,24 +118,15 @@ function canHover() {
 export function useMapCanvasEvents(onUnsupported: () => void) {
 	const { isLoading: isSourceDataLoading } = useMapRows();
 
-	const { isInteractive, mapId } = useMapConfig();
+	const { isInteractive } = useMapConfig();
 	const isHoverable = useSyncExternalStore(subscribeHover, canHover, () => false);
 
 	const { setCanvasLoading } = useMapStore((state) => state.actions);
 	const trackMap = useTrackMap();
 
 	const onClick = useClickHandler();
+	const onMoveEnd = useMoveEndHandler();
 	const throttledOnMouseMove = useThrottledMouseMoveHandler();
-
-	function onMoveEnd(event: ViewStateChangeEvent) {
-		if (!mapId) return;
-
-		writeSavedViewport(mapId, {
-			latitude: event.viewState.latitude,
-			longitude: event.viewState.longitude,
-			zoom: event.viewState.zoom,
-		});
-	}
 
 	return {
 		// Style, tile, and sprite failures leave onLoad unfired; clear the spinner rather than hang
@@ -168,6 +160,33 @@ export function useMapCanvasEvents(onUnsupported: () => void) {
 				}
 			: {}),
 	} satisfies MapCallbacks;
+}
+
+function useMoveEndHandler() {
+	const { mapId } = useMapConfig();
+	const [restoredViewport] = useState(() => readSavedViewport(mapId));
+	const lastViewportRef = useRef(restoredViewport);
+
+	function onMoveEnd(event: ViewStateChangeEvent) {
+		if (!mapId) return;
+
+		const viewport = {
+			latitude: event.viewState.latitude,
+			longitude: event.viewState.longitude,
+			zoom: event.viewState.zoom,
+		};
+
+		lastViewportRef.current = viewport;
+		writeSavedViewport(mapId, viewport);
+	}
+
+	function refreshSavedViewport() {
+		if (mapId && lastViewportRef.current) writeSavedViewport(mapId, lastViewportRef.current);
+	}
+
+	usePageHide(refreshSavedViewport);
+
+	return onMoveEnd;
 }
 
 function useClickHandler() {
