@@ -183,7 +183,7 @@
 }
 
 .map-fallback-message {
-	max-width: 20rem;
+	max-width: calc(100cqw - var(--map-control-size) - 3 * var(--map-control-margin));
 	padding: 0.5rem 0.75rem;
 	font-family: var(--map-font-sans);
 }

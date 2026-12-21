@@ -12,7 +12,7 @@ import { useOverlay } from '#controls/controls-overlay.ts';
 import { ControlPanel } from '#controls/controls-panel.tsx';
 import { useRasterLayers } from '#data/data-raster.ts';
 import { useMapConfig } from '#lib/config.tsx';
-import { getMinMapZoom, MapSourceRaster, useHasFailedTiles } from '#source/source-raster.tsx';
+import { getMinMapZoom, MapSourceRaster } from '#source/source-raster.tsx';
 
 import '../../styles/raster.css';
 
@@ -25,7 +25,6 @@ const labels = {
 	off: 'Off',
 	opacity: 'Opacity',
 	partial: 'Covers part of this view',
-	tilesFailed: 'Some tiles did not load. Trying again shortly.',
 	years: 'Year',
 	zoomIn: 'Zoom in to see this layer.',
 } as const;
@@ -71,13 +70,13 @@ function useRasterPanel(url: string, isOpen: boolean) {
 	const layers = lookup.data ?? [];
 	const layer = pickLayer(layers, layerId);
 	const oldestYear = layer?.years[0]?.year;
-	const isFailed = useHasFailedTiles(layer?.tileUrl);
+	const isTooFarOut = layer !== undefined && zoom < getMinMapZoom(layer);
 
 	if (year === undefined && oldestYear !== undefined) setYear(oldestYear);
 
 	return {
-		isFailed,
 		isOn,
+		isTooFarOut,
 		layer,
 		layers,
 		lookup,
@@ -87,28 +86,27 @@ function useRasterPanel(url: string, isOpen: boolean) {
 		setOpacity,
 		setYear,
 		year,
-		zoom,
 	};
 }
 
 type RasterPanelState = ReturnType<typeof useRasterPanel>;
 
-function getCenterText(shownYear: number | undefined, year: number | undefined) {
-	if (shownYear === undefined || year === undefined) return;
-	if (shownYear === year) return `Showing ${String(year)} here.`;
-
-	return `No ${String(year)} here, showing ${String(shownYear)}.`;
-}
-
-function getNotice({ isFailed, isOn, layer, lookup, year, zoom }: RasterPanelState) {
-	if (lookup.isPending) return;
+function getNotice({ isOn, isTooFarOut, layer, lookup }: RasterPanelState) {
 	if (lookup.isError) return labels.lookupFailed;
 	if (!layer) return labels.empty;
-	if (!isOn) return;
-	if (zoom < getMinMapZoom(layer)) return labels.zoomIn;
-	if (isFailed) return labels.tilesFailed;
+	if (isOn && isTooFarOut) return labels.zoomIn;
 
-	return getCenterText(layer.center?.year, year);
+	return;
+}
+
+function getYearTooltip(
+	{ center }: RasterLayer,
+	{ isPartial, isSelected }: { isPartial: boolean; isSelected: boolean },
+) {
+	if (isSelected && center?.note) return center.note;
+	if (isPartial) return labels.partial;
+
+	return;
 }
 
 const RasterChoice: FC<{
@@ -173,7 +171,7 @@ const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 								onChoose={() => {
 									panel.setYear(year);
 								}}
-								tooltip={isPartial ? labels.partial : undefined}
+								tooltip={getYearTooltip(layer, { isPartial, isSelected: year === panel.year })}
 							/>
 						))}
 					</div>
@@ -204,10 +202,10 @@ const RasterPanel: FC<{
 	return (
 		<ControlPanel className="map-raster-panel" id={id} openerRef={openerRef} ref={ref}>
 			{panel.layer ? <RasterLayerChoices panel={panel} /> : undefined}
-			{panel.layer && panel.isOn ? (
+			{panel.layer && panel.isOn && !panel.isTooFarOut ? (
 				<RasterLayerOptions layer={panel.layer} panel={panel} />
 			) : undefined}
-			<p className="map-raster-notice" role="status" title={panel.layer?.center?.note}>
+			<p className="map-raster-notice" role="status">
 				{getNotice(panel)}
 			</p>
 		</ControlPanel>
@@ -234,7 +232,7 @@ const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
 			isClosedFromOutside: false,
 		});
 		const panel = useRasterPanel(url, isOpen);
-		const { isOn, layer, opacity } = panel;
+		const { isOn, layer, lookup, opacity } = panel;
 
 		return (
 			<>
@@ -258,7 +256,7 @@ const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
 						ref={openerRef}
 					/>
 				</CustomControlPortal>
-				{isOpen ? (
+				{isOpen && !lookup.isPending ? (
 					<RasterPanel id={panelId} openerRef={openerRef} panel={panel} ref={overlayRef} />
 				) : undefined}
 				{isOn && layer ? <MapSourceRaster layer={layer} opacity={opacity} /> : undefined}

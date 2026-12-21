@@ -4,7 +4,7 @@ import { fetchMapJson } from '#data/data-query.ts';
 
 export interface RasterLayer {
 	attribution: string;
-	center?: { note?: string | undefined; year?: number | undefined };
+	center?: { note?: string | undefined };
 	id: string;
 	label: string;
 	maxZoom: number;

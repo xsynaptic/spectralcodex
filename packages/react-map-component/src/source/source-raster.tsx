@@ -2,46 +2,38 @@ import type { ErrorEvent } from 'maplibre-gl';
 import type { FC } from 'react';
 
 import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#data/data-raster.ts';
 
 import { rasterSlotId } from '#source/source-config.ts';
 
-export function useHasFailedTiles(sourceId: string | undefined) {
+function useFailedTileRetry(sourceId: string) {
 	const { current: map } = useMap();
-	const [failedSourceId, setFailedSourceId] = useState<string>();
-	const isFailed = sourceId !== undefined && failedSourceId === sourceId;
-
-	const handleError = useEffectEvent((event: ErrorEvent) => {
-		if ('sourceId' in event && event.sourceId === sourceId) setFailedSourceId(sourceId);
-	});
 
 	useEffect(() => {
 		if (!map) return;
 
+		let timer: ReturnType<typeof setTimeout> | undefined;
+
+		const handleError = (event: ErrorEvent) => {
+			if (timer !== undefined) return;
+			if (!('sourceId' in event) || event.sourceId !== sourceId) return;
+
+			timer = setTimeout(() => {
+				timer = undefined;
+				if (map.getSource(sourceId)) map.refreshTiles(sourceId);
+			}, rasterRetryDelayMs);
+		};
+
 		map.on('error', handleError);
 
 		return () => {
+			clearTimeout(timer);
 			map.off('error', handleError);
 		};
-	}, [map]);
-
-	useEffect(() => {
-		if (!map || !isFailed) return;
-
-		const timer = setTimeout(() => {
-			setFailedSourceId(undefined);
-			if (map.getSource(sourceId)) map.refreshTiles(sourceId);
-		}, rasterRetryDelayMs);
-
-		return () => {
-			clearTimeout(timer);
-		};
-	}, [isFailed, map, sourceId]);
-
-	return isFailed;
+	}, [map, sourceId]);
 }
 
 // MapLibre draws 256 pixel tiles from one zoom level closer than the map's own
@@ -53,6 +45,8 @@ export const MapSourceRaster: FC<{
 	layer: RasterLayer;
 	opacity: number;
 }> = function MapSourceRaster({ layer, opacity }) {
+	useFailedTileRetry(layer.tileUrl);
+
 	return (
 		<Source
 			attribution={layer.attribution}
