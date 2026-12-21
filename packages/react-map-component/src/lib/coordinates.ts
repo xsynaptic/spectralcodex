@@ -1,32 +1,12 @@
-import type { LngLat } from 'maplibre-gl';
+import type { Coordinates } from '@spectralcodex/shared/coordinates';
 
-import { coordinatesPrecision } from '@spectralcodex/shared/constants';
-
-type Coordinates = Pick<LngLat, 'lat' | 'lng'>;
-
-const precision = import.meta.env.DEV
-	? coordinatesPrecision.frontmatter
-	: coordinatesPrecision.published;
 const latitudeMax = 90;
 const longitudeMax = 180;
 const decimalPairPattern = /^\[?\s*([+-]?\d{1,3}\.\d+)(?:\s*,\s*|\s+)([+-]?\d{1,3}\.\d+)\s*\]?$/;
 const degreesPairPattern = /^(.+?[NSEW])[\s,]*(\d.+[NSEW])$/;
 const degreesPattern =
-	/^(\d{1,3})°\s*(?:(\d{1,2}(?:\.\d+)?)['’′]\s*(?:(\d{1,2}(?:\.\d+)?)["”″]\s*)?)?([NSEW])$/;
-const coordinatesLikePattern = /\d\.\d.*\d\.\d|\d\s*°/;
-
-export function roundCoordinates({ lat, lng }: Coordinates): Coordinates {
-	return {
-		lat: Number(lat.toFixed(precision)),
-		lng: Number(lng.toFixed(precision)),
-	};
-}
-
-export function formatCoordinates(coordinates: Coordinates) {
-	const { lat, lng } = roundCoordinates(coordinates);
-
-	return `${String(lat)}, ${String(lng)}`;
-}
+	/^(\d{1,3}(?:\.\d+)?)°\s*(?:(\d{1,2}(?:\.\d+)?)['’′]\s*(?:(\d{1,2}(?:\.\d+)?)["”″]\s*)?)?([NSEW])$/;
+const coordinatesLikePattern = /\d\.\d|\d\s*°/;
 
 function getValidCoordinates(lat: number, lng: number): Coordinates | undefined {
 	if (Math.abs(lat) > latitudeMax || Math.abs(lng) > longitudeMax) return;

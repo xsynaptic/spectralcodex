@@ -1,8 +1,8 @@
 import type { Position } from 'geojson';
 
-import { coordinatesPrecision } from '@spectralcodex/shared/constants';
+import { roundCoordinate } from '@spectralcodex/shared/coordinates';
 
-export const getTruncatedLngLat = (coordinates: Position): [number, number] => [
-	Number(coordinates[0]?.toFixed(coordinatesPrecision.published) ?? 0),
-	Number(coordinates[1]?.toFixed(coordinatesPrecision.published) ?? 0),
+export const getRoundedLngLat = ([lng = 0, lat = 0]: Position): [number, number] => [
+	roundCoordinate(lng),
+	roundCoordinate(lat),
 ];

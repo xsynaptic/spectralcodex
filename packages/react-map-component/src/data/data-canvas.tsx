@@ -30,7 +30,7 @@ function getCachedCanvasData(
 		filter.precision,
 		filter.rating,
 		[...filter.status].sort((first, second) => first.localeCompare(second)),
-		filter.pinnedIds,
+		filter.keptIds,
 		scopeRule,
 	]);
 	const cache = canvasDataByItems.get(items) ?? new Map<string, MapCanvasData>();
@@ -55,7 +55,7 @@ export const CanvasDataProvider: FC<PropsWithChildren> = function CanvasDataProv
 	const scopeRule = useDeferredValue(useMapStore(selectScope)?.rule);
 
 	// Joined into a string so that a new Target neither the filter nor the Scope hides keeps the same clusters
-	const pinnedKey = useMemo(
+	const keptKey = useMemo(
 		() => getHiddenTargetIds(sourceData ?? emptyItems, filter, { scopeRule, targetIds }).join(' '),
 		[sourceData, targetIds, filter, scopeRule],
 	);
@@ -64,10 +64,10 @@ export const CanvasDataProvider: FC<PropsWithChildren> = function CanvasDataProv
 		() =>
 			getCachedCanvasData(
 				sourceData ?? emptyItems,
-				pinnedKey ? { ...filter, pinnedIds: pinnedKey.split(' ') } : filter,
+				keptKey ? { ...filter, keptIds: keptKey.split(' ') } : filter,
 				scopeRule,
 			),
-		[sourceData, filter, scopeRule, pinnedKey],
+		[sourceData, filter, scopeRule, keptKey],
 	);
 
 	return <CanvasDataContext.Provider value={canvasData}>{children}</CanvasDataContext.Provider>;

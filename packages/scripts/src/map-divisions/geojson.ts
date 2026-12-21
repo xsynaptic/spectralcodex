@@ -1,6 +1,7 @@
 import type { GeometryBoundingBox } from '@spectralcodex/shared/schemas';
 import type { BBox, Feature } from 'geojson';
 
+import { coordinatesPrecision } from '@spectralcodex/shared/coordinates';
 import { bbox } from '@turf/bbox';
 import { bboxClip } from '@turf/bbox-clip';
 import { bboxPolygon } from '@turf/bbox-polygon';
@@ -24,7 +25,6 @@ import { safelyCreateDirectory } from '#shared/files.ts';
 
 const maskToleranceExponent = 0.6;
 const maskToleranceMetresPerKm = 0.34;
-const maskCoordinatePrecision = 6;
 const worldBounds = [-180, -85, 180, 85] satisfies BBox;
 
 export function convertToFeatureCollection(
@@ -76,7 +76,7 @@ export async function saveDivisionMask({
 
 	if (!mask) throw new Error(`Division for ${id} covers the world, leaving no mask`);
 
-	const rounded = truncate(mask, { coordinates: 2, precision: maskCoordinatePrecision });
+	const rounded = truncate(mask, { coordinates: 2, precision: coordinatesPrecision });
 
 	safelyCreateDirectory(outputDir);
 

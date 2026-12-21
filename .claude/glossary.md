@@ -110,6 +110,8 @@ Map Scope, Map Filter, Map Target and Map View keep the prefix everywhere outsid
 
 **Map View**: What the page being read asks the Atlas map to show: its Map Targets, a Map Scope, or neither. Each page carries one, and the map reads it again on every navigation. _Avoid_: page state, map state, viewport (that is the camera).
 
+**Pin**: A place marked on the map because the reader searched for its coordinates. It belongs to no Location. _Avoid_: spot, marker, Point, Map Target (a page sets that).
+
 **Connection**: A line on a map tying one Location to its own Points and to the Locations it shares a Backlink with. _Avoid_: connector, edge, link line.
 
 ### Imagery

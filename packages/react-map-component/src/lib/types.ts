@@ -34,6 +34,7 @@ export interface MapComponentProps extends Partial<
 
 export type MapClickOutcome =
 	| { center: [number, number]; clusterId: number | string; kind: 'expand-cluster' }
+	| { center: [number, number]; kind: 'pin' }
 	| { isEased: boolean; kind: 'popup'; pointId: string }
 	| { isScopeRestored: boolean; kind: 'open'; url: string }
 	| { kind: 'clear' }

@@ -5,7 +5,6 @@
 \* Models packages/react-map-component/src/targets/targets.tsx
 \* Models packages/react-map-component/src/canvas/canvas-events.ts
 \* Engine maplibre-gl 6.20 src/ui/camera_movement_scheduler.ts and src/ui/handler_manager.ts
-\* Sync commit 7efe8b5c
 EXTENDS Naturals
 
 VARIABLES cam, gesture, reduced
@@ -60,7 +59,7 @@ YouClearTheSelection ==
     /\ cam' = [cam EXCEPT !.popup = "none"]
     /\ UNCHANGED <<gesture, reduced>>
 
-\* fitView or expandCluster; a fit already in view or the first fit has a duration of 0
+\* fitView, expandCluster or easeToPin; a fit already in view or the first fit has a duration of 0
 TheMapMovesItself ==
     /\ \E isInstant \in BOOLEAN: cam' = EaseTo(cam, isInstant \/ reduced)
     /\ UNCHANGED <<gesture, reduced>>

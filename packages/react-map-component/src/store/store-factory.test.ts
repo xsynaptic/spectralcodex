@@ -149,6 +149,38 @@ describe('syncView', () => {
 	});
 });
 
+describe('pin', () => {
+	const center: [number, number] = [120.1, 24.1];
+
+	function createPinStore() {
+		const store = createMapStore();
+
+		store.getState().actions.applyClick({ center, kind: 'pin' });
+
+		return store;
+	}
+
+	test('stays while the reader opens menus, filters and expands clusters', () => {
+		const store = createPinStore();
+		const { applyClick, setFilter, setOverlay } = store.getState().actions;
+
+		setOverlay('filter', true);
+		setFilter({ rating: 2 });
+		applyClick({ center: [0, 0], clusterId: 1, kind: 'expand-cluster' });
+		expect(store.getState().pin).toEqual(center);
+	});
+
+	test('goes on a click elsewhere or another view', () => {
+		const clicked = createPinStore();
+		const navigated = createPinStore();
+
+		clicked.getState().actions.applyClick({ kind: 'clear' });
+		navigated.getState().actions.syncView({ view: {}, viewKey: 'elsewhere' }, undefined);
+		expect(clicked.getState().pin).toBeUndefined();
+		expect(navigated.getState().pin).toBeUndefined();
+	});
+});
+
 function getIdentity(surface: MapSurface) {
 	if (surface.kind === 'popup') return `popup ${surface.pointId}`;
 	if (surface.kind === 'overlay') return `overlay ${surface.overlay}`;
@@ -172,6 +204,7 @@ describe('surface rules over any sequence of steps', () => {
 		{ kind: 'none' },
 		{ center: [0, 0], clusterId: 1, kind: 'expand-cluster' },
 		{ isScopeRestored: false, kind: 'open', url: '/elsewhere/' },
+		{ center: [120.1, 24.1], kind: 'pin' },
 	] as const satisfies Array<MapClickOutcome>;
 
 	const step = fc.oneof(
@@ -242,7 +275,6 @@ describe('surface rules over any sequence of steps', () => {
 		if (after.kind === 'popup') expect(after.isVisible).toBe(next.kind === 'reveal');
 	}
 
-	// A popup goes hidden only when told to, so nothing else can strand one
 	function expectHiddenOnlyByHide(before: MapSurface, after: MapSurface, next: Step) {
 		if (after.kind !== 'popup' || after.isVisible || next.kind === 'hide') return;
 

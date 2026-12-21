@@ -8,6 +8,7 @@
 		"./clipboard": "./src/clipboard.ts",
 		"./collections": "./src/collections.ts",
 		"./constants": "./src/constants.ts",
+		"./coordinates": "./src/coordinates.ts",
 		"./entries": "./src/entries.ts",
 		"./files": "./src/files.ts",
 		"./i18n": "./src/i18n.ts",

@@ -16,6 +16,7 @@ const noResults: Array<MapSearchResult> = [];
 
 const kindMessageKey = {
 	location: 'searchKindLocation',
+	pin: 'searchKindPin',
 	region: 'searchKindRegion',
 	series: 'searchKindSeries',
 	theme: 'searchKindTheme',
@@ -72,6 +73,7 @@ const MapSearchOption: FC<{
 		>
 			<span className="map-search-line">
 				<span className="map-search-title">
+					{result.kind === 'pin' ? `${messages.searchGoTo} ` : undefined}
 					<MapSearchHighlight text={result.title} />
 					{result.titleMultilingual ? (
 						<span className="map-search-title-multilingual">
@@ -80,7 +82,7 @@ const MapSearchOption: FC<{
 						</span>
 					) : undefined}
 				</span>
-				{result.kind === 'location' ? undefined : (
+				{'count' in result ? (
 					<span className="map-search-count">
 						{getNumberFormat('en', undefined).format(result.count)}
 						<span className="map-sr-only">
@@ -88,7 +90,7 @@ const MapSearchOption: FC<{
 							{result.count === 1 ? messages.point : messages.points}
 						</span>
 					</span>
-				)}
+				) : undefined}
 			</span>
 			<span className="map-search-meta">
 				<span className="map-search-kind">{messages[kindMessageKey[result.kind]]}</span>

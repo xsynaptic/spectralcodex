@@ -88,9 +88,9 @@ describe('getLocationPoints', () => {
 });
 
 describe('getLocationDetails', () => {
-	test('gives a single Point its coordinates, latitude first and padded to six decimals', () => {
+	test('gives a single Point its coordinates, latitude first', () => {
 		expect(getLocationDetails(makeLocation({ geometry: makePoint(-120.1, 23.5) }))).toEqual({
-			coordinates: '23.500000, -120.100000',
+			coordinates: '23.5, -120.1',
 			heritage: [],
 			status: LocationStatusEnum.Idle,
 		});

@@ -1,16 +1,15 @@
+import type { Coordinates } from '@spectralcodex/shared/coordinates';
 import type { MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
 import type { FC } from 'react';
 
 import { writeClipboard } from '@spectralcodex/shared/clipboard';
+import { formatCoordinates, roundCoordinate } from '@spectralcodex/shared/coordinates';
 import { useCallback, useEffect, useState } from 'react';
 import { Popup, useMap } from 'react-map-gl/maplibre';
 
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { useMapConfig } from '#lib/config.tsx';
-import { formatCoordinates, roundCoordinates } from '#lib/coordinates.ts';
 import { getGoogleMapsUrl, getStreetViewUrl } from '#lib/google-maps.ts';
-
-type MenuCoordinates = ReturnType<typeof roundCoordinates>;
 
 const ContextMenuLink: FC<{ href: string; label: string; onClose: () => void }> =
 	function ContextMenuLink({ href, label, onClose }) {
@@ -27,47 +26,49 @@ const ContextMenuLink: FC<{ href: string; label: string; onClose: () => void }> 
 		);
 	};
 
-const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
-	function ContextMenu({ coordinates, onClose }) {
-		const { messages } = useMapConfig();
-		const coordinatesText = formatCoordinates(coordinates);
+const ContextMenu: FC<{ coordinates: Coordinates; onClose: () => void }> = function ContextMenu({
+	coordinates,
+	onClose,
+}) {
+	const { messages } = useMapConfig();
+	const coordinatesText = formatCoordinates(coordinates);
 
-		return (
-			<Popup
-				className="map-context-menu"
-				closeButton={false}
-				latitude={coordinates.lat}
-				longitude={coordinates.lng}
-				onClose={onClose}
+	return (
+		<Popup
+			className="map-context-menu"
+			closeButton={false}
+			latitude={coordinates.lat}
+			longitude={coordinates.lng}
+			onClose={onClose}
+		>
+			<button
+				className="map-context-menu-item"
+				onClick={() => {
+					void writeClipboard(coordinatesText);
+					onClose();
+				}}
+				title={messages.copyCoordinatesLabel}
+				type="button"
 			>
-				<button
-					className="map-context-menu-item"
-					onClick={() => {
-						void writeClipboard(coordinatesText);
-						onClose();
-					}}
-					title={messages.copyCoordinatesLabel}
-					type="button"
-				>
-					{coordinatesText}
-				</button>
-				<ContextMenuLink
-					href={getGoogleMapsUrl(coordinates)}
-					label={messages.openGoogleMapsLabel}
-					onClose={onClose}
-				/>
-				<ContextMenuLink
-					href={getStreetViewUrl(coordinates)}
-					label={messages.openStreetViewLabel}
-					onClose={onClose}
-				/>
-			</Popup>
-		);
-	};
+				{coordinatesText}
+			</button>
+			<ContextMenuLink
+				href={getGoogleMapsUrl(coordinates)}
+				label={messages.openGoogleMapsLabel}
+				onClose={onClose}
+			/>
+			<ContextMenuLink
+				href={getStreetViewUrl(coordinates)}
+				label={messages.openStreetViewLabel}
+				onClose={onClose}
+			/>
+		</Popup>
+	);
+};
 
 export const ContextMenuControl: FC = function ContextMenuControl() {
 	const { current: map } = useMap();
-	const [coordinates, setCoordinates] = useState<MenuCoordinates>();
+	const [coordinates, setCoordinates] = useState<Coordinates>();
 	const { close, isOpen, open } = useOverlay('context-menu', { isClosedFromOutside: false });
 
 	const dismiss = useCallback(() => {
@@ -88,8 +89,10 @@ export const ContextMenuControl: FC = function ContextMenuControl() {
 		}
 
 		function handleContextMenu({ lngLat }: MapMouseEvent) {
+			const { lat, lng } = lngLat.wrap();
+
 			isLongPress = true;
-			setCoordinates(roundCoordinates(lngLat.wrap()));
+			setCoordinates({ lat: roundCoordinate(lat), lng: roundCoordinate(lng) });
 			open();
 		}
 

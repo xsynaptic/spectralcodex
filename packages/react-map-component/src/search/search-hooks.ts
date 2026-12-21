@@ -5,6 +5,7 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useMap } from 'react-map-gl/maplibre';
 
+import type { MapClickHit } from '#host/host-click-factory.ts';
 import type { MapOverlayClose } from '#lib/types.ts';
 import type { MapSearchResult } from '#search/search-factory.ts';
 import type { SearchSession } from '#search/search-session.ts';
@@ -15,6 +16,7 @@ import { useMapConfig } from '#lib/config.tsx';
 import { mapSearchEndEventName } from '#lib/constants.ts';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { createSearchIndex, searchMap } from '#search/search-factory.ts';
+import { searchPin } from '#search/search-pin.ts';
 import { createSearchSession } from '#search/search-session.ts';
 
 async function queryScopeList(client: QueryClient, payloadBase: MapPayloadBase) {
@@ -78,6 +80,20 @@ function useSearchSession() {
 	return searchSession;
 }
 
+function getSearchHit(result: MapSearchResult): MapClickHit {
+	switch (result.kind) {
+		case 'location': {
+			return { isPick: true, kind: 'point', pointId: result.pointId };
+		}
+		case 'pin': {
+			return { center: result.center, kind: 'pin' };
+		}
+		default: {
+			return { kind: 'link', url: result.url };
+		}
+	}
+}
+
 function useSearchPick(close: (how: MapOverlayClose) => void, searchSession: SearchSession) {
 	const { current: map } = useMap();
 	const click = useMapClick();
@@ -91,25 +107,23 @@ function useSearchPick(close: (how: MapOverlayClose) => void, searchSession: Sea
 
 			if (!map) return;
 
-			click(
-				result.kind === 'location'
-					? { isPick: true, kind: 'point', pointId: result.pointId }
-					: { kind: 'link', url: result.url },
-				map.getMap(),
-			);
+			click(getSearchHit(result), map.getMap());
 		},
 		[click, close, map, searchSession, trackMap],
 	);
 }
 
 export function useMapSearch(query: string, onClose: (how: MapOverlayClose) => void) {
+	const { current: map } = useMap();
 	const { mapFeaturesRule, payloadBase } = useMapConfig();
 	const index = useQuery(searchIndexQueryOptions(payloadBase, mapFeaturesRule)).data?.index;
 	const deferredQuery = useDeferredValue(query);
-	const results = useMemo(
-		() => (index ? searchMap(index, deferredQuery) : undefined),
-		[deferredQuery, index],
+	const search = useCallback(
+		(text: string) =>
+			searchPin(text, map?.getMaxBounds()) ?? (index ? searchMap(index, text) : undefined),
+		[index, map],
 	);
+	const results = useMemo(() => search(deferredQuery), [deferredQuery, search]);
 	const searchSession = useSearchSession();
 	const pick = useSearchPick(onClose, searchSession);
 
@@ -118,14 +132,12 @@ export function useMapSearch(query: string, onClose: (how: MapOverlayClose) => v
 	}, [deferredQuery, results, searchSession]);
 
 	function pickOnEnter(activeResult: MapSearchResult | undefined) {
-		if (!index) return;
-
 		if (query === deferredQuery) {
 			if (activeResult) pick(activeResult, 'keyboard');
 			return;
 		}
 
-		const currentResults = searchMap(index, query);
+		const currentResults = search(query);
 
 		searchSession.update(query, currentResults?.length);
 

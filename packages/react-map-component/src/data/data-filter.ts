@@ -52,7 +52,7 @@ interface HiddenTargetQuery {
 }
 
 export interface MapFilterState extends MapFilter {
-	pinnedIds?: ReadonlyArray<string>;
+	keptIds?: ReadonlyArray<string>;
 }
 
 export function getMapCanvasData(
@@ -67,22 +67,22 @@ export function getMapCanvasData(
 		filteredCount: points.length,
 		pointCollection: toFeatureCollection([
 			...points,
-			...selectPinnedOutsideScope(items, filter.pinnedIds, scopeRule),
+			...selectKeptOutsideScope(items, filter.keptIds, scopeRule),
 		]),
 		totalCount: scopeItems.length,
 	};
 }
 
-function selectPinnedOutsideScope(
+function selectKeptOutsideScope(
 	items: ReadonlyArray<MapSourceItem>,
-	pinnedIds: ReadonlyArray<string> | undefined,
+	keptIds: ReadonlyArray<string> | undefined,
 	scopeRule: MapFeaturesRule | undefined,
 ) {
-	if (!scopeRule || !pinnedIds?.length) return [];
+	if (!scopeRule || !keptIds?.length) return [];
 
 	const isInScope = createRuleTest(scopeRule);
 
-	return selectMapRows(items, { ids: [...pinnedIds], type: 'ids' }).filter(
+	return selectMapRows(items, { ids: [...keptIds], type: 'ids' }).filter(
 		({ properties }) => !isInScope(properties),
 	);
 }
@@ -91,14 +91,14 @@ function isLocationVisible(
 	properties: MapSourceItem['properties'],
 	filter: MapFilterState,
 ): boolean {
-	if (filter.pinnedIds?.includes(properties.id)) return true;
+	if (filter.keptIds?.includes(properties.id)) return true;
 	if (filter.status.includes(properties.status)) return false;
 	if (properties.rating < filter.rating) return false;
 	if (properties.precision > filter.precision) return false;
 	return properties.objective === undefined || properties.objective >= filter.objective;
 }
 
-// A Target is the subject of its page, so neither a Map Filter nor the Scope hides it; these are the ones to pin
+// A Target is the subject of its page, so neither a Map Filter nor the Scope hides it
 export function getHiddenTargetIds(
 	items: ReadonlyArray<MapSourceItem>,
 	filter: MapFilterState,

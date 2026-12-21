@@ -11,6 +11,7 @@ import type { MapClickHit } from '#host/host-click-factory.ts';
 import { useMapRows } from '#data/data-query.ts';
 import { resolveClick } from '#host/host-click-factory.ts';
 import { isHostPageHidden } from '#host/host-inset.ts';
+import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import {
 	getPopupCoordinates,
@@ -45,6 +46,10 @@ function easeToPopup(
 			? { bottom: popupEasePaddingPx, left: 0, right: 0, top: 0 }
 			: { bottom: 0, left: 0, right: popupEasePaddingPx, top: 0 },
 	});
+}
+
+function easeToPin(map: MaplibreMap, center: [number, number]) {
+	map.easeTo(getCameraEase(map, center, getCameraZoom(map.getZoom(), map.getMaxZoom())));
 }
 
 export function useClickResolver() {
@@ -86,6 +91,10 @@ export function useMapClick() {
 			switch (outcome.kind) {
 				case 'open': {
 					host.open(outcome.url);
+					break;
+				}
+				case 'pin': {
+					easeToPin(map, outcome.center);
 					break;
 				}
 				case 'popup': {

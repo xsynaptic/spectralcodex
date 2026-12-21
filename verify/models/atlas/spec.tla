@@ -8,7 +8,6 @@
 \* Models src/lib/atlas/atlas-mode.ts
 \* Models src/lib/atlas/atlas-sheet-factory.ts
 \* Models src/lib/atlas/atlas-sheet.ts
-\* Sync commit 7efe8b5c
 
 VARIABLES page, screen, flag, remembered, rest, pref, slide, closing, island
 vars == <<page, screen, flag, remembered, rest, pref, slide, closing, island>>

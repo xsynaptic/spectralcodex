@@ -21,6 +21,7 @@ interface MapSearchResultBase {
 }
 
 export type MapSearchResult =
+	| (MapSearchResultBase & { center: [number, number]; kind: 'pin' })
 	| (MapSearchResultBase & { count: number; kind: MapScopeRow['kind']; url: string })
 	| (MapSearchResultBase & { kind: 'location'; pointId: string });
 

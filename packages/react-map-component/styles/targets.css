@@ -27,8 +27,31 @@
 	animation: target-pulse-ring ease-out infinite;
 }
 
+.map-pin-marker {
+	pointer-events: none;
+}
+
+.map-pin {
+	display: block;
+	width: 1.75rem;
+	height: 1.75rem;
+	overflow: visible;
+	fill: var(--map-text);
+	stroke: var(--map-surface);
+	stroke-width: 28;
+	stroke-linejoin: round;
+	paint-order: stroke;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.map-pulse-ring {
 		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.map-pin {
+		fill: CanvasText;
+		stroke: Canvas;
 	}
 }

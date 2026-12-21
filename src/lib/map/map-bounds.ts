@@ -4,7 +4,7 @@ import { distance } from '@turf/distance';
 import { degreesToRadians, lengthToDegrees } from '@turf/helpers';
 import { geoBounds } from 'd3-geo';
 
-import { getTruncatedLngLat } from '#lib/map/map-utils.ts';
+import { getRoundedLngLat } from '#lib/map/map-utils.ts';
 
 export interface MapBoundsOptions {
 	boundsBuffer?: number | undefined;
@@ -130,7 +130,7 @@ function getBufferedBbox(
 function getBboxCenter([west, south, east, north]: MapBbox): [number, number] {
 	const longitude = (((west + east) / 2 + 180) % 360) - 180;
 
-	return getTruncatedLngLat([longitude, (south + north) / 2]);
+	return getRoundedLngLat([longitude, (south + north) / 2]);
 }
 
 export function getNaturalBounds(rows: ReadonlyArray<MapSourceItem>) {

@@ -1,12 +1,13 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { formatCoordinates } from '@spectralcodex/shared/coordinates';
+import { describe, expect, test } from 'vitest';
 
-import { formatCoordinates, parseCoordinates } from '#lib/coordinates.ts';
+import { parseCoordinates } from '#lib/coordinates.ts';
 
-const spot = { lat: 24.159796, lng: 120.114078 };
+const lighthouse = { lat: 24.159796, lng: 120.114078 };
 
 describe('parseCoordinates', () => {
 	test('reads back what the map copies', () => {
-		expect(parseCoordinates(formatCoordinates(spot))).toEqual(spot);
+		expect(parseCoordinates(formatCoordinates(lighthouse))).toEqual(lighthouse);
 		expect(parseCoordinates('24.667060836355397, 121.82284771070846')).toEqual({
 			lat: 24.667060836355397,
 			lng: 121.82284771070846,
@@ -14,8 +15,8 @@ describe('parseCoordinates', () => {
 	});
 
 	test('a first number past 90 is a longitude, as in frontmatter', () => {
-		expect(parseCoordinates('[120.114078, 24.159796]')).toEqual(spot);
-		expect(parseCoordinates('120.114078,24.159796')).toEqual(spot);
+		expect(parseCoordinates('[120.114078, 24.159796]')).toEqual(lighthouse);
+		expect(parseCoordinates('120.114078,24.159796')).toEqual(lighthouse);
 	});
 
 	test('takes latitude first when either order would do', () => {
@@ -23,12 +24,12 @@ describe('parseCoordinates', () => {
 	});
 
 	test('a space can stand in for the comma', () => {
-		expect(parseCoordinates('24.159796 120.114078')).toEqual(spot);
-		expect(parseCoordinates('24.159796\t120.114078')).toEqual(spot);
+		expect(parseCoordinates('24.159796 120.114078')).toEqual(lighthouse);
+		expect(parseCoordinates('24.159796\t120.114078')).toEqual(lighthouse);
 	});
 
 	test('ignores stray space', () => {
-		expect(parseCoordinates(' [ 24.159796 , 120.114078 ] \n')).toEqual(spot);
+		expect(parseCoordinates(' [ 24.159796 , 120.114078 ] \n')).toEqual(lighthouse);
 	});
 
 	test.each([
@@ -42,6 +43,10 @@ describe('parseCoordinates', () => {
 
 		expect(coordinates?.lat).toBeCloseTo(24.159806, 6);
 		expect(coordinates?.lng).toBeCloseTo(120.114083, 6);
+	});
+
+	test('reads decimal degrees with a hemisphere, as Wikipedia writes them', () => {
+		expect(parseCoordinates('24.159796°N 120.114078°E')).toEqual(lighthouse);
 	});
 
 	test('reads degrees with no seconds or no minutes, and turns south and west negative', () => {
@@ -75,27 +80,5 @@ describe('parseCoordinates', () => {
 		'Temple 24.1, 120.1',
 	])('leaves %j to the ordinary search', (text) => {
 		expect(parseCoordinates(text)).toBeUndefined();
-	});
-});
-
-describe('formatCoordinates', () => {
-	const spotToRound = { lat: 24.667060836355397, lng: 121.82284771070846 };
-
-	afterEach(() => {
-		vi.unstubAllEnvs();
-		vi.resetModules();
-	});
-
-	test('writes latitude first, to the eight decimals frontmatter keeps while in dev', () => {
-		expect(formatCoordinates(spotToRound)).toBe('24.66706084, 121.82284771');
-	});
-
-	test('writes six decimals on the published site', async () => {
-		vi.stubEnv('DEV', false);
-		vi.resetModules();
-
-		const published = await import('#lib/coordinates.ts');
-
-		expect(published.formatCoordinates(spotToRound)).toBe('24.667061, 121.822848');
 	});
 });

@@ -15,8 +15,12 @@ import {
 	wideViewport,
 } from '#e2e/atlas.ts';
 import { paths } from '#e2e/constants.ts';
+import { expectMapSettled } from '#e2e/map.ts';
 import { expect, test, visit } from '#e2e/test.ts';
 import { atlasSheetAttribute, atlasSheetRest } from '#lib/atlas/atlas-constants.ts';
+
+const seaCoordinates = '24.159796, 120.114078';
+const seaCoordinatesFromFrontmatter = '[120.114078, 24.159796]';
 
 test.describe('search on a wide viewport', () => {
 	test.use({ viewport: wideViewport });
@@ -94,6 +98,60 @@ test.describe('search on a wide viewport', () => {
 		await expect(scopeBar).toHaveAttribute(mapActiveAttribute);
 		await expect(metrics).toHaveText(scopedMetrics);
 		expect(new URL(page.url()).pathname).toBe(paths.themeDetail);
+	});
+
+	test('coordinates copied from the map lead back to their place', async ({ context, page }) => {
+		const { canvas, searchInput, searchOpener, searchOptions, shell } = getAtlas(page);
+		const copyButton = shell.getByTitle(defaultMapMessages.copyCoordinatesLabel);
+
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await visit(page, `${paths.locationSinglePoint}?atlas`);
+		await expectMapSettled(shell);
+		await canvas.click({ button: 'right', position: { x: 200, y: 300 } });
+
+		const coordinates = (await copyButton.textContent()) ?? '';
+
+		await copyButton.click();
+		await expect(copyButton).toHaveCount(0);
+		await searchOpener.click();
+		await searchInput.press('ControlOrMeta+V');
+		await expect(searchOptions).toHaveCount(1);
+		await expect(searchOptions).toContainText(`${defaultMapMessages.searchGoTo} ${coordinates}`);
+		await searchInput.press('Enter');
+
+		await expect(shell.locator(`.${mapControlClassName.pin}`)).toBeVisible();
+		await expect(searchOpener).toBeFocused();
+		expect(new URL(page.url()).pathname).toBe(paths.locationSinglePoint);
+	});
+
+	test('a Pin outside the Scope leaves it on, and stays until a click on the map', async ({
+		page,
+	}) => {
+		const { canvas, scopeBar, searchInput, searchOptions, shell } = getAtlas(page);
+		const filterButton = page.getByRole('button', {
+			name: defaultMapMessages.filterMenuAriaLabel,
+		});
+		const pin = shell.locator(`.${mapControlClassName.pin}`);
+
+		await visit(page, `${paths.regionDetail}?atlas`);
+		await expectScopeHeld(page, await getHeading(page));
+		await expectMapSettled(shell);
+		await searchFor(page, seaCoordinatesFromFrontmatter);
+		await expect(searchOptions).toContainText(seaCoordinates);
+		await searchInput.press('Enter');
+
+		await expect(pin).toBeVisible();
+		await expect(scopeBar).toHaveAttribute(mapActiveAttribute);
+		await expectMapSettled(shell);
+
+		await filterButton.click();
+		await expect(filterButton).toHaveAttribute('aria-expanded', 'true');
+		await expect(pin).toBeVisible();
+
+		await canvas.click();
+		await expect(pin).toHaveCount(0);
+		await expect(scopeBar).toHaveAttribute(mapActiveAttribute);
+		expect(new URL(page.url()).pathname).toBe(paths.regionDetail);
 	});
 
 	test('a press outside closes search where focus is, and search and the filter menu take turns', async ({

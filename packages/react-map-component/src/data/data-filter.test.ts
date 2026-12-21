@@ -67,22 +67,22 @@ describe('getMapCanvasData', () => {
 		expect(result.totalCount).toBe(2);
 	});
 
-	test('a pinned item is drawn whatever the filter hides', () => {
+	test('a kept item is drawn whatever the filter hides', () => {
 		const result = getMapCanvasData(
 			[
 				makeMapSourceItem({ id: 'target', rating: 1 }),
 				makeMapSourceItem({ id: 'other', rating: 1 }),
 			],
-			{ ...passAll, pinnedIds: ['target'], rating: 3 },
+			{ ...passAll, keptIds: ['target'], rating: 3 },
 		);
 
 		expect(getDrawnIds(result)).toEqual(['target']);
 	});
 
-	test('a pinned item outside the Scope is drawn but not counted', () => {
+	test('a kept item outside the Scope is drawn but not counted', () => {
 		const result = getMapCanvasData(
 			[makeMapSourceItem({ id: 'target', themeIndices: [1] })],
-			{ ...passAll, pinnedIds: ['target'] },
+			{ ...passAll, keptIds: ['target'] },
 			{ index: 2, type: 'theme' },
 		);
 
@@ -219,13 +219,9 @@ interface DrawnPage {
 }
 
 function drawPage({ filter, rows, scopeRule, targetIds }: DrawnPage) {
-	const pinnedIds = getHiddenTargetIds(rows, filter, { scopeRule, targetIds });
+	const keptIds = getHiddenTargetIds(rows, filter, { scopeRule, targetIds });
 
-	return getMapCanvasData(
-		rows,
-		pinnedIds.length > 0 ? { ...filter, pinnedIds } : filter,
-		scopeRule,
-	);
+	return getMapCanvasData(rows, keptIds.length > 0 ? { ...filter, keptIds } : filter, scopeRule);
 }
 
 function sortIds(ids: ReadonlyArray<string>) {

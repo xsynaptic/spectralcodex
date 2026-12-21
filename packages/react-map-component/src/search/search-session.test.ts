@@ -47,4 +47,19 @@ describe('createSearchSession', () => {
 
 		expect(outcomes).toEqual([]);
 	});
+
+	test.each([
+		'24.159796, 120.114078',
+		`24°09'35.3"N 120°06'50.7"E`,
+		'https://www.google.com/maps/@24.159796,120.114078,17z',
+		'24.159796',
+	])('never reports coordinates: %s', (query) => {
+		const { outcomes, session } = setup();
+
+		session.update('temple', 3);
+		session.update(query, 0);
+		session.end(true);
+
+		expect(outcomes).toEqual([]);
+	});
 });

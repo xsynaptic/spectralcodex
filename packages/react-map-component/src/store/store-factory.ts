@@ -26,7 +26,6 @@ export interface MapDataStore extends MapDataState {
 
 export type MapOverlay = 'context-menu' | 'filter' | 'raster' | 'search';
 
-// One surface sits over the map at a time; a popup hides while the camera eases to it
 export type MapSurface =
 	| { isVisible: boolean; kind: 'popup'; pointId: string }
 	| { kind: 'none' }
@@ -37,6 +36,7 @@ interface MapDataState extends MapScopeState, MapStoreView {
 	hoveredCluster: MapHoverCluster | undefined;
 	hoveredId: string | undefined;
 	isCanvasLoading: boolean;
+	pin: [number, number] | undefined;
 	surface: MapSurface;
 }
 
@@ -97,6 +97,7 @@ export function createMapStore({ page = noPage, savedScope = noScope }: MapStore
 		hoveredCluster: undefined,
 		hoveredId: undefined,
 		isCanvasLoading: true,
+		pin: undefined,
 		surface: noSurface,
 		...page,
 		...reduceMapScope(savedScope, page, undefined),
@@ -113,7 +114,11 @@ export function createMapStore({ page = noPage, savedScope = noScope }: MapStore
 							: noSurface,
 					...(outcome.kind === 'expand-cluster' || outcome.kind === 'none'
 						? {}
-						: { hoveredCluster: undefined, hoveredId: undefined }),
+						: {
+								hoveredCluster: undefined,
+								hoveredId: undefined,
+								pin: outcome.kind === 'pin' ? outcome.center : undefined,
+							}),
 					...(outcome.kind === 'open' && outcome.isScopeRestored ? { isScopeEnabled: true } : {}),
 				});
 			},
@@ -164,7 +169,12 @@ export function createMapStore({ page = noPage, savedScope = noScope }: MapStore
 
 				if (page.viewKey === current.viewKey) return;
 
-				set({ ...reduceMapScope(current, page, items), surface: noSurface, ...page });
+				set({
+					...reduceMapScope(current, page, items),
+					pin: undefined,
+					surface: noSurface,
+					...page,
+				});
 			},
 		},
 	}));

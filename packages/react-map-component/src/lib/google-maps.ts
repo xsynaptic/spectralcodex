@@ -1,6 +1,4 @@
-import type { LngLat } from 'maplibre-gl';
-
-type Coordinates = Pick<LngLat, 'lat' | 'lng'>;
+import type { Coordinates } from '@spectralcodex/shared/coordinates';
 
 export function getGoogleMapsUrl({ lat, lng }: Coordinates) {
 	const url = new URL('https://www.google.com/maps/search/');

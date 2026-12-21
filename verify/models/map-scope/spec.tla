@@ -11,7 +11,6 @@
 \* Models packages/react-map-component/src/data/data-filter.ts
 \* Models packages/react-map-component/src/controls/controls-scope.tsx
 \* Models src/lib/atlas/atlas-layout-factory.ts
-\* Sync commit 2976cadb
 EXTENDS Naturals
 
 VARIABLES page, store, rows, opening, want

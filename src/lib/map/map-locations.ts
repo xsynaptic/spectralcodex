@@ -23,7 +23,7 @@ import type { MultilingualContent } from '#lib/i18n/i18n-types.ts';
 
 import { mapDisplayRegionIds } from '#constants.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
-import { getTruncatedLngLat } from '#lib/map/map-utils.ts';
+import { getRoundedLngLat } from '#lib/map/map-utils.ts';
 import { isGeometryHidden } from '#lib/utils/content-policy.ts';
 
 export type MapLocationFeature = Feature<MapSourceItem['geometry'], MapFeatureProperties> & {
@@ -52,7 +52,7 @@ function getMapPosition(coordinates: Position, featureId: string): [number, numb
 		throw new TypeError(`Malformed coordinates for map feature "${featureId}"`);
 	}
 
-	return getTruncatedLngLat([lng, lat]);
+	return getRoundedLngLat([lng, lat]);
 }
 
 function getRelativePath(url: string | undefined): string | undefined {

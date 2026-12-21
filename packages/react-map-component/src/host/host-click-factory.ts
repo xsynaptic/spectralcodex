@@ -2,6 +2,7 @@ import type { MapClickOutcome } from '#lib/types.ts';
 
 export type MapClickHit =
 	| { center: [number, number]; clusterId: number | string; kind: 'cluster' }
+	| { center: [number, number]; kind: 'pin' }
 	| { isPick: boolean; kind: 'point'; pointId: string }
 	| { kind: 'empty' }
 	| { kind: 'link'; url: string };
@@ -55,6 +56,9 @@ export function resolveClick(input: MapClickInput): MapClickOutcome {
 		}
 		case 'link': {
 			return canOpen ? getOpenOutcome(hit.url, scopeUrl) : { kind: 'none' };
+		}
+		case 'pin': {
+			return hit;
 		}
 		case 'point': {
 			return resolvePointClick(input, hit);

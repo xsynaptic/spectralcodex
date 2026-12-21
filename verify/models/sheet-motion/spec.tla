@@ -4,7 +4,6 @@
 \* Models src/components/atlas/atlas-sheet-handle.ts
 \* Models src/lib/atlas/atlas-intent.ts
 \* Models src/lib/atlas/atlas-mode.ts
-\* Sync commit 7efe8b5c
 
 VARIABLES rest, grabbing, translated, slide, motion, press, closing, sheetOn, hasHalf, pref
 vars == <<rest, grabbing, translated, slide, motion, press, closing, sheetOn, hasHalf, pref>>

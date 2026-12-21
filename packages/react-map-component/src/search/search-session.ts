@@ -1,5 +1,7 @@
 import type { MapSearchEndDetail } from '#lib/types.ts';
 
+import { isCoordinatesLike } from '#lib/coordinates.ts';
+
 type MapSearchOutcome = Omit<MapSearchEndDetail, 'mapId'>;
 
 export function createSearchSession(report: (outcome: MapSearchOutcome) => void) {
@@ -8,7 +10,7 @@ export function createSearchSession(report: (outcome: MapSearchOutcome) => void)
 	function update(searchTerm: string, results: number | undefined) {
 		const query = searchTerm.trim();
 
-		if (query === '' || results === undefined) {
+		if (query === '' || results === undefined || isCoordinatesLike(query)) {
 			pending = undefined;
 			return;
 		}

@@ -1,5 +1,5 @@
 import type { MapSourceItem } from '@spectralcodex/map-codec';
-import type { LngLatBoundsLike, LngLatLike } from 'maplibre-gl';
+import type { LngLatBoundsLike } from 'maplibre-gl';
 import type { FC } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
@@ -10,18 +10,15 @@ import type { MapComponentProps, MapScope } from '#lib/types.ts';
 
 import { useMapRows } from '#data/data-query.ts';
 import { applyHostInset, useHostInset } from '#host/host-inset.ts';
+import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
 import { mapSyncEventName } from '#lib/constants.ts';
 import { useDocumentEventValue } from '#lib/document-event.ts';
 import { selectScope, selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
-import {
-	getTargetBounds,
-	getTargetDuration,
-	getTargetZoom,
-	isInView,
-} from '#targets/targets-fit-factory.ts';
+import { getTargetBounds, isInView } from '#targets/targets-fit-factory.ts';
 import { getTargetPoints } from '#targets/targets-markers-factory.ts';
 import { MapTargetMarkers } from '#targets/targets-markers.tsx';
+import { MapPinMarker } from '#targets/targets-pin.tsx';
 
 const fitPadding = 50;
 
@@ -29,14 +26,6 @@ interface MapFitView {
 	bounds?: MapComponentProps['bounds'] | undefined;
 	scope?: MapScope | undefined;
 	targetIds: Array<string>;
-}
-
-// Pan distance to a position, in map widths at the current zoom
-function getScreensTo(map: MapRef, center: LngLatLike) {
-	const from = map.project(map.getCenter());
-	const to = map.project(center);
-
-	return Math.hypot(to.x - from.x, to.y - from.y) / map.getContainer().clientWidth;
 }
 
 function isTargetInView(map: MapRef, positions: ReadonlyArray<[number, number]>) {
@@ -78,13 +67,9 @@ function getViewFit(map: MapRef, sourceData: ReadonlyArray<MapSourceItem>, view:
 
 	if (!fit) return;
 
-	const zoom = targetBounds ? getTargetZoom(map.getZoom(), fit.zoom) : fit.zoom;
+	const zoom = targetBounds ? getCameraZoom(map.getZoom(), fit.zoom) : fit.zoom;
 
-	return {
-		center: fit.center,
-		duration: getTargetDuration(zoom - map.getZoom(), getScreensTo(map, fit.center)),
-		zoom,
-	};
+	return getCameraEase(map, fit.center, zoom);
 }
 
 function useViewFit(view: MapFitView) {
@@ -137,5 +122,10 @@ export const MapTargets: FC = function MapTargets() {
 
 	useViewFit({ bounds, scope, targetIds });
 
-	return <MapTargetMarkers />;
+	return (
+		<>
+			<MapTargetMarkers />
+			<MapPinMarker />
+		</>
+	);
 };
