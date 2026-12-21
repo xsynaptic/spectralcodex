@@ -1,25 +1,14 @@
-import type { RasterLayerDefinition } from '@spectralcodex/shared/schemas';
-
+import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
+import { writeFileAtomic } from '@spectralcodex/shared/files';
 import { openImageSource } from '@xsynaptic/astro-image-pipeline/node';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import pLimit from 'p-limit';
 
 export interface TileRequest {
-	keep: RasterLayerDefinition['keepTiles'];
+	isBlankKept: boolean;
 	path: string;
 	url: string;
-}
-
-interface PendingTile {
-	canceller: AbortController;
-	waiting: number;
-}
-
-interface TileInFlight {
-	answer: Promise<Uint8Array | undefined>;
-	pending: PendingTile;
 }
 
 interface TileStoreOptions {
@@ -27,13 +16,14 @@ interface TileStoreOptions {
 	tilesPath: string;
 }
 
-// As many as a browser opens to one server
+interface TileDemand {
+	isWanted: () => boolean;
+	signal: AbortSignal;
+}
+
 const maxConcurrentRequests = 6;
 const maxAttempts = 2;
 const timeoutMs = 30_000;
-const pauseMs = 30_000;
-
-// Most tiles arrive within this, so only a stalled one is lost when the map moves away
 const cancelDelayMs = 1000;
 
 const blankTile = new Uint8Array();
@@ -48,14 +38,6 @@ async function readSavedTile(filePath: string) {
 	}
 }
 
-async function saveTile(filePath: string, bytes: Uint8Array) {
-	const temporary = `${filePath}.${randomUUID()}.tmp`;
-
-	await fs.mkdir(path.dirname(filePath), { recursive: true });
-	await fs.writeFile(temporary, bytes);
-	await fs.rename(temporary, filePath);
-}
-
 async function isBlank(bytes: Uint8Array) {
 	if (bytes.length === 0) return true;
 
@@ -65,8 +47,7 @@ async function isBlank(bytes: Uint8Array) {
 	return !isOpaque && channels.at(-1)?.max === 0;
 }
 
-// A tile is transparent where its year has no imagery, so stacking fills each area with its nearest year
-export function stackTiles(nearest: Uint8Array, others: Array<Uint8Array>) {
+function stackTiles(nearest: Uint8Array, others: Array<Uint8Array>) {
 	const layers = others.map((bytes) => ({
 		blend: 'dest-over' as const,
 		input: Buffer.from(bytes),
@@ -75,9 +56,9 @@ export function stackTiles(nearest: Uint8Array, others: Array<Uint8Array>) {
 	return openImageSource(nearest).ensureAlpha().composite(layers).png().toBuffer();
 }
 
-async function fetchTile(url: string, canceller: AbortController) {
+async function fetchTile(url: string, signal: AbortSignal) {
 	const response = await fetch(url, {
-		signal: AbortSignal.any([canceller.signal, AbortSignal.timeout(timeoutMs)]),
+		signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
 	});
 
 	if (!response.ok) throw new Error(`responded ${String(response.status)}`);
@@ -89,20 +70,20 @@ async function fetchTile(url: string, canceller: AbortController) {
 
 export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 	const limit = pLimit(maxConcurrentRequests);
-	const inFlight = new Map<string, TileInFlight>();
+	const inFlight = new Map<string, (signal: AbortSignal) => ReturnType<typeof loadTile>>();
 	let pausedUntil = 0;
 
-	async function requestTile(url: string, pending: PendingTile) {
+	async function requestTile(url: string, { isWanted, signal }: TileDemand) {
 		for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-			if (pending.waiting === 0 || Date.now() < pausedUntil) return;
+			if (!isWanted() || Date.now() < pausedUntil) return;
 
 			try {
-				return await fetchTile(url, pending.canceller);
+				return await fetchTile(url, signal);
 			} catch (error) {
-				if (pending.waiting === 0) return;
+				if (!isWanted()) return;
 				if (attempt < maxAttempts) continue;
 
-				pausedUntil = Date.now() + pauseMs;
+				pausedUntil = Date.now() + rasterRetryDelayMs;
 				onFailure(`${url}: ${error instanceof Error ? error.message : String(error)}`);
 			}
 		}
@@ -110,61 +91,77 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 		return;
 	}
 
-	async function loadTile(tile: TileRequest, pending: PendingTile) {
+	async function loadTile(tile: TileRequest, demand: TileDemand) {
 		const filePath = path.join(tilesPath, tile.path);
 		const savedBytes = await readSavedTile(filePath);
 
 		if (savedBytes) return savedBytes;
 
-		const bytes = await limit(() => requestTile(tile.url, pending));
+		const bytes = await limit(() => requestTile(tile.url, demand));
 
-		if (!bytes) return;
-
-		const isKept = tile.keep === 'all' || (tile.keep === 'imagery' && bytes.length > 0);
-
-		if (isKept) await saveTile(filePath, bytes);
+		if (bytes && (tile.isBlankKept || bytes.length > 0)) await writeFileAtomic(filePath, bytes);
 
 		return bytes;
 	}
 
-	function forget(tilePath: string, pending: PendingTile) {
-		if (inFlight.get(tilePath)?.pending === pending) inFlight.delete(tilePath);
-	}
+	function startTile(tile: TileRequest) {
+		const canceller = new AbortController();
+		let waiting = 0;
 
-	async function loadOnce(tile: TileRequest, pending: PendingTile) {
-		try {
-			return await loadTile(tile, pending);
-		} finally {
-			forget(tile.path, pending);
+		const answer = load();
+
+		async function load() {
+			try {
+				return await loadTile(tile, {
+					isWanted: () => waiting > 0,
+					signal: canceller.signal,
+				});
+			} finally {
+				forget();
+			}
 		}
+
+		function forget() {
+			if (inFlight.get(tile.path) === join) inFlight.delete(tile.path);
+		}
+
+		function join(signal: AbortSignal) {
+			waiting += 1;
+
+			signal.addEventListener('abort', () => {
+				waiting -= 1;
+
+				setTimeout(() => {
+					if (waiting > 0) return;
+
+					forget();
+					canceller.abort();
+				}, cancelDelayMs);
+			});
+
+			return answer;
+		}
+
+		inFlight.set(tile.path, join);
+
+		return join;
 	}
 
-	function startTile(tile: TileRequest): TileInFlight {
-		const pending = { canceller: new AbortController(), waiting: 0 };
-		const started = { answer: loadOnce(tile, pending), pending };
+	return async function getTile(tiles: Array<TileRequest>, signal: AbortSignal) {
+		const answers = await Promise.all(
+			tiles.map((tile) => (inFlight.get(tile.path) ?? startTile(tile))(signal)),
+		);
+		const images: Array<Uint8Array> = [];
 
-		inFlight.set(tile.path, started);
+		for (const bytes of answers) {
+			if (!bytes) return;
+			if (bytes.length > 0) images.push(bytes);
+		}
 
-		return started;
-	}
+		const [nearest, ...others] = images;
 
-	// Answers no bytes for a blank tile, and `undefined` when the source is not responding
-	return function getTile(tile: TileRequest, signal: AbortSignal) {
-		const { answer, pending } = inFlight.get(tile.path) ?? startTile(tile);
+		if (!nearest) return blankTile;
 
-		pending.waiting += 1;
-
-		signal.addEventListener('abort', () => {
-			pending.waiting -= 1;
-
-			setTimeout(() => {
-				if (pending.waiting > 0) return;
-
-				forget(tile.path, pending);
-				pending.canceller.abort();
-			}, cancelDelayMs);
-		});
-
-		return answer;
+		return others.length > 0 ? stackTiles(nearest, others) : nearest;
 	};
 }

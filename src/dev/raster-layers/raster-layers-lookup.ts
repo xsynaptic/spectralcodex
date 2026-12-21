@@ -9,6 +9,8 @@ import * as R from 'remeda';
 
 import type { TileRequest } from '#dev/raster-layers/raster-layers-store.ts';
 
+import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
+
 type Bounds = RasterArea['bounds'];
 
 const tilePathPattern =
@@ -58,7 +60,7 @@ function fillTileUrl(template: string, values: Record<string, number | string>) 
 export function getLayersInView(
 	definitions: Array<RasterLayerDefinition>,
 	view: Bounds,
-	year: number,
+	chosenYear?: number,
 ) {
 	const layers: Array<RasterLayer> = [];
 
@@ -67,13 +69,17 @@ export function getLayersInView(
 
 		if (areas.length === 0) continue;
 
+		const years = getYears(areas);
+		const oldestYear = years[0]?.year;
+		const year = oldestYear === undefined ? 0 : (chosenYear ?? oldestYear);
 		const centerArea = areas.find((area) => isCenterWithin(view, area));
 		const center = centerArea ? getNearestEdition(centerArea, year) : undefined;
 
 		layers.push({
 			...R.pick(definition, ['attribution', 'id', 'label', 'maxZoom', 'minZoom', 'tooltip']),
 			...(center ? { center } : {}),
-			years: getYears(areas),
+			tileUrl: [atlasRasterLayersPath, definition.id, year, '{z}', '{x}', '{y}'].join('/'),
+			years,
 		});
 	}
 
@@ -116,7 +122,7 @@ export function findTiles(definitions: Array<RasterLayerDefinition>, pathname: s
 		R.sortBy((edition) => getDistance(edition, year)),
 		R.uniqueBy(({ id }) => id),
 		R.map(({ id }): TileRequest => ({
-			keep: definition.keepTiles,
+			isBlankKept: definition.keepBlankTiles,
 			path: [definition.id, id, zoom, column, row].join('/'),
 			url: fillTileUrl(definition.tileUrl, { edition: id, x: column, y: row, z: zoom }),
 		})),

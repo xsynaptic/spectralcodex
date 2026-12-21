@@ -4,9 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import type { TileRequest } from '#dev/raster-layers/raster-layers-store.ts';
-
-import { createTileStore, stackTiles } from '#dev/raster-layers/raster-layers-store.ts';
+import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
 
 const fetchMock = vi.fn<(url: string, options: RequestInit) => Promise<Response>>();
 const onFailure = vi.fn<(message: string) => void>();
@@ -21,8 +19,8 @@ async function drawTile(alpha: number) {
 	return new Uint8Array(await image.png().toBuffer());
 }
 
-function getRequest(name: string, keep: TileRequest['keep'] = 'all') {
-	return { keep, path: `survey/${name}`, url: `https://tiles.test/${name}` };
+function getRequest(name: string, isBlankKept = true) {
+	return [{ isBlankKept, path: `survey/${name}`, url: `https://tiles.test/${name}` }];
 }
 
 function stall(_url: string, options: RequestInit) {
@@ -60,7 +58,7 @@ test('asks once for a tile, then reads it from disk', async () => {
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
-test('keeps only the tiles a layer allows', async () => {
+test('saves blank tiles only for a layer that keeps them', async () => {
 	const tiles = { blank: await drawTile(0), image: await drawTile(128) };
 
 	fetchMock.mockImplementation((url) =>
@@ -69,14 +67,13 @@ test('keeps only the tiles a layer allows', async () => {
 
 	const getTile = createTileStore({ onFailure, tilesPath });
 
-	for (const keep of ['all', 'imagery', 'none'] as const) {
-		expect(await getTile(getRequest(`blank-${keep}`, keep), signal)).toHaveLength(0);
-		expect(await getTile(getRequest(`image-${keep}`, keep), signal)).toEqual(tiles.image);
-	}
+	expect(await getTile(getRequest('blank-kept', true), signal)).toHaveLength(0);
+	expect(await getTile(getRequest('blank-dropped', false), signal)).toHaveLength(0);
+	expect(await getTile(getRequest('image', false), signal)).toEqual(tiles.image);
 
 	const savedNames = await readdir(path.join(tilesPath, 'survey'));
 
-	expect(new Set(savedNames)).toEqual(new Set(['blank-all', 'image-all', 'image-imagery']));
+	expect(new Set(savedNames)).toEqual(new Set(['blank-kept', 'image']));
 });
 
 test('tries a tile twice, then leaves the source alone for 30 seconds', async () => {
@@ -158,14 +155,24 @@ test('stacks the nearest year on top, and fills its gaps from the next', async (
 		[0, 255, 0, 255],
 		[0, 0, 255, 255],
 	] as const;
-	const stacked = await stackTiles(await drawRow([[...red], [...clear], [...clear]]), [
-		await drawRow([[...green], [...green], [...clear]]),
-		await drawRow([[...blue], [...blue], [...blue]]),
-	]);
+	const tiles: Record<string, Buffer> = {
+		'https://tiles.test/first': await drawRow([[...red], [...clear], [...clear]]),
+		'https://tiles.test/second': await drawRow([[...green], [...green], [...clear]]),
+		'https://tiles.test/third': await drawRow([[...blue], [...blue], [...blue]]),
+	};
 
-	expect([...(await openImageSource(stacked).raw().toBuffer())]).toEqual([
-		...red,
-		...green,
-		...blue,
-	]);
+	fetchMock.mockImplementation((url) =>
+		Promise.resolve(new Response(new Uint8Array(tiles[url] ?? []))),
+	);
+
+	const stacked = await createTileStore({ onFailure, tilesPath })(
+		['first', 'second', 'third'].flatMap((name) => getRequest(name)),
+		signal,
+	);
+
+	expect([
+		...(await openImageSource(stacked ?? new Uint8Array())
+			.raw()
+			.toBuffer()),
+	]).toEqual([...red, ...green, ...blue]);
 });

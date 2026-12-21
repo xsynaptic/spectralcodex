@@ -17,7 +17,7 @@ const survey: RasterLayerDefinition = {
 	],
 	attribution: 'Survey Office',
 	id: 'survey',
-	keepTiles: 'all',
+	keepBlankTiles: true,
 	label: 'Survey',
 	maxZoom: 10,
 	minZoom: 5,
@@ -30,11 +30,18 @@ test('lists every year in view, and the one nearest the chosen year at the cente
 
 	expect(layer).toMatchObject({
 		center: { note: 'Reprint', year: 1970 },
+		tileUrl: '/dev/raster-layers/survey/1950/{z}/{x}/{y}',
 		years: [
 			{ isPartial: true, year: 1950 },
 			{ isPartial: false, year: 1970 },
 		],
 	});
+});
+
+test('shows the oldest year in view until one is chosen', () => {
+	const [layer] = getLayersInView([survey], [1.2, 0.2, 1.8, 0.8]);
+
+	expect(layer?.tileUrl).toBe('/dev/raster-layers/survey/1970/{z}/{x}/{y}');
 });
 
 test('leaves out a layer with nothing in view', () => {

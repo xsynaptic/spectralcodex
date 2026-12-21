@@ -7,11 +7,15 @@ export interface Tile {
 	row: number;
 }
 
-export interface TileAlpha extends Tile {
+interface TileAlpha extends Tile {
 	alpha: Uint8Array;
 }
 
-// A sheet is about five pixels wide at this zoom, so twelve tiles show every sheet in a year
+export interface YearImagery {
+	tiles: Array<TileAlpha>;
+	year: number;
+}
+
 export const tileZoom = 8;
 
 const tileSize = 256;

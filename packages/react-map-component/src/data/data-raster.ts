@@ -9,20 +9,24 @@ export interface RasterLayer {
 	label: string;
 	maxZoom: number;
 	minZoom: number;
+	tileUrl: string;
 	tooltip: string;
 	years: Array<{ isPartial: boolean; year: number }>;
 }
 
 export function useRasterLayers(
 	url: string,
-	{ bounds, isEnabled, year }: { bounds: string; isEnabled: boolean; year: number },
+	{ bounds, isEnabled, year }: { bounds: string; isEnabled: boolean; year: number | undefined },
 ) {
+	const params = new URLSearchParams({ bounds });
+
+	if (year !== undefined) params.set('year', String(year));
+
+	const lookupUrl = `${url}?${params.toString()}`;
+
 	return useQuery({
 		placeholderData: keepPreviousData,
-		queryFn:
-			isEnabled && bounds
-				? () => fetchMapJson<Array<RasterLayer>>(`${url}?bounds=${bounds}&year=${String(year)}`)
-				: skipToken,
-		queryKey: ['raster-layers', url, bounds, year],
+		queryFn: isEnabled && bounds ? () => fetchMapJson<Array<RasterLayer>>(lookupUrl) : skipToken,
+		queryKey: ['raster-layers', lookupUrl],
 	});
 }

@@ -16,7 +16,9 @@ export function getCachePaths(cachePath: string) {
 		divisionsPath: path.join(cachePath, 'divisions'),
 		imagePurgeQueuePath: path.join(cachePath, 'image-purge-queue.txt'),
 		imagesPath: path.join(cachePath, 'images'),
-		rasterLayersPath: path.join(cachePath, 'raster-layers'),
+		orthophotoCoveragePath: path.join(cachePath, 'raster-layers/orthophoto-coverage-source'),
+		rasterLayersPath: path.join(cachePath, 'raster-layers/layers'),
+		rasterTilesPath: path.join(cachePath, 'raster-layers/tiles'),
 		similarContentPath: path.join(cachePath, 'similar-content.json'),
 		sitemapLastmodPath: path.join(cachePath, 'sitemap-lastmod.json'),
 	};

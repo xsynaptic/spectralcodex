@@ -4,12 +4,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { getCachePaths } from '@spectralcodex/shared/paths';
 import { RasterLayersSchema } from '@spectralcodex/shared/schemas';
-import { openImageSource } from '@xsynaptic/astro-image-pipeline/node';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
-import { createTileStore, stackTiles } from '#dev/raster-layers/raster-layers-store.ts';
+import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
 import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
 
 interface RouteContext {
@@ -45,7 +44,7 @@ function serveView(
 		return;
 	}
 
-	const year = Number(searchParams.get('year') ?? 0);
+	const year = searchParams.has('year') ? Number(searchParams.get('year')) : undefined;
 
 	response.setHeader('Content-Type', 'application/json');
 	response.end(JSON.stringify(getLayersInView(definitions, bounds as RasterArea['bounds'], year)));
@@ -69,27 +68,19 @@ async function serveTile(
 		closed.abort();
 	});
 
-	const answers = await Promise.all(tiles.map((tile) => getTile(tile, closed.signal)));
+	const bytes = await getTile(tiles, closed.signal);
 
-	if (answers.includes(undefined)) {
+	if (!bytes) {
 		sendStatus(response, 503);
 		return;
 	}
 
-	const [nearest, ...others] = answers
-		.filter((bytes) => bytes !== undefined)
-		.filter((bytes) => bytes.length > 0);
-
 	// MapLibre answers a 404 by asking for the parent tile, so a blank is a 204
-	if (!nearest) {
+	if (bytes.length === 0) {
 		sendStatus(response, 204);
 		return;
 	}
 
-	const bytes = others.length > 0 ? await stackTiles(nearest, others) : nearest;
-	const { format } = await openImageSource(bytes).metadata();
-
-	response.setHeader('Content-Type', `image/${format}`);
 	response.end(bytes);
 }
 
@@ -114,19 +105,19 @@ function createRequestHandler(context: RouteContext, logger: AstroIntegrationLog
 }
 
 export default function devRasterLayers({ cachePath }: { cachePath: string }): AstroIntegration {
-	const { rasterLayersPath } = getCachePaths(path.resolve(cachePath));
+	const { rasterLayersPath, rasterTilesPath } = getCachePaths(path.resolve(cachePath));
 
 	return {
 		hooks: {
 			'astro:server:setup': async ({ logger, server }) => {
 				const serveRasterLayers = createRequestHandler(
 					{
-						definitions: await readDefinitions(path.join(rasterLayersPath, 'layers')),
+						definitions: await readDefinitions(rasterLayersPath),
 						getTile: createTileStore({
 							onFailure: (message) => {
 								logger.warn(message);
 							},
-							tilesPath: path.join(rasterLayersPath, 'tiles'),
+							tilesPath: rasterTilesPath,
 						}),
 					},
 					logger,

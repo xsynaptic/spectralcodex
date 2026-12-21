@@ -9,12 +9,12 @@ import type { RasterLayer } from '#data/data-raster.ts';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useRasterLayers } from '#data/data-raster.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
+import { useMapConfig } from '#lib/config.tsx';
 import { MapControlIcon } from '#lib/icons.tsx';
 import { getMinMapZoom, MapSourceRaster, useHasFailedTiles } from '#source/source-raster.tsx';
 
 import '../../styles/raster.css';
 
-// Not in the shared messages, which every reader downloads
 const labels = {
 	button: 'Old maps and aerial photos',
 	buttonOn: 'Old maps and aerial photos, showing',
@@ -64,16 +64,15 @@ function useRasterPanel(url: string, isOpen: boolean) {
 	const [isOn, setIsOn] = useState(false);
 	const [layerId, setLayerId] = useState<string>();
 	const [opacity, setOpacity] = useState(1);
-	const [year, setYear] = useState(0);
+	const [year, setYear] = useState<number>();
 	const { bounds, zoom } = useSettledView();
 	const lookup = useRasterLayers(url, { bounds, isEnabled: isOpen || isOn, year });
 	const layers = lookup.data ?? [];
 	const layer = pickLayer(layers, layerId);
 	const oldestYear = layer?.years[0]?.year;
-	const sourceId = ['raster', layer?.id, year].join('-');
-	const isFailed = useHasFailedTiles(sourceId);
+	const isFailed = useHasFailedTiles(layer?.tileUrl);
 
-	if (year === 0 && oldestYear) setYear(oldestYear);
+	if (year === undefined && oldestYear !== undefined) setYear(oldestYear);
 
 	return {
 		isFailed,
@@ -86,7 +85,6 @@ function useRasterPanel(url: string, isOpen: boolean) {
 		setLayerId,
 		setOpacity,
 		setYear,
-		sourceId,
 		year,
 		zoom,
 	};
@@ -94,8 +92,8 @@ function useRasterPanel(url: string, isOpen: boolean) {
 
 type RasterPanelState = ReturnType<typeof useRasterPanel>;
 
-function getCenterText(shownYear: number | undefined, year: number) {
-	if (!shownYear) return;
+function getCenterText(shownYear: number | undefined, year: number | undefined) {
+	if (shownYear === undefined || year === undefined) return;
 	if (shownYear === year) return `Showing ${String(year)} here.`;
 
 	return `No ${String(year)} here, showing ${String(shownYear)}.`;
@@ -213,12 +211,12 @@ const RasterPanel: FC<{ id: string; panel: RasterPanelState }> = function Raster
 	);
 };
 
-export const RasterControl: FC<{ position: ControlPosition; url: string }> =
-	function RasterControl({ position, url }) {
+const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
+	function RasterLayersControl({ position, url }) {
 		const panelId = useId();
 		const [isOpen, setIsOpen] = useState(false);
 		const panel = useRasterPanel(url, isOpen);
-		const { isOn, layer, opacity, sourceId, year } = panel;
+		const { isOn, layer, opacity } = panel;
 		const buttonLabel = isOn ? labels.buttonOn : labels.button;
 
 		return (
@@ -254,15 +252,17 @@ export const RasterControl: FC<{ position: ControlPosition; url: string }> =
 						{isOpen ? <RasterPanel id={panelId} panel={panel} /> : undefined}
 					</>
 				</CustomControlPortal>
-				{isOn && layer ? (
-					<MapSourceRaster
-						key={sourceId}
-						layer={layer}
-						opacity={opacity}
-						sourceId={sourceId}
-						tileUrl={[url, layer.id, year, '{z}', '{x}', '{y}'].join('/')}
-					/>
-				) : undefined}
+				{isOn && layer ? <MapSourceRaster layer={layer} opacity={opacity} /> : undefined}
 			</>
 		);
 	};
+
+export const RasterControl: FC<{ position: ControlPosition }> = function RasterControl({
+	position,
+}) {
+	const { rasterLayersUrl } = useMapConfig();
+
+	return rasterLayersUrl ? (
+		<RasterLayersControl position={position} url={rasterLayersUrl} />
+	) : undefined;
+};

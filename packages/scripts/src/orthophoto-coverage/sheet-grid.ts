@@ -7,15 +7,12 @@ export interface Sheet {
 	id: string;
 }
 
-// The sheet list has nothing for Kinmen or Matsu
 export const coverageBounds: Bounds = [119.3, 21.88, 122.02, 25.32];
 
-// Sheets are counted in whole steps of 1/40° so that no edge depends on floating-point rounding
 const sheetsPerDegree = 40;
 const sheetsPerBlock = 20;
 const sheetsPerQuadrant = 10;
 
-// Block 94 18 has its southwest corner at 120.0°E, 22.5°N
 const originColumn = 120 * sheetsPerDegree;
 const originRow = 22.5 * sheetsPerDegree;
 const originBlockColumn = 94;

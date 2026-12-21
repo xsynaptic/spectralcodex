@@ -14,7 +14,6 @@ import { HostControl } from '#controls/controls-host.tsx';
 import { MetricsControl } from '#controls/controls-metrics.tsx';
 import { useMapConfig } from '#lib/config.tsx';
 
-// Checking `DEV` here keeps the control's script and styles out of the public build
 const RasterControl = import.meta.env.DEV
 	? lazy(async () => {
 			const { RasterControl: Control } = await import('#controls/controls-raster.tsx');
@@ -24,7 +23,7 @@ const RasterControl = import.meta.env.DEV
 	: undefined;
 
 export const MapControls: FC = function MapControls() {
-	const { host, isInteractive, rasterLayersUrl } = useMapConfig();
+	const { host, isInteractive } = useMapConfig();
 
 	return (
 		<>
@@ -43,9 +42,9 @@ export const MapControls: FC = function MapControls() {
 					/>
 					<NavigationControl position="top-left" showCompass={true} />
 					<FilterControl position="top-left" />
-					{RasterControl && rasterLayersUrl ? (
+					{RasterControl ? (
 						<Suspense>
-							<RasterControl position="top-left" url={rasterLayersUrl} />
+							<RasterControl position="top-left" />
 						</Suspense>
 					) : undefined}
 					{host.controls.map((name) => (

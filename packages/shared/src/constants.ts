@@ -7,3 +7,5 @@ export const modeAttribute = 'data-mode';
 export const modeChangedEventName = 'mode-changed';
 
 export const hashShortLength = 12;
+
+export const rasterRetryDelayMs = 30_000;

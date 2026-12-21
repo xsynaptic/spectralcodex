@@ -1,3 +1,4 @@
+import { writeFileAtomic } from '@spectralcodex/shared/files';
 import { formatCount, log, UserError, withSpinner } from '@xsynaptic/astro-scripts';
 import { existsSync, promises as fs, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -78,10 +79,7 @@ export async function createPurgeQueue(filePath: string) {
 	async function remove(names: Iterable<string>) {
 		for (const name of names) queued.delete(name);
 
-		const temporary = `${filePath}.tmp`;
-
-		await fs.writeFile(temporary, [...queued].map((name) => `${name}\n`).join(''));
-		await fs.rename(temporary, filePath);
+		await writeFileAtomic(filePath, [...queued].map((name) => `${name}\n`).join(''));
 	}
 
 	return {

@@ -3,7 +3,6 @@ import { readSubprocess } from '@xsynaptic/astro-scripts';
 export interface ListedEdition {
 	photoDate: string;
 	sheetId: string;
-	// The year the map was made, which is the one its layer is filed under
 	year: number;
 }
 
