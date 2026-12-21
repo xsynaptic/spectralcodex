@@ -9,9 +9,9 @@ import { isExistingFile } from '#shared/files.ts';
 export interface DownloadOptions {
 	signal: AbortSignal;
 	sourcePath: string;
+	timeoutMs?: number;
 }
 
-const timeoutMs = 60_000;
 const maxAttempts = 3;
 const retryDelayMs = 1000;
 
@@ -19,7 +19,7 @@ function checkResponse(response: Response) {
 	if (!response.ok) throw new UserError(`${response.url} responded ${String(response.status)}`);
 }
 
-export function createDownloads({ signal, sourcePath }: DownloadOptions) {
+export function createDownloads({ signal, sourcePath, timeoutMs = 60_000 }: DownloadOptions) {
 	async function request(url: string) {
 		for (let attempt = 1; ; attempt++) {
 			try {

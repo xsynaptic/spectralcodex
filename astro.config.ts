@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 
 import { mdxComponentFiles } from '#constants.ts';
+import devDataLayers from '#dev/data-layers/data-layers-integration.ts';
 import devInventory from '#dev/inventory/inventory-integration.ts';
 import devRasterLayers from '#dev/raster-layers/raster-layers-integration.ts';
 import atlas from '#lib/atlas/atlas-integration.ts';
@@ -208,6 +209,7 @@ export default defineConfig({
 			zstd: false,
 		}),
 		buildLogger(),
+		devDataLayers({ cachePath: customCachePath }),
 		devInventory(),
 		devRasterLayers({ cachePath: customCachePath }),
 	],

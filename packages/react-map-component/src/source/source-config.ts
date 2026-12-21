@@ -27,10 +27,11 @@ export const MapSlotIdEnum = {
 	Points: 'slot-points',
 } as const;
 
+export const dataLayerSlotId = 'slot-data-layer';
 export const rasterSlotId = 'slot-raster';
 
 export const mapSlotLayers: Array<BackgroundLayerSpecification> = [
-	...(import.meta.env.DEV ? [rasterSlotId] : []),
+	...(import.meta.env.DEV ? [rasterSlotId, dataLayerSlotId] : []),
 	MapSlotIdEnum.Divisions,
 	MapSlotIdEnum.Connections,
 	MapSlotIdEnum.Points,

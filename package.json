@@ -12,6 +12,7 @@
 		"check-models": "node verify/models/check-models.ts",
 		"check-types": "tsc --noEmit --extendedDiagnostics",
 		"content-schemas": "pnpm -F @spectralcodex/scripts content-schemas",
+		"data-layers": "pnpm -F @spectralcodex/scripts data-layers",
 		"deploy-caddy": "pnpm -F @spectralcodex/scripts deploy-caddy",
 		"deploy-images": "pnpm -F @spectralcodex/scripts deploy-images",
 		"deploy-infra": "pnpm -F @spectralcodex/scripts deploy-infra",

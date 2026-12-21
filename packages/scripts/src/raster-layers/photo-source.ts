@@ -7,13 +7,13 @@ import path from 'node:path';
 import pLimit from 'p-limit';
 import * as R from 'remeda';
 
-import type { DownloadOptions } from '#raster-layers/downloads.ts';
 import type { Photo } from '#raster-layers/photo-catalog.ts';
+import type { DownloadOptions } from '#shared/downloads.ts';
 
-import { createDownloads } from '#raster-layers/downloads.ts';
 import { parsePhotos } from '#raster-layers/photo-catalog.ts';
 import { readTilePixels } from '#raster-layers/tiles.ts';
 import { topographicMaps } from '#raster-layers/topographic-maps.ts';
+import { createDownloads } from '#shared/downloads.ts';
 
 export interface PhotoCoverage extends Photo {
 	cells: Array<TilePosition>;

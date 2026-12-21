@@ -5,11 +5,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-import type { DownloadOptions } from '#raster-layers/downloads.ts';
 import type { YearImagery } from '#raster-layers/tiles.ts';
+import type { DownloadOptions } from '#shared/downloads.ts';
 
-import { createDownloads } from '#raster-layers/downloads.ts';
 import { getTiles, readTileAlpha, readTilePixels } from '#raster-layers/tiles.ts';
+import { createDownloads } from '#shared/downloads.ts';
 
 const tileBaseUrl = 'https://wmts.nlsc.gov.tw/wmts';
 const capabilitiesUrl = `${tileBaseUrl}?SERVICE=WMTS&REQUEST=GetCapabilities&VERSION=1.0.0`;

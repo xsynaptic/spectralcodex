@@ -11,13 +11,15 @@ import * as R from 'remeda';
 
 import type { MapComponentProps } from '#lib/types.ts';
 
+export const basemapSourceId = 'protomaps';
+
 interface BasemapModeOptions extends Pick<MapComponentProps, 'baseMapTheme'> {
 	isDarkMode: boolean;
 	languages: ReadonlyArray<string>;
 }
 
 export function getBasemapLayers(flavor: Flavor, language: string): Array<LayerSpecification> {
-	return layers('protomaps', flavor, { lang: language }).map((layer) => {
+	return layers(basemapSourceId, flavor, { lang: language }).map((layer) => {
 		if (layer.id !== 'pois' || layer.type !== 'symbol') return layer;
 
 		const iconImage = layer.layout?.['icon-image'];
@@ -57,7 +59,7 @@ export function getBasemapStyle({
 		glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
 		layers: getModeLayers(modeOptions),
 		sources: {
-			protomaps: {
+			[basemapSourceId]: {
 				attribution: `<a href="https://protomaps.com" target="_blank">Protomaps</a> | <a href="https://openstreetmap.org" target="_blank">OpenStreetMap</a>`,
 				type: 'vector',
 				url: `https://api.protomaps.com/tiles/v4.json?key=${protomapsApiKey}`,

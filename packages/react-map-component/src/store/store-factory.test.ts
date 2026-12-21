@@ -192,7 +192,7 @@ describe('surface rules over any sequence of steps', () => {
 	const overlays = [
 		'context-menu',
 		'filter',
-		'raster',
+		'layers',
 		'search',
 	] as const satisfies Array<MapOverlay>;
 	const views = [

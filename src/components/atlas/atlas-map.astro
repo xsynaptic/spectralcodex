@@ -1,11 +1,13 @@
 ---
 import { ReactMapComponent } from '@spectralcodex/react-map-component';
+import { dataLayers } from '@spectralcodex/shared/data-layers';
 
 import type { AtlasDirectiveOptions } from '#lib/atlas/atlas-directive.ts';
 
 import AtlasDivider from '#components/atlas/atlas-divider.astro';
 import MapLoading from '#components/map/map-loading.astro';
 import {
+	atlasDataLayersPath,
 	atlasPersistName,
 	atlasRasterLayersPath,
 	atlasRootId,
@@ -18,7 +20,15 @@ const { hasGeodata, props: mapComponentProps } = await getAtlasMapData();
 
 const t = getTranslations();
 
-const rasterLayersProps = import.meta.env.DEV ? { rasterLayersUrl: atlasRasterLayersPath } : {};
+const devLayersProps = import.meta.env.DEV
+	? {
+			dataLayers: dataLayers.map((layer) => ({
+				...layer,
+				url: `${atlasDataLayersPath}/${layer.id}.geojson`,
+			})),
+			rasterLayersUrl: atlasRasterLayersPath,
+		}
+	: {};
 
 const directiveOptions: AtlasDirectiveOptions = { css: mapCssUrl };
 
@@ -38,7 +48,7 @@ const zIndex = 10;
 		>
 			<ReactMapComponent
 				{...mapComponentProps}
-				{...rasterLayersProps}
+				{...devLayersProps}
 				client:atlas={JSON.stringify(directiveOptions)}
 				controls={['exit', 'expand']}
 				host={{ fullscreenContainerId: atlasRootId }}

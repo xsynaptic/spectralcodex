@@ -14,6 +14,7 @@ interface CanvasPalette {
 	clusterStroke: ClusterRamp;
 	connectionLink: string;
 	connectionPoints: string;
+	dataLayer: string;
 	divisionFill: string;
 	divisionHalo: string;
 	divisionOutline: string;
@@ -52,6 +53,7 @@ const canvasPalette: Record<'dark' | 'light', CanvasPalette> = {
 		clusterStroke: clusterRampBright,
 		connectionLink: tailwindColors.stone400,
 		connectionPoints: tailwindColors.sky400,
+		dataLayer: tailwindColors.amber300,
 		divisionFill: tailwindColors.zinc500,
 		divisionHalo: tailwindColors.red600,
 		divisionOutline: tailwindColors.red500,
@@ -67,6 +69,7 @@ const canvasPalette: Record<'dark' | 'light', CanvasPalette> = {
 		clusterStroke: clusterRampDeep,
 		connectionLink: tailwindColors.stone500,
 		connectionPoints: tailwindColors.sky500,
+		dataLayer: tailwindColors.red900,
 		divisionFill: tailwindColors.stone400,
 		divisionHalo: tailwindColors.red500,
 		divisionOutline: tailwindColors.red400,

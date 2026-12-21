@@ -1,0 +1,46 @@
+import type { AstroIntegration } from 'astro';
+import type { ServerResponse } from 'node:http';
+
+import { getCachePaths } from '@spectralcodex/shared/paths';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+import { atlasDataLayersPath } from '#lib/atlas/atlas-constants.ts';
+
+const filePathPattern = /^\/[a-z\d-]+\.geojson$/;
+
+export default function devDataLayers({ cachePath }: { cachePath: string }): AstroIntegration {
+	const { dataLayersPath } = getCachePaths(path.resolve(cachePath));
+
+	return {
+		hooks: {
+			'astro:server:setup': ({ logger, server }) => {
+				async function serveDataLayer(pathname: string, response: ServerResponse) {
+					try {
+						const bytes = await fs.readFile(path.join(dataLayersPath, pathname));
+
+						response.setHeader('Cache-Control', 'no-cache');
+						response.setHeader('Content-Type', 'application/json');
+						response.end(bytes);
+					} catch (error) {
+						logger.error(error instanceof Error ? error.message : String(error));
+						response.statusCode = 404;
+						response.end();
+					}
+				}
+
+				server.middlewares.use(atlasDataLayersPath, (request, response, next) => {
+					const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+
+					if (!filePathPattern.test(pathname)) {
+						next();
+						return;
+					}
+
+					void serveDataLayer(pathname, response);
+				});
+			},
+		},
+		name: 'dev-data-layers',
+	};
+}

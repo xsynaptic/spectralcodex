@@ -13,6 +13,7 @@ interface ContentPathsEnv {
 export function getCachePaths(cachePath: string) {
 	return {
 		checkLinksPath: path.join(cachePath, 'check-links.sqlite'),
+		dataLayersPath: path.join(cachePath, 'data-layers'),
 		divisionsPath: path.join(cachePath, 'divisions'),
 		imagePurgeQueuePath: path.join(cachePath, 'image-purge-queue.txt'),
 		imagesPath: path.join(cachePath, 'images'),

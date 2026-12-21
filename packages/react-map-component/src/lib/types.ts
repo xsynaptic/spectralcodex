@@ -1,5 +1,6 @@
 import type { Flavor } from '@protomaps/basemaps';
 import type { MapFeaturesRule, MapPayloadBase, MapScope, MapView } from '@spectralcodex/map-codec';
+import type { DataLayer } from '@spectralcodex/shared/data-layers';
 import type { Feature, Point } from 'geojson';
 import type { MapOptions } from 'maplibre-gl';
 import type { CSSProperties } from 'react';
@@ -15,6 +16,7 @@ export interface MapComponentProps extends Partial<
 	bounds?: MapScope['bounds'] | undefined;
 	center?: [number, number];
 	controls?: ReadonlyArray<MapHostControlName> | undefined;
+	dataLayers?: Array<MapDataLayer> | undefined;
 	host?: MapHostOptions | undefined;
 	imageBaseUrl?: string | undefined;
 	isDev?: boolean | undefined;
@@ -30,6 +32,10 @@ export interface MapComponentProps extends Partial<
 	scopeVersion?: string | undefined;
 	style?: CSSProperties | undefined;
 	targetIds?: Array<string> | undefined;
+}
+
+export interface MapDataLayer extends DataLayer {
+	url: string;
 }
 
 export type MapClickOutcome =
