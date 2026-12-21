@@ -21,8 +21,7 @@ const latestYear = 97;
 const yearMissingAtLowZoom = 91;
 
 const sharedOptions = {
-	attribution:
-		'<a href="https://maps.nlsc.gov.tw" target="_blank">National Land Surveying and Mapping Center (內政部國土測繪中心)</a>',
+	attribution: '<a href="https://maps.nlsc.gov.tw" target="_blank">NLSC</a>',
 	maxZoom: 18,
 	minZoom: 13,
 };
