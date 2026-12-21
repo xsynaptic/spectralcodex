@@ -1,4 +1,4 @@
-import type { BackgroundLayerSpecification } from 'maplibre-gl';
+import type { BackgroundLayerSpecification, LayerSpecification } from 'maplibre-gl';
 
 export const MapLayerIdEnum = {
 	Clusters: 'clusters',
@@ -28,15 +28,35 @@ export const MapSlotIdEnum = {
 } as const;
 
 export const dataLayerSlotId = 'slot-data-layer';
+export const dataLayerUnderLabelsSlotId = 'slot-data-layer-under-labels';
 export const rasterSlotId = 'slot-raster';
 
-export const mapSlotLayers: Array<BackgroundLayerSpecification> = [
-	...(import.meta.env.DEV ? [rasterSlotId, dataLayerSlotId] : []),
-	MapSlotIdEnum.Divisions,
-	MapSlotIdEnum.Connections,
-	MapSlotIdEnum.Points,
-	MapSlotIdEnum.Labels,
-].map((id) => ({ id, layout: { visibility: 'none' }, type: 'background' }));
+function getSlotLayer(id: string): BackgroundLayerSpecification {
+	return { id, layout: { visibility: 'none' }, type: 'background' };
+}
+
+function addDevSlots(basemapLayers: Array<LayerSpecification>) {
+	const firstLabelIndex = basemapLayers.findIndex(({ type }) => type === 'symbol');
+	const labelsIndex = firstLabelIndex === -1 ? basemapLayers.length : firstLabelIndex;
+
+	return [
+		...basemapLayers.slice(0, labelsIndex),
+		getSlotLayer(dataLayerUnderLabelsSlotId),
+		...basemapLayers.slice(labelsIndex),
+		getSlotLayer(rasterSlotId),
+		getSlotLayer(dataLayerSlotId),
+	];
+}
+
+export function addMapSlots(basemapLayers: Array<LayerSpecification>): Array<LayerSpecification> {
+	return [
+		...(import.meta.env.DEV ? addDevSlots(basemapLayers) : basemapLayers),
+		getSlotLayer(MapSlotIdEnum.Divisions),
+		getSlotLayer(MapSlotIdEnum.Connections),
+		getSlotLayer(MapSlotIdEnum.Points),
+		getSlotLayer(MapSlotIdEnum.Labels),
+	];
+}
 
 export const mapInteractiveLayerIds = [
 	MapLayerIdEnum.Clusters,

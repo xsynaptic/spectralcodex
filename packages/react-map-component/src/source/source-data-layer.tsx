@@ -1,16 +1,13 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
 import type { FC } from 'react';
-import type { MapRef } from 'react-map-gl/maplibre';
 
-import { useCallback, useSyncExternalStore } from 'react';
-import { Layer, Source, useMap } from 'react-map-gl/maplibre';
+import { Layer, Source } from 'react-map-gl/maplibre';
 
 import type { MapDataLayer } from '#lib/types.ts';
 
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
 import { useIsDarkMode } from '#lib/dark-mode.ts';
-import { basemapSourceId } from '#lib/protomaps.ts';
-import { dataLayerSlotId } from '#source/source-config.ts';
+import { dataLayerSlotId, dataLayerUnderLabelsSlotId } from '#source/source-config.ts';
 
 const densestOpacity = 0.8;
 
@@ -30,39 +27,12 @@ function getFillOpacity(layer: MapDataLayer, opacity: number): ExpressionSpecifi
 	return ['step', ['get', 'level'], 0, ...stops];
 }
 
-function getFirstBasemapLabelId(map: MapRef | undefined) {
-	return map?.getLayersOrder().find((id) => {
-		const layer = map.getLayer(id);
-
-		return layer?.type === 'symbol' && layer.source === basemapSourceId;
-	});
-}
-
-function useFirstBasemapLabelId() {
-	const { current: map } = useMap();
-
-	const subscribe = useCallback(
-		(callback: () => void) => {
-			map?.on('styledata', callback);
-
-			return () => {
-				map?.off('styledata', callback);
-			};
-		},
-		[map],
-	);
-
-	return useSyncExternalStore(subscribe, () => getFirstBasemapLabelId(map));
-}
-
 export const MapSourceDataLayer: FC<{
 	isAboveBasemapLabels: boolean;
 	layer: MapDataLayer;
 	opacity: number;
 }> = function MapSourceDataLayer({ isAboveBasemapLabels, layer, opacity }) {
-	const firstLabelId = useFirstBasemapLabelId();
 	const palette = getCanvasPalette(useIsDarkMode());
-	const labelId = isAboveBasemapLabels ? undefined : firstLabelId;
 
 	return (
 		<Source
@@ -73,7 +43,7 @@ export const MapSourceDataLayer: FC<{
 			type="geojson"
 		>
 			<Layer
-				beforeId={labelId ?? dataLayerSlotId}
+				beforeId={isAboveBasemapLabels ? dataLayerSlotId : dataLayerUnderLabelsSlotId}
 				id={layer.id}
 				paint={{ 'fill-color': palette.dataLayer, 'fill-opacity': getFillOpacity(layer, opacity) }}
 				type="fill"

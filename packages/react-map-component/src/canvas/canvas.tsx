@@ -25,7 +25,7 @@ import { mapSettledAttribute } from '#lib/constants.ts';
 import { isDocumentDark, useIsDarkMode } from '#lib/dark-mode.ts';
 import { getBasemapStyle } from '#lib/protomaps.ts';
 import { MapHoverPreload, MapPopup } from '#popup/popup.tsx';
-import { mapInteractiveLayerIds, mapSlotLayers, MapSourceIdEnum } from '#source/source-config.ts';
+import { addMapSlots, mapInteractiveLayerIds, MapSourceIdEnum } from '#source/source-config.ts';
 import { MapSource } from '#source/source.tsx';
 import { MapStoreProvider } from '#store/store.tsx';
 import { MapTargets } from '#targets/targets.tsx';
@@ -126,7 +126,7 @@ const MapCanvasContainer: FC = function MapCanvasContainer() {
 
 		return {
 			...basemapStyle,
-			layers: [...basemapStyle.layers, ...mapSlotLayers],
+			layers: addMapSlots(basemapStyle.layers),
 			transition: { delay: 0, duration: 0 },
 		};
 	});

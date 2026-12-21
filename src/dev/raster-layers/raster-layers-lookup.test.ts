@@ -32,11 +32,11 @@ const survey: RasterLayerDefinition = {
 };
 
 test('lists every year in view, with a decade labelled as one', () => {
-	const [layer] = getLayersInView([survey], [0.5, 0.2, 2.5, 0.8], 1950);
+	const [layer] = getLayersInView([survey], [0.5, 0.2, 2.5, 0.8]);
 
 	expect(layer).toMatchObject({
-		centerUrl: '/dev/raster-layers/survey/1950/center',
-		tileUrl: '/dev/raster-layers/survey/1950/{z}/{x}/{y}',
+		centerUrl: '/dev/raster-layers/survey/{year}/center',
+		tileUrl: '/dev/raster-layers/survey/{year}/{z}/{x}/{y}',
 		years: [
 			{ isPartial: true, label: '1950s', year: 1950 },
 			{ isPartial: false, label: '1970', year: 1970 },
@@ -44,14 +44,8 @@ test('lists every year in view, with a decade labelled as one', () => {
 	});
 });
 
-test('shows the oldest year in view until one is chosen', () => {
-	const [layer] = getLayersInView([survey], [1.2, 0.2, 1.8, 0.8]);
-
-	expect(layer?.tileUrl).toBe('/dev/raster-layers/survey/1970/{z}/{x}/{y}');
-});
-
 test('leaves out a layer with nothing in view', () => {
-	expect(getLayersInView([survey], [5, 5, 6, 6], 1950)).toEqual([]);
+	expect(getLayersInView([survey], [5, 5, 6, 6])).toEqual([]);
 });
 
 test('asks for the nearest year of every area under a tile, nearest first', () => {

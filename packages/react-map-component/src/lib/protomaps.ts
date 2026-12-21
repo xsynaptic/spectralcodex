@@ -11,7 +11,7 @@ import * as R from 'remeda';
 
 import type { MapComponentProps } from '#lib/types.ts';
 
-export const basemapSourceId = 'protomaps';
+const basemapSourceId = 'protomaps';
 
 interface BasemapModeOptions extends Pick<MapComponentProps, 'baseMapTheme'> {
 	isDarkMode: boolean;

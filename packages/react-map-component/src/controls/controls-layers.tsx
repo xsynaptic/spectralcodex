@@ -59,7 +59,6 @@ const LayersControlContent: FC<{ position: ControlPosition; rasterLayersUrl: str
 		});
 		const rasterPanel = useRasterPanel(rasterLayersUrl, isOpen);
 		const dataLayerPanel = useDataLayerPanel();
-		const rasterLayer = rasterPanel.isOn ? rasterPanel.layer : undefined;
 		const dataLayer = dataLayerPanel.layer;
 		const isAnyOn = rasterPanel.isOn || dataLayer !== undefined;
 
@@ -95,16 +94,16 @@ const LayersControlContent: FC<{ position: ControlPosition; rasterLayersUrl: str
 				) : undefined}
 				{dataLayer ? (
 					<MapSourceDataLayer
-						isAboveBasemapLabels={rasterLayer !== undefined}
+						isAboveBasemapLabels={rasterPanel.shown !== undefined}
 						layer={dataLayer}
 						opacity={dataLayerPanel.opacity}
 					/>
 				) : undefined}
-				{rasterLayer ? (
+				{rasterPanel.shown ? (
 					<MapSourceRaster
-						layer={rasterLayer}
 						opacity={rasterPanel.opacity}
 						topId={rasterPanel.topId}
+						{...rasterPanel.shown}
 					/>
 				) : undefined}
 			</>

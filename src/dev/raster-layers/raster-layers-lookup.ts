@@ -6,7 +6,12 @@ import type {
 	RasterLayerDefinition,
 } from '@spectralcodex/shared/schemas';
 
-import { getTileBounds, getTilePoint, tileSize } from '@spectralcodex/shared/map-tiles';
+import {
+	getTileBounds,
+	getTilePoint,
+	tileSize,
+	tileZoomOffset,
+} from '@spectralcodex/shared/map-tiles';
 import * as R from 'remeda';
 
 import type { TileRequest } from '#dev/raster-layers/raster-layers-store.ts';
@@ -60,11 +65,7 @@ function fillTileUrl(template: string, values: Record<string, number | string>) 
 	return template.replaceAll(/\{(\w+)\}/g, (_match, name: string) => String(values[name]));
 }
 
-export function getLayersInView(
-	definitions: Array<RasterLayerDefinition>,
-	view: Bounds,
-	chosenYear?: number,
-) {
+export function getLayersInView(definitions: Array<RasterLayerDefinition>, view: Bounds) {
 	const layers: Array<RasterLayer> = [];
 
 	for (const definition of definitions) {
@@ -72,15 +73,13 @@ export function getLayersInView(
 
 		if (areas.length === 0) continue;
 
-		const years = getYears(areas);
-		const year = chosenYear ?? years[0]?.year ?? 0;
-		const layerUrl = [atlasRasterLayersPath, definition.id, year].join('/');
+		const layerUrl = [atlasRasterLayersPath, definition.id, '{year}'].join('/');
 
 		layers.push({
 			...R.pick(definition, ['attribution', 'id', 'label', 'maxZoom', 'minZoom', 'tooltip']),
 			centerUrl: `${layerUrl}/center`,
 			tileUrl: [layerUrl, '{z}', '{x}', '{y}'].join('/'),
-			years,
+			years: getYears(areas),
 		});
 	}
 
@@ -181,7 +180,7 @@ export function findCenterTiles(
 
 	if (!groups || !definition || ![latitude, longitude, mapZoom].every(Number.isFinite)) return;
 
-	const zoom = R.clamp(Math.round(mapZoom + 1), {
+	const zoom = R.clamp(Math.round(mapZoom + tileZoomOffset), {
 		max: definition.maxZoom,
 		min: definition.minZoom,
 	});

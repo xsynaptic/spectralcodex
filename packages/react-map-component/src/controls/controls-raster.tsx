@@ -8,7 +8,7 @@ import type { RasterLayer, RasterPhoto } from '#data/data-raster.ts';
 
 import { LayerChoice, LayerOpacity } from '#controls/controls-layer-options.tsx';
 import { readSavedRasterLayer, writeSavedRasterLayer } from '#controls/controls-saved-layers.ts';
-import { useRasterCenter, useRasterLayers } from '#data/data-raster.ts';
+import { fillRasterYear, useRasterCenter, useRasterLayers } from '#data/data-raster.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { MapIconClose } from '#lib/icons.tsx';
 import { usePageHide } from '#lib/page-hide.ts';
@@ -100,15 +100,12 @@ function useRasterChoices() {
 
 export function useRasterPanel(url: string, isOpen: boolean) {
 	const { layerId, ...choices } = useRasterChoices();
-	const { isOn, setYear, year } = choices;
 	const { bounds, position, zoom } = useSettledView();
-	const lookup = useRasterLayers(url, { bounds, isEnabled: isOpen || isOn, year });
+	const lookup = useRasterLayers(url, { bounds, isEnabled: isOpen || choices.isOn });
 	const layers = lookup.data ?? [];
 	const layer = pickLayer(layers, layerId);
-	const oldestYear = layer?.years[0]?.year;
 	const isTooFarOut = layer !== undefined && zoom < getMinMapZoom(layer);
-
-	if (year === undefined && oldestYear !== undefined) setYear(oldestYear);
+	const { isOn, year } = choices;
 
 	return {
 		...choices,
@@ -117,6 +114,7 @@ export function useRasterPanel(url: string, isOpen: boolean) {
 		layers,
 		lookup,
 		position,
+		shown: isOn && layer && year !== undefined ? { layer, year } : undefined,
 	};
 }
 
@@ -132,7 +130,7 @@ function getNotice({ isOn, isTooFarOut, layer, lookup }: RasterPanelState) {
 
 function getCenterNotice(
 	{ data: photos, isError }: ReturnType<typeof useRasterCenter>,
-	{ year: chosenYear, years }: { year: number | undefined; years: RasterLayer['years'] },
+	{ year: chosenYear, years }: { year: number; years: RasterLayer['years'] },
 ) {
 	if (isError) return labels.lookupFailed;
 	if (!photos) return labels.looking;
@@ -153,7 +151,7 @@ function getCenterNotice(
 const RasterLayerChoices: FC<{ panel: RasterPanelState }> = function RasterLayerChoices({ panel }) {
 	return (
 		<div aria-label={labels.layers} className="map-layer-choices" role="group">
-			{panel.layers.map(({ id, label, tooltip }) => (
+			{panel.layers.map(({ id, label, tooltip, years }) => (
 				<LayerChoice
 					isSelected={panel.isOn && id === panel.layer?.id}
 					key={id}
@@ -161,6 +159,7 @@ const RasterLayerChoices: FC<{ panel: RasterPanelState }> = function RasterLayer
 					onChoose={() => {
 						panel.setIsOn(true);
 						panel.setLayerId(id);
+						panel.setYear(panel.year ?? years[0]?.year);
 					}}
 					tooltip={tooltip}
 				/>
@@ -198,15 +197,11 @@ const RasterPhotoChoices: FC<{ panel: RasterPanelState; photos: Array<RasterPhot
 		);
 	};
 
-const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
-	function RasterLayerOptions({ layer, panel }) {
-		const { lookup, position } = panel;
-		const center = useRasterCenter(
-			lookup.isPlaceholderData ? undefined : layer.centerUrl,
-			position,
-		);
-		const isChosenYearListed = layer.years.some(({ year }) => year === panel.year);
-		const shownYear = isChosenYearListed ? panel.year : center.data?.[0]?.year;
+const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState; year: number }> =
+	function RasterLayerOptions({ layer, panel, year: chosenYear }) {
+		const center = useRasterCenter(fillRasterYear(layer.centerUrl, chosenYear), panel.position);
+		const isChosenYearListed = layer.years.some(({ year }) => year === chosenYear);
+		const shownYear = isChosenYearListed ? chosenYear : center.data?.[0]?.year;
 
 		return (
 			<>
@@ -225,7 +220,7 @@ const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 					))}
 				</div>
 				<p className="map-layer-notice" role="status">
-					{getCenterNotice(center, { year: panel.year, years: layer.years })}
+					{getCenterNotice(center, { year: chosenYear, years: layer.years })}
 				</p>
 				{center.data && center.data.length > 1 ? (
 					<RasterPhotoChoices panel={panel} photos={center.data} />
@@ -239,8 +234,8 @@ export const RasterSection: FC<{ panel: RasterPanelState }> = function RasterSec
 	return (
 		<>
 			{panel.layer ? <RasterLayerChoices panel={panel} /> : undefined}
-			{panel.layer && panel.isOn && !panel.isTooFarOut ? (
-				<RasterLayerOptions layer={panel.layer} panel={panel} />
+			{panel.shown && !panel.isTooFarOut ? (
+				<RasterLayerOptions panel={panel} {...panel.shown} />
 			) : undefined}
 			<p className="map-layer-notice" role="status">
 				{getNotice(panel)}

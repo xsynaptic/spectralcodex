@@ -2,11 +2,13 @@ import type { ErrorEvent } from 'maplibre-gl';
 import type { FC } from 'react';
 
 import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
+import { tileZoomOffset } from '@spectralcodex/shared/map-tiles';
 import { useEffect } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#data/data-raster.ts';
 
+import { fillRasterYear } from '#data/data-raster.ts';
 import { rasterSlotId } from '#source/source-config.ts';
 
 function useFailedTileRetry(sourceId: string) {
@@ -36,17 +38,18 @@ function useFailedTileRetry(sourceId: string) {
 	}, [map, sourceId]);
 }
 
-// MapLibre draws 256 pixel tiles from one zoom level closer than the map's own
 export function getMinMapZoom({ minZoom }: RasterLayer) {
-	return minZoom - 1;
+	return minZoom - tileZoomOffset;
 }
 
 export const MapSourceRaster: FC<{
 	layer: RasterLayer;
 	opacity: number;
 	topId: string | undefined;
-}> = function MapSourceRaster({ layer, opacity, topId }) {
-	const tileUrl = topId ? `${layer.tileUrl}?top=${topId}` : layer.tileUrl;
+	year: number;
+}> = function MapSourceRaster({ layer, opacity, topId, year }) {
+	const yearUrl = fillRasterYear(layer.tileUrl, year);
+	const tileUrl = topId ? `${yearUrl}?top=${topId}` : yearUrl;
 
 	useFailedTileRetry(tileUrl);
 

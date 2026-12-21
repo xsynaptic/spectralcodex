@@ -64,9 +64,7 @@ function serveView(
 		return;
 	}
 
-	const year = searchParams.has('year') ? Number(searchParams.get('year')) : undefined;
-
-	sendJson(response, getLayersInView(definitions, bounds as RasterArea['bounds'], year));
+	sendJson(response, getLayersInView(definitions, bounds as RasterArea['bounds']));
 }
 
 async function serveCenter(

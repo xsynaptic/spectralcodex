@@ -8,6 +8,8 @@ export interface TilePosition {
 
 export const tileSize = 256;
 
+export const tileZoomOffset = 1;
+
 export function getTilePoint(
 	{ latitude, longitude }: { latitude: number; longitude: number },
 	zoom: number,
