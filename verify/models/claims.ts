@@ -59,6 +59,12 @@ export const claims = {
 			{ mutant: 'OffScopeStillDecides', replace: 'DecidesTheScope', rule: 'ScopeHeldWhileOff' },
 			{ mutant: 'ResyncReappliesTheView', replace: 'IsSameView', rule: 'ScopeHeldWhileOff' },
 			{ mutant: 'MapForgetsTheRestore', replace: 'ScopeRestored', rule: 'ScopeOnWhenAsked' },
+			{ mutant: 'ReloadForgetsTheScope', replace: 'SavedScope', rule: 'ScopeOnWhenAsked' },
+			{
+				mutant: 'ReloadForgetsThePending',
+				replace: 'SavedScope',
+				rule: 'LocationKeepsOrClearsTheScope',
+			},
 		],
 		properties: [],
 	},

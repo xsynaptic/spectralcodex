@@ -1,36 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getInitialViewState, writeSavedViewport } from '#canvas/canvas-viewport.ts';
+import { stubBlockedStorage, stubStorage } from '#lib/storage-test-utils.ts';
 
 const minuteMs = 60 * 1000;
 const savedAt = 1_000_000;
 const viewport = { latitude: 23.5, longitude: 121, zoom: 9 };
 const bounds: [number, number, number, number] = [120, 22, 122, 25];
 const maxBounds: [number, number, number, number] = [118, 20, 124, 27];
-
-function stubStorage(entries: Record<string, string> = {}) {
-	const items = new Map(Object.entries(entries));
-
-	vi.stubGlobal('sessionStorage', {
-		getItem: (key: string) => items.get(key),
-		setItem: (key: string, value: string) => {
-			items.set(key, value);
-		},
-	});
-
-	return items;
-}
-
-function stubBlockedStorage() {
-	vi.stubGlobal('sessionStorage', {
-		getItem: () => {
-			throw new Error('blocked');
-		},
-		setItem: () => {
-			throw new Error('blocked');
-		},
-	});
-}
 
 beforeEach(() => {
 	vi.useFakeTimers();

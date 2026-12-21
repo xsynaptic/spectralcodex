@@ -17,6 +17,7 @@
 		"./paths": "./src/paths.ts",
 		"./routing": "./src/routing.ts",
 		"./schemas": "./src/schemas/index.ts",
+		"./storage": "./src/storage.ts",
 		"./text": "./src/text.ts"
 	},
 	"imports": {

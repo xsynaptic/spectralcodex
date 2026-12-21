@@ -3,6 +3,7 @@ import {
 	mapOpenEventName,
 	mapPrefetchEventName,
 } from '@spectralcodex/react-map-component/constants';
+import { readStorage, writeStorage } from '@spectralcodex/shared/storage';
 import { prefetch } from 'astro:prefetch';
 import { navigate } from 'astro:transitions/client';
 
@@ -30,7 +31,6 @@ import {
 	setSheet,
 } from '#lib/atlas/atlas-sheet.ts';
 import { getSitePath } from '#lib/utils/routing.ts';
-import { readStorage, writeStorage } from '#lib/utils/storage.ts';
 
 function openSheet() {
 	const rest = readSheetEnterRest();

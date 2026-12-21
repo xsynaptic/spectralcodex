@@ -1,8 +1,8 @@
 ---
+import { hashShortLength } from '@spectralcodex/shared/constants';
 import { stripTags } from '@xsynaptic/unified-tools';
 import { hash } from 'ohash';
 
-import { hashShortLength } from '#constants.ts';
 import { renderSlot } from '#lib/utils/astro.ts';
 
 const content = await renderSlot(Astro.slots, 'default');

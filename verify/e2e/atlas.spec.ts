@@ -189,6 +189,32 @@ test.describe('a Scope on a wide viewport', () => {
 		await toggleScope(page, scopedMetrics);
 	});
 
+	test('a reload keeps the Scope on a Location inside it, and a full load outside it clears it', async ({
+		page,
+	}) => {
+		const { metrics, scopeName, shell } = getAtlas(page);
+
+		await visit(page, paths.regionDetail);
+
+		const title = await getHeading(page);
+
+		await enterAtlas(page);
+
+		const scopedMetrics = await expectScopeHeld(page, title);
+
+		await openInPane(page, getPreviewLink(page));
+		await page.reload({ waitUntil: 'domcontentloaded' });
+
+		await expectScopeHeld(page, title);
+		await expect(metrics).toHaveText(scopedMetrics);
+
+		await visit(page, paths.locationOutsideScopes);
+		await expectMapSettled(shell);
+
+		await expect(metrics).not.toHaveText(scopedMetrics);
+		await expect(scopeName).toHaveCount(0);
+	});
+
 	test('a Theme Scope turned off comes back from its name and from a later visit', async ({
 		page,
 	}) => {

@@ -28,4 +28,10 @@ MapForgetsTheRestore(p) == FALSE
 \* syncView without its viewKey check, so a resync of a Scope page switches it back on
 ResyncReappliesTheView(st, p) == FALSE
 
+\* The store before store-saved-scope.ts, which a reload left with no Scope
+ReloadForgetsTheScope(st) == [st EXCEPT !.scope = "none", !.enabled = TRUE, !.pending = {}]
+
+\* writeSavedScope without pendingTargetIds
+ReloadForgetsThePending(st) == [st EXCEPT !.pending = {}]
+
 ====

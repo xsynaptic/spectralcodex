@@ -84,7 +84,14 @@ const noSurface = { kind: 'none' } as const satisfies MapSurface;
 
 const noPage: MapStoreView = { view: {}, viewKey: undefined };
 
-export function createMapStore(page = noPage) {
+const noScope: MapScopeState = { isScopeEnabled: true, pendingTargetIds: [], scope: undefined };
+
+interface MapStoreOptions {
+	page?: MapStoreView;
+	savedScope?: MapScopeState | undefined;
+}
+
+export function createMapStore({ page = noPage, savedScope = noScope }: MapStoreOptions = {}) {
 	const state: MapDataState = {
 		filter: defaultMapFilter,
 		hoveredCluster: undefined,
@@ -92,11 +99,7 @@ export function createMapStore(page = noPage) {
 		isCanvasLoading: true,
 		surface: noSurface,
 		...page,
-		...reduceMapScope(
-			{ isScopeEnabled: true, pendingTargetIds: [], scope: undefined },
-			page,
-			undefined,
-		),
+		...reduceMapScope(savedScope, page, undefined),
 	};
 
 	return createStore<MapDataStore>()((set, get) => ({

@@ -5,3 +5,5 @@ export const astroCacheDir = './.astro';
 // Shared with the map package, which reads the site's mode too
 export const modeAttribute = 'data-mode';
 export const modeChangedEventName = 'mode-changed';
+
+export const hashShortLength = 12;

@@ -1,5 +1,7 @@
 import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 
+import { readStorage, writeStorage } from '@spectralcodex/shared/storage';
+
 import type { AtlasSheetRest } from '#lib/atlas/atlas-layout-factory.ts';
 import type { AtlasSheetLines, AtlasSheetReleaseKind } from '#lib/atlas/atlas-sheet-factory.ts';
 
@@ -29,7 +31,6 @@ import {
 	hasHashTarget,
 	isSheetArrivalAtStart,
 } from '#lib/atlas/atlas-sheet-factory.ts';
-import { readStorage, writeStorage } from '#lib/utils/storage.ts';
 
 const sheetMoveDurationMs = { lower: 150, raise: 200 } as const;
 

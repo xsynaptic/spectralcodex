@@ -1,4 +1,5 @@
 import { mapSyncEventName } from '@spectralcodex/react-map-component/constants';
+import { readStorage, writeStorage } from '@spectralcodex/shared/storage';
 
 import type { AtlasPaneLayout, AtlasScreen } from '#lib/atlas/atlas-layout-factory.ts';
 
@@ -23,7 +24,6 @@ import {
 	resetSheet,
 	startColdSheetArrival,
 } from '#lib/atlas/atlas-sheet.ts';
-import { readStorage, writeStorage } from '#lib/utils/storage.ts';
 
 const paneAnchorSelector = `${atlasPaneSelector} a[href]`;
 

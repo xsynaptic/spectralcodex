@@ -176,7 +176,7 @@ describe('reduceMapScope', () => {
 	});
 
 	test('rows that arrive after a failed fetch resolve the Location, though its re-sync is deduped', () => {
-		const store = createMapStore({ view: { scope: region }, viewKey: 'region' });
+		const store = createMapStore({ page: { view: { scope: region }, viewKey: 'region' } });
 		const { resolveScope, syncView } = store.getState().actions;
 		const view = locationView('mine');
 		const page = { view, viewKey: getViewKey(view) };
@@ -190,7 +190,7 @@ describe('reduceMapScope', () => {
 	});
 
 	test('rows resolve every Location opened without them, not only the last', () => {
-		const store = createMapStore({ view: { scope: region }, viewKey: 'region' });
+		const store = createMapStore({ page: { view: { scope: region }, viewKey: 'region' } });
 		const { resolveScope, syncView } = store.getState().actions;
 
 		for (const view of [locationView('mine'), locationView('temple'), noView]) {
@@ -257,6 +257,7 @@ describe('the Scope over any walk through the Atlas', () => {
 		fc.record({ kind: fc.constant('map'), page: fc.constantFrom(...pageNames) }),
 		fc.record({ kind: fc.constant('name') }),
 		fc.record({ kind: fc.constant('switch') }),
+		fc.record({ kind: fc.constant('reload') }),
 		fc.record({ kind: fc.constant('resync') }),
 	);
 
@@ -271,6 +272,7 @@ describe('the Scope over any walk through the Atlas', () => {
 		clearedLate: number;
 		held: number;
 		kept: number;
+		reloaded: number;
 		restored: number;
 	}
 
@@ -285,20 +287,17 @@ describe('the Scope over any walk through the Atlas', () => {
 			else reached.cleared += 1;
 		}
 
-		const store = createMapStore({
-			view: viewByPage[start],
-			viewKey: getViewKey(viewByPage[start]),
-		});
-		const { applyClick, resolveScope, setScopeEnabled, syncView } = store.getState().actions;
+		function getPage(name: PageName) {
+			return { view: viewByPage[name], viewKey: getViewKey(viewByPage[name]) };
+		}
+
+		let store = createMapStore({ page: getPage(start) });
 		let current = start;
 		let hasRows = false;
 		let want: Shown = { isScopeEnabled: true, scope: scopeByPage.get(start) };
 
 		function sync(name: PageName) {
-			syncView(
-				{ view: viewByPage[name], viewKey: getViewKey(viewByPage[name]) },
-				hasRows ? items : undefined,
-			);
+			store.getState().actions.syncView(getPage(name), hasRows ? items : undefined);
 		}
 
 		function open(name: PageName) {
@@ -314,7 +313,7 @@ describe('the Scope over any walk through the Atlas', () => {
 			const state = store.getState();
 			const url = getUrl(name);
 
-			applyClick(
+			state.actions.applyClick(
 				resolveClick({
 					canOpen: true,
 					hit: { kind: 'link', url },
@@ -339,7 +338,7 @@ describe('the Scope over any walk through the Atlas', () => {
 			const before = store.getState().scope;
 
 			hasRows = true;
-			resolveScope(items);
+			store.getState().actions.resolveScope(items);
 			if (before && !store.getState().scope) reached.clearedLate += 1;
 		}
 
@@ -365,8 +364,20 @@ describe('the Scope over any walk through the Atlas', () => {
 
 			if (!state.scope || isScopePending(state)) return;
 
-			setScopeEnabled(!state.isScopeEnabled);
+			state.actions.setScopeEnabled(!state.isScopeEnabled);
 			want = { ...want, isScopeEnabled: !want.isScopeEnabled };
+		}
+
+		function reload() {
+			const { isScopeEnabled, pendingTargetIds, scope } = store.getState();
+
+			store = createMapStore({
+				page: getPage(current),
+				savedScope: { isScopeEnabled, pendingTargetIds, scope },
+			});
+			hasRows = false;
+			want = arrive(want, current);
+			if (want.scope && !scopeByPage.has(current)) reached.reloaded += 1;
 		}
 
 		function take(next: WalkStep) {
@@ -385,6 +396,10 @@ describe('the Scope over any walk through the Atlas', () => {
 				}
 				case 'name': {
 					openHeldName();
+					break;
+				}
+				case 'reload': {
+					reload();
 					break;
 				}
 				case 'resync': {
@@ -415,8 +430,15 @@ describe('the Scope over any walk through the Atlas', () => {
 		return { check, take };
 	}
 
-	test('a Location keeps or clears it, a Scope switched off is held, and reopening its page turns it on', () => {
-		const reached: Reached = { cleared: 0, clearedLate: 0, held: 0, kept: 0, restored: 0 };
+	test('a Location keeps or clears it, a Scope switched off is held, reopening its page turns it on, and a reload changes none of it', () => {
+		const reached: Reached = {
+			cleared: 0,
+			clearedLate: 0,
+			held: 0,
+			kept: 0,
+			reloaded: 0,
+			restored: 0,
+		};
 
 		fc.assert(
 			fc.property(

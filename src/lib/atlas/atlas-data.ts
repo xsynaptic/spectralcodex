@@ -13,7 +13,7 @@ import { getRegionsCollection } from '#lib/collections/regions/regions-data.ts';
 import { getMapLanguages } from '#lib/i18n/i18n-utils.ts';
 import { createMapDataFunction } from '#lib/map/map-data.ts';
 import { getMapDirectoryData } from '#lib/map/map-directory.ts';
-import { getMapScopeKey } from '#lib/map/map-scopes.ts';
+import { getMapScopeKey, getMapScopeVersion } from '#lib/map/map-scopes.ts';
 import { isGeometryHidden } from '#lib/utils/content-policy.ts';
 
 export type AtlasPageProps =
@@ -54,6 +54,7 @@ export const getAtlasMapData = pMemoize(async (): Promise<MapComponentData> => {
 	return getMapData({
 		mapId: 'atlas',
 		rule: atlasRule,
+		scopeVersion: await getMapScopeVersion(),
 		...getMapLanguages(region.data._langCode),
 	});
 });

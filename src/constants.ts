@@ -1,7 +1,5 @@
 export const contentExcerptIdentifier = '<!-- more -->';
 
-export const hashShortLength = 12;
-
 export const backlinksDisplayCountMinimum = 3;
 
 // The nearby distance limit is in kilometers

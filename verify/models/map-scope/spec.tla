@@ -2,6 +2,8 @@
 \* One reader, one Atlas map kept across navigations; pages the Scope cannot tell apart are merged
 \* Models packages/react-map-component/src/store/store-scope.ts
 \* Models packages/react-map-component/src/store/store-factory.ts
+\* Models packages/react-map-component/src/store/store-saved-scope.ts
+\* Models packages/react-map-component/src/store/store.tsx
 \* Models packages/react-map-component/src/host/host-view.ts
 \* Models packages/react-map-component/src/host/host-adapter.ts
 \* Models packages/react-map-component/src/host/host-click-factory.ts
@@ -9,7 +11,7 @@
 \* Models packages/react-map-component/src/data/data-filter.ts
 \* Models packages/react-map-component/src/controls/controls-scope.tsx
 \* Models src/lib/atlas/atlas-layout-factory.ts
-\* Sync commit 7efe8b5c
+\* Sync commit 6e3cc474
 EXTENDS Naturals
 
 VARIABLES page, store, rows, opening, want
@@ -150,7 +152,18 @@ TheMapRefetches ==
     /\ rows' = "flying"
     /\ UNCHANGED <<page, store, opening, want>>
 
-\* createMapStore(host.readView()) while useMapRows fetches
+\* writeSavedScope on pagehide, then readSavedScope under the same scopeVersion and within the expiry
+SavedScope(st) == st
+
+\* A full page load: createMapStore reduces the page over the saved Scope, and the rows are fetched again
+YouReload ==
+    /\ store' = [ReduceScope(SavedScope(store), page, FALSE) EXCEPT !.key = KeyOf(page)]
+    /\ rows' = "flying"
+    /\ opening' = "none"
+    /\ want' = Arrive(want, page)
+    /\ UNCHANGED page
+
+\* createMapStore(host.readView()) with no saved Scope while useMapRows fetches
 Init ==
     /\ page \in Pages
     /\ store = [scope |-> ScopeOf(page), enabled |-> TRUE, key |-> KeyOf(page), pending |-> {}]
@@ -168,6 +181,7 @@ Next ==
     \/ TheMapReadsTheRows
     \/ TheDirectoryFails
     \/ TheMapRefetches
+    \/ YouReload
 
 Spec == Init /\ [][Next]_vars
 

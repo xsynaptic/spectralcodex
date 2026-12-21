@@ -1,3 +1,5 @@
+import { writeStorage } from '@spectralcodex/shared/storage';
+
 import {
 	atlasMapMinProperty,
 	atlasPaneDefaultProperty,
@@ -7,7 +9,6 @@ import {
 	atlasPaneStorageKey,
 } from '#lib/atlas/atlas-constants.ts';
 import { clampPaneWidth } from '#lib/atlas/atlas-pane-factory.ts';
-import { writeStorage } from '#lib/utils/storage.ts';
 
 const heroSelector = 'img[data-hero-image]';
 

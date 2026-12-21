@@ -6,6 +6,8 @@ import type {
 } from '@spectralcodex/map-codec';
 
 import { selectMapRows } from '@spectralcodex/map-codec';
+import { hashShortLength } from '@spectralcodex/shared/constants';
+import { hash } from 'ohash';
 
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 import type { MapScopeEntry } from '#lib/map/map-entry-rules.ts';
@@ -16,7 +18,7 @@ import { getSeriesCollection } from '#lib/collections/series/series-data.ts';
 import { getThemesCollection } from '#lib/collections/themes/themes-data.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
 import { getMapBounds } from '#lib/map/map-bounds.ts';
-import { createEntryMapRuleFunction } from '#lib/map/map-entry-rules.ts';
+import { createEntryMapRuleFunction, getMapThemeIndexById } from '#lib/map/map-entry-rules.ts';
 import { isEntryMapEnabled } from '#lib/map/map-locations.ts';
 import { getContentPath } from '#lib/utils/routing.ts';
 
@@ -37,6 +39,13 @@ async function getRegionFields(entry: ScopeRowEntry) {
 
 export function getMapScopeKey(entry: Pick<MapScopeEntry, 'collection' | 'id'>) {
 	return `${entry.collection}/${entry.id}`;
+}
+
+export async function getMapScopeVersion() {
+	const { intervalById } = await getRegionsTree();
+	const themeIndexById = await getMapThemeIndexById();
+
+	return hash([[...intervalById], [...themeIndexById]]).slice(0, hashShortLength);
 }
 
 async function getScopeRow(

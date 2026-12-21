@@ -1,7 +1,5 @@
+import { hashShortLength } from '@spectralcodex/shared/constants';
 import { hash } from 'ohash';
-
-// Mirrors `hashShortLength` in src/constants.ts
-const hashShortLength = 12;
 
 export function hashMapPayloads(payloads: ReadonlyMap<string, string>): string {
 	return hash(

@@ -1,4 +1,5 @@
 import { modeAttribute, modeChangedEventName } from '@spectralcodex/shared/constants';
+import { readStorage, writeStorage } from '@spectralcodex/shared/storage';
 
 import type {
 	ModeChangedEvent,
@@ -8,7 +9,6 @@ import type {
 
 import { modeStorageKey } from '#components/mode-manager/mode-constants.ts';
 import { ModeTypeEnum } from '#components/mode-manager/mode-types.ts';
-import { readStorage, writeStorage } from '#lib/utils/storage.ts';
 
 const validModes: ReadonlySet<string> = new Set([
 	ModeTypeEnum.Auto,

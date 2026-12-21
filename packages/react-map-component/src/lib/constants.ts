@@ -1,6 +1,7 @@
 import type { MapHostControlName, MapSearchEndDetail, MapTrackDetail } from '#lib/types.ts';
 
 export const fetchTimeoutMs = 10_000;
+export const mapScopeStorageKeyPrefix = 'scx-map-scope:';
 export const mapViewportStorageKeyPrefix = 'scx-map-viewport:';
 export const mapTrackEventName = 'map:track';
 export const mapControlEventName = 'map:control';

@@ -1,10 +1,11 @@
 import type { Cache } from '@spectralcodex/shared/cache';
 
+import { hashShortLength } from '@spectralcodex/shared/constants';
 import { sanitizeHtml, stripTags } from '@xsynaptic/unified-tools';
 import { hash } from 'ohash';
 import * as R from 'remeda';
 
-import { hashShortLength, mdxComponents } from '#constants.ts';
+import { mdxComponents } from '#constants.ts';
 import { renderMarkdownInline } from '#lib/utils/text.ts';
 import { stripFootnoteReferences, stripMdxComponents, textClipper } from '#lib/utils/text.ts';
 

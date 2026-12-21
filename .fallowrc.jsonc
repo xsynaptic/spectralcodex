@@ -70,6 +70,7 @@
 				"patterns": [
 					"packages/react-map-component/src/**/*.test.ts",
 					"packages/react-map-component/src/lib/map-test-utils.ts",
+					"packages/react-map-component/src/lib/storage-test-utils.ts",
 				],
 			},
 			{

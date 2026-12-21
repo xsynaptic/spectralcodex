@@ -118,7 +118,7 @@ describe('syncView', () => {
 	const minePage = { view: { targetIds: ['mine'] }, viewKey: 'mine' };
 
 	test('a new view clears the selection and closes the filter panel', () => {
-		const store = createMapStore(regionPage);
+		const store = createMapStore({ page: regionPage });
 		const { applyClick, setOverlay, syncView } = store.getState().actions;
 
 		applyClick(popupOf('location-1'));
@@ -131,7 +131,7 @@ describe('syncView', () => {
 	});
 
 	test('the same view again leaves the selection, the filter panel and a Scope turned off alone', () => {
-		const store = createMapStore(regionPage);
+		const store = createMapStore({ page: regionPage });
 		const { applyClick, setOverlay, setScopeEnabled, syncView } = store.getState().actions;
 		const { view } = store.getState();
 
