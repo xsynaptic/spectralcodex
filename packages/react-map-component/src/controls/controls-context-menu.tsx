@@ -1,4 +1,4 @@
-import type { LngLat, MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
+import type { MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
 import type { FC } from 'react';
 
 import { writeClipboard } from '@spectralcodex/shared/clipboard';
@@ -7,16 +7,8 @@ import { Popup, useMap } from 'react-map-gl/maplibre';
 
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { useMapConfig } from '#lib/config.tsx';
+import { formatCoordinates, roundCoordinates } from '#lib/coordinates.ts';
 import { getGoogleMapsUrl, getStreetViewUrl } from '#lib/google-maps.ts';
-
-const coordinatesPrecision = 8;
-
-function roundCoordinates({ lat, lng }: LngLat) {
-	return {
-		lat: Number(lat.toFixed(coordinatesPrecision)),
-		lng: Number(lng.toFixed(coordinatesPrecision)),
-	};
-}
 
 type MenuCoordinates = ReturnType<typeof roundCoordinates>;
 
@@ -38,7 +30,7 @@ const ContextMenuLink: FC<{ href: string; label: string; onClose: () => void }> 
 const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
 	function ContextMenu({ coordinates, onClose }) {
 		const { messages } = useMapConfig();
-		const coordinatesText = `${String(coordinates.lat)}, ${String(coordinates.lng)}`;
+		const coordinatesText = formatCoordinates(coordinates);
 
 		return (
 			<Popup

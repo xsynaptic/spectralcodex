@@ -6,8 +6,6 @@ export const backlinksDisplayCountMinimum = 3;
 export const locationsNearbyCountLimit = 12;
 export const locationsNearbyDistanceLimit = 10;
 
-export const mapGeometryCoordinatesPrecision = 6;
-
 export const mapBacklinkDistanceLimitKm = 20;
 
 export const atlasRegionId = 'taiwan';

@@ -9,3 +9,5 @@ export const modeChangedEventName = 'mode-changed';
 export const hashShortLength = 12;
 
 export const rasterRetryDelayMs = 30_000;
+
+export const coordinatesPrecision = { frontmatter: 8, published: 6 } as const;

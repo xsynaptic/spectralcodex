@@ -1,9 +1,10 @@
 import type { Position } from 'geojson';
 
+import { coordinatesPrecision } from '@spectralcodex/shared/constants';
+
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 import type { LocationTwHeritage } from '#lib/collections/locations/locations-schemas.ts';
 
-import { mapGeometryCoordinatesPrecision } from '#constants.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
 import { renderMarkdownInline } from '#lib/utils/text.ts';
 
@@ -16,7 +17,7 @@ function getPoints(entry: ComputedEntry<'locations'>) {
 function getCoordinatesText(coordinates: Position) {
 	const [longitude = 0, latitude = 0] = coordinates;
 
-	return `${latitude.toFixed(mapGeometryCoordinatesPrecision)}, ${longitude.toFixed(mapGeometryCoordinatesPrecision)}`;
+	return `${latitude.toFixed(coordinatesPrecision.published)}, ${longitude.toFixed(coordinatesPrecision.published)}`;
 }
 
 // Union the top-level heritage with any per-point heritage, deduped
