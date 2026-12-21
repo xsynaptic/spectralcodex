@@ -1,4 +1,4 @@
-import type { LngLat, MapMouseEvent } from 'maplibre-gl';
+import type { LngLat, MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
 import type { FC } from 'react';
 
 import { writeClipboard } from '@spectralcodex/shared/clipboard';
@@ -6,17 +6,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Popup, useMap } from 'react-map-gl/maplibre';
 
 import { useOverlay } from '#controls/controls-overlay.ts';
+import { useMapConfig } from '#lib/config.tsx';
 import { getGoogleMapsUrl, getStreetViewUrl } from '#lib/google-maps.ts';
 
-import '../../styles/context-menu.css';
-
-const labels = {
-	copy: 'Copy coordinates',
-	googleMaps: 'Open in Google Maps',
-	streetView: 'Open in Street View',
-} as const;
-
-const coordinatesPrecision = 6;
+const coordinatesPrecision = 8;
 
 function roundCoordinates({ lat, lng }: LngLat) {
 	return {
@@ -44,6 +37,7 @@ const ContextMenuLink: FC<{ href: string; label: string; onClose: () => void }> 
 
 const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
 	function ContextMenu({ coordinates, onClose }) {
+		const { messages } = useMapConfig();
 		const coordinatesText = `${String(coordinates.lat)}, ${String(coordinates.lng)}`;
 
 		return (
@@ -60,19 +54,19 @@ const ContextMenu: FC<{ coordinates: MenuCoordinates; onClose: () => void }> =
 						void writeClipboard(coordinatesText);
 						onClose();
 					}}
-					title={labels.copy}
+					title={messages.copyCoordinatesLabel}
 					type="button"
 				>
 					{coordinatesText}
 				</button>
 				<ContextMenuLink
 					href={getGoogleMapsUrl(coordinates)}
-					label={labels.googleMaps}
+					label={messages.openGoogleMapsLabel}
 					onClose={onClose}
 				/>
 				<ContextMenuLink
 					href={getStreetViewUrl(coordinates)}
-					label={labels.streetView}
+					label={messages.openStreetViewLabel}
 					onClose={onClose}
 				/>
 			</Popup>
@@ -91,17 +85,32 @@ export const ContextMenuControl: FC = function ContextMenuControl() {
 	useEffect(() => {
 		if (!map) return;
 
+		let isLongPress = false;
+
+		function handleTouchStart() {
+			isLongPress = false;
+		}
+
+		function handleTouchEnd({ originalEvent }: MapTouchEvent) {
+			if (isLongPress) originalEvent.preventDefault();
+		}
+
 		function handleContextMenu({ lngLat }: MapMouseEvent) {
+			isLongPress = true;
 			setCoordinates(roundCoordinates(lngLat.wrap()));
 			open();
 		}
 
 		map.on('contextmenu', handleContextMenu);
 		map.on('movestart', dismiss);
+		map.on('touchstart', handleTouchStart);
+		map.on('touchend', handleTouchEnd);
 
 		return () => {
 			map.off('contextmenu', handleContextMenu);
 			map.off('movestart', dismiss);
+			map.off('touchstart', handleTouchStart);
+			map.off('touchend', handleTouchEnd);
 		};
 	}, [dismiss, map, open]);
 

@@ -120,7 +120,7 @@
 	width: 100%;
 }
 
-.map-filter-objective-button {
+.map-filter-level-button {
 	flex: 1 1 0%;
 	font-family: var(--map-font-display);
 	font-size: 0.75rem;
@@ -134,8 +134,17 @@
 	}
 }
 
-.map-filter-objective-row {
+.map-filter-level-label {
+	width: 100%;
+	padding-inline: 0.25rem;
+	font-family: var(--map-font-display);
+	font-size: 0.75rem;
+	color: var(--map-text);
+}
+
+.map-filter-level-row {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.25rem;
 	align-items: center;
 	width: 100%;

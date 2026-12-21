@@ -8,6 +8,7 @@ import type { MapFeaturesRule } from '#lib/types.ts';
 
 export interface MapFilter {
 	objective: number;
+	precision: number;
 	rating: number;
 	status: ReadonlyArray<LocationStatus>;
 }
@@ -26,10 +27,15 @@ export const mapFilterStatusOptions: ReadonlyArray<MapFilterStatusOption> = loca
 	},
 );
 
-export const defaultMapFilter: MapFilter = { objective: 1, rating: 1, status: [] };
+export const defaultMapFilter: MapFilter = { objective: 1, precision: 5, rating: 1, status: [] };
 
 export function hasActiveFilter(filter: MapFilter) {
-	return filter.status.length > 0 || filter.rating > 1 || filter.objective > 1;
+	return (
+		filter.status.length > 0 ||
+		filter.rating > defaultMapFilter.rating ||
+		filter.objective > defaultMapFilter.objective ||
+		filter.precision < defaultMapFilter.precision
+	);
 }
 
 export interface MapCanvasData {
@@ -88,6 +94,7 @@ function isLocationVisible(
 	if (filter.pinnedIds?.includes(properties.id)) return true;
 	if (filter.status.includes(properties.status)) return false;
 	if (properties.rating < filter.rating) return false;
+	if (properties.precision > filter.precision) return false;
 	return properties.objective === undefined || properties.objective >= filter.objective;
 }
 

@@ -27,6 +27,7 @@ function getCachedCanvasData(
 ) {
 	const key = JSON.stringify([
 		filter.objective,
+		filter.precision,
 		filter.rating,
 		[...filter.status].sort((first, second) => first.localeCompare(second)),
 		filter.pinnedIds,

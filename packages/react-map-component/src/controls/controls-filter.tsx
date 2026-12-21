@@ -168,20 +168,22 @@ const MapFilterRatingMenuItem: FC = function MapFilterRatingMenuItem() {
 	);
 };
 
-const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
-	const objective = useMapStore((state) => state.filter.objective);
-	const { setFilter } = useMapStore((state) => state.actions);
-
+const MapFilterLevelMenuItem: FC<{
+	label: string;
+	level: number;
+	onChoose: (level: number) => void;
+}> = function MapFilterLevelMenuItem({ label, level, onChoose }) {
 	return (
 		<li>
-			<div className="map-filter-objective-row">
+			<div aria-label={label} className="map-filter-level-row" role="group">
+				<span className="map-filter-level-label">{label}</span>
 				{filterLevels.map((value) => (
 					<button
-						aria-pressed={objective === value}
-						className="map-filter-objective-button"
+						aria-pressed={level === value}
+						className="map-filter-level-button"
 						key={value}
 						onClick={() => {
-							setFilter({ objective: value });
+							onChoose(value);
 						}}
 						type="button"
 					>
@@ -190,6 +192,36 @@ const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
 				))}
 			</div>
 		</li>
+	);
+};
+
+const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
+	const objective = useMapStore((state) => state.filter.objective);
+	const { setFilter } = useMapStore((state) => state.actions);
+
+	return (
+		<MapFilterLevelMenuItem
+			label="Objective"
+			level={objective}
+			onChoose={(level) => {
+				setFilter({ objective: level });
+			}}
+		/>
+	);
+};
+
+const MapFilterPrecisionMenuItem: FC = function MapFilterPrecisionMenuItem() {
+	const precision = useMapStore((state) => state.filter.precision);
+	const { setFilter } = useMapStore((state) => state.actions);
+
+	return (
+		<MapFilterLevelMenuItem
+			label="Precision"
+			level={precision}
+			onChoose={(level) => {
+				setFilter({ precision: level });
+			}}
+		/>
 	);
 };
 
@@ -214,6 +246,7 @@ const MapControlsFilterMenu: FC<{
 				<MapFilterStatusShowHideMenu />
 				<MapFilterRatingMenuItem />
 				{isObjectiveFilterEnabled ? <MapFilterObjectiveMenuItem /> : undefined}
+				{import.meta.env.DEV ? <MapFilterPrecisionMenuItem /> : undefined}
 			</ul>
 		</ControlPanel>
 	);

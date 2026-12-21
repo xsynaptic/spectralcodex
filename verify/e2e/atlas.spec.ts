@@ -137,6 +137,25 @@ test.describe('on a wide viewport', () => {
 		expect(new URL(page.url()).pathname).toBe(paths.locationMultiPoint);
 	});
 
+	test('a right click copies the coordinates of the spot', async ({ context, page }) => {
+		const { canvas, shell } = getAtlas(page);
+		const copyButton = shell.getByTitle(defaultMapMessages.copyCoordinatesLabel);
+
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await visit(page, atlasPath);
+		await expectMapSettled(shell);
+		await canvas.click({ button: 'right' });
+
+		const coordinates = (await copyButton.textContent()) ?? '';
+
+		expect(coordinates).toMatch(/^-?\d+\.\d+, -?\d+\.\d+$/);
+
+		await copyButton.click();
+
+		await expect(copyButton).toHaveCount(0);
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(coordinates);
+	});
+
 	test('a filter the reader set holds as the pane moves to another page', async ({ page }) => {
 		const { metrics, shell } = getAtlas(page);
 		const filterButton = shell.locator(`.${mapControlClassName.filter}`);

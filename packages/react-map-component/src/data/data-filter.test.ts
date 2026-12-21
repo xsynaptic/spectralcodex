@@ -13,6 +13,7 @@ import { makeMapSourceItem } from '#lib/map-test-utils.ts';
 
 const passAll: MapFilterState = {
 	objective: 1,
+	precision: 5,
 	rating: 1,
 	status: [],
 };
@@ -37,13 +38,21 @@ describe('getMapCanvasData visibility', () => {
 		expect(isDrawn(makeMapSourceItem(), { ...passAll, objective: 5 })).toBe(true);
 	});
 
-	test('every threshold is an inclusive minimum', () => {
-		const atThreshold: MapFilterState = { objective: 3, rating: 3, status: [] };
+	test('the rating and objective thresholds are inclusive minimums', () => {
+		const atThreshold: MapFilterState = { ...passAll, objective: 3, rating: 3 };
 		const onTheLine = { objective: 3, rating: 3 };
 
 		expect(isDrawn(makeMapSourceItem(onTheLine), atThreshold)).toBe(true);
 		expect(isDrawn(makeMapSourceItem({ ...onTheLine, rating: 2 }), atThreshold)).toBe(false);
 		expect(isDrawn(makeMapSourceItem({ ...onTheLine, objective: 2 }), atThreshold)).toBe(false);
+	});
+
+	test('the precision threshold is an inclusive maximum', () => {
+		const atThreshold: MapFilterState = { ...passAll, precision: 3 };
+
+		expect(isDrawn(makeMapSourceItem({ precision: 2 }), atThreshold)).toBe(true);
+		expect(isDrawn(makeMapSourceItem({ precision: 3 }), atThreshold)).toBe(true);
+		expect(isDrawn(makeMapSourceItem({ precision: 4 }), atThreshold)).toBe(false);
 	});
 });
 
@@ -145,6 +154,7 @@ const statuses = [
 
 interface RowProperties {
 	objective: number | undefined;
+	precision: number;
 	rating: number;
 	regionOrdinals: Array<number>;
 	status: LocationStatus;
@@ -154,6 +164,7 @@ interface RowProperties {
 const rowProperties: fc.Arbitrary<RowProperties> = fc.record(
 	{
 		objective: fc.option(level, { nil: undefined }),
+		precision: level,
 		rating: level,
 		regionOrdinals: fc.uniqueArray(ordinal, { maxLength: 2 }),
 		status: fc.constantFrom(...statuses),
@@ -175,7 +186,7 @@ const uniqueIdRows = fc
 	);
 
 const mapFilterState = fc.record(
-	{ objective: level, rating: level, status: fc.subarray(statuses) },
+	{ objective: level, precision: level, rating: level, status: fc.subarray(statuses) },
 	{ noNullPrototype: true },
 );
 
@@ -242,6 +253,7 @@ function isInsideScope(properties: MapSourceItem['properties'], rule: MapFeature
 function isShownByFilter(properties: MapSourceItem['properties'], filter: MapFilterState) {
 	if (filter.status.includes(properties.status)) return false;
 	if (properties.rating < filter.rating) return false;
+	if (properties.precision > filter.precision) return false;
 
 	return properties.objective === undefined || properties.objective >= filter.objective;
 }

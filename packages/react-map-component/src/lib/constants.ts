@@ -40,6 +40,8 @@ export const defaultMapMessages = {
 	filterMenuAriaLabel: 'Filter Menu',
 	googleMapsAriaLabel: 'Google Maps',
 	hideAll: 'Hide All',
+	openGoogleMapsLabel: 'Open in Google Maps',
+	openStreetViewLabel: 'Open in Street View',
 	point: 'Point',
 	points: 'Points',
 	popupDescriptionAriaLabel: 'Description',

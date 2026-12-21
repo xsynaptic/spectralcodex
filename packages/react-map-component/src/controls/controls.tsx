@@ -9,18 +9,11 @@ import {
 	ScaleControl,
 } from 'react-map-gl/maplibre';
 
+import { ContextMenuControl } from '#controls/controls-context-menu.tsx';
 import { FilterControl } from '#controls/controls-filter.tsx';
 import { HostControl } from '#controls/controls-host.tsx';
 import { MetricsControl } from '#controls/controls-metrics.tsx';
 import { useMapConfig } from '#lib/config.tsx';
-
-const ContextMenuControl = import.meta.env.DEV
-	? lazy(async () => {
-			const { ContextMenuControl: Control } = await import('#controls/controls-context-menu.tsx');
-
-			return { default: Control };
-		})
-	: undefined;
 
 const RasterControl = import.meta.env.DEV
 	? lazy(async () => {
@@ -55,11 +48,7 @@ export const MapControls: FC = function MapControls() {
 							<RasterControl position="top-left" />
 						</Suspense>
 					) : undefined}
-					{ContextMenuControl ? (
-						<Suspense>
-							<ContextMenuControl />
-						</Suspense>
-					) : undefined}
+					<ContextMenuControl />
 					{host.controls.map((name) => (
 						<HostControl key={name} name={name} position="top-right" />
 					))}

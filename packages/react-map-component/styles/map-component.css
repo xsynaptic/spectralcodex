@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './root.css';
 @import './popup.css';
+@import './context-menu.css';
 @import './control-panel.css';
 @import './filter-menu.css';
 @import './targets.css';

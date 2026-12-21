@@ -26,6 +26,7 @@ describe('createMapStore', () => {
 		expect(selectSelectedId(store.getState())).toBeUndefined();
 		expect(store.getState().filter).toEqual({
 			objective: 1,
+			precision: 5,
 			rating: 3,
 			status: [LocationStatusEnum.Abandoned],
 		});
