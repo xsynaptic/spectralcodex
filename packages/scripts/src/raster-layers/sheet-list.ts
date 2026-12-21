@@ -6,9 +6,8 @@ export interface ListedEdition {
 	year: number;
 }
 
-// The list also holds 1:10,000 mountain sheets, whose numbers have seven digits and follow another grid
 const rowPattern =
-	/^\s*\d+\s+(?<sheetId>\d{8})\s+\S.*?\s+\d+\s+5000\s+(?<photoDate>\d+-\d\d-\d\d)\s+(?<productionDate>\d+-\d\d-\d\d)\s+TWD/;
+	/^\s*\d+\s+(?<sheetId>\d{7,8})\s+\S.*?\s+\d+\s+(?:5000|10000)\s+(?<photoDate>\d+-\d\d-\d\d)\s+(?<productionDate>\d+-\d\d-\d\d)\s+TWD/;
 
 function getYear(rocDate: string) {
 	return Number(rocDate.split('-', 1)[0]);

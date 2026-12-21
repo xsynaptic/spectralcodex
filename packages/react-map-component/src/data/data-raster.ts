@@ -4,14 +4,20 @@ import { fetchMapJson } from '#data/data-query.ts';
 
 export interface RasterLayer {
 	attribution: string;
-	center?: { note?: string | undefined };
+	centerUrl: string;
 	id: string;
 	label: string;
 	maxZoom: number;
 	minZoom: number;
 	tileUrl: string;
 	tooltip: string;
-	years: Array<{ isPartial: boolean; year: number }>;
+	years: Array<{ isPartial: boolean; label: string; year: number }>;
+}
+
+export interface RasterPhoto {
+	id: string;
+	note: string;
+	year: number;
 }
 
 export function useRasterLayers(
@@ -28,5 +34,14 @@ export function useRasterLayers(
 		placeholderData: keepPreviousData,
 		queryFn: isEnabled && bounds ? () => fetchMapJson<Array<RasterLayer>>(lookupUrl) : skipToken,
 		queryKey: ['raster-layers', lookupUrl],
+	});
+}
+
+export function useRasterCenter(centerUrl: string | undefined, position: string) {
+	const url = centerUrl && position ? `${centerUrl}?${position}` : undefined;
+
+	return useQuery({
+		queryFn: url ? () => fetchMapJson<Array<RasterPhoto>>(url) : skipToken,
+		queryKey: ['raster-center', url],
 	});
 }

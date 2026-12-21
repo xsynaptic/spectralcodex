@@ -1,6 +1,6 @@
-import * as R from 'remeda';
+import type { Bounds } from '@spectralcodex/shared/map-tiles';
 
-type Bounds = [west: number, south: number, east: number, north: number];
+import * as R from 'remeda';
 
 export interface Sheet {
 	bounds: Bounds;
@@ -48,6 +48,15 @@ function getSheetId(column: number, row: number) {
 		quadrant,
 		String(cell).padStart(3, '0'),
 	].join('');
+}
+
+export function getMountainSheetId(sheetId: string) {
+	const cell = Number(sheetId.slice(5)) - 1;
+	const row = Math.floor(cell / sheetsPerQuadrant / 2);
+	const column = Math.floor((cell % sheetsPerQuadrant) / 2);
+	const mountainCell = row * (sheetsPerQuadrant / 2) + column + 1;
+
+	return `${sheetId.slice(0, 5)}${String(mountainCell).padStart(2, '0')}`;
 }
 
 function toLongitude(column: number) {

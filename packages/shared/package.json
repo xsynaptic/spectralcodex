@@ -14,6 +14,7 @@
 		"./images": "./src/images.ts",
 		"./links": "./src/links.ts",
 		"./map": "./src/map/index.ts",
+		"./map-tiles": "./src/map-tiles.ts",
 		"./open-graph": "./src/open-graph.ts",
 		"./open-graph-fallback": "./src/open-graph-fallback.ts",
 		"./paths": "./src/paths.ts",

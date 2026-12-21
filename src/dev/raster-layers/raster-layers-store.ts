@@ -1,14 +1,31 @@
+import type { RasterEdition } from '@spectralcodex/shared/schemas';
+
 import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
 import { writeFileAtomic } from '@spectralcodex/shared/files';
-import { openImageSource } from '@xsynaptic/astro-image-pipeline/node';
+import { isMissingTile } from '@spectralcodex/shared/map-tiles';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import pLimit from 'p-limit';
 
-export interface TileRequest {
-	isBlankKept: boolean;
+import type { TilePixel, TileRegion } from '#dev/raster-layers/raster-layers-images.ts';
+
+import {
+	blankTile,
+	enlargeRegion,
+	isBlank,
+	isVisibleAt,
+	stackTiles,
+} from '#dev/raster-layers/raster-layers-images.ts';
+
+interface TileAddress {
 	path: string;
+	region?: TileRegion;
 	url: string;
+}
+
+export interface TileRequest extends TileAddress {
+	edition: RasterEdition;
+	widerTiles: Array<TileAddress>;
 }
 
 interface TileStoreOptions {
@@ -26,8 +43,6 @@ const maxAttempts = 2;
 const timeoutMs = 30_000;
 const cancelDelayMs = 1000;
 
-const blankTile = new Uint8Array();
-
 async function readSavedTile(filePath: string) {
 	try {
 		return new Uint8Array(await fs.readFile(filePath));
@@ -38,32 +53,15 @@ async function readSavedTile(filePath: string) {
 	}
 }
 
-async function isBlank(bytes: Uint8Array) {
-	if (bytes.length === 0) return true;
-
-	// Decoding also rejects an error page that was sent with a success status
-	const { channels, isOpaque } = await openImageSource(bytes).stats();
-
-	return !isOpaque && channels.at(-1)?.max === 0;
-}
-
-function stackTiles(nearest: Uint8Array, others: Array<Uint8Array>) {
-	const layers = others.map((bytes) => ({
-		blend: 'dest-over' as const,
-		input: Buffer.from(bytes),
-	}));
-
-	return openImageSource(nearest).ensureAlpha().composite(layers).png().toBuffer();
-}
-
 async function fetchTile(url: string, signal: AbortSignal) {
 	const response = await fetch(url, {
 		signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
 	});
 
-	if (!response.ok) throw new Error(`responded ${String(response.status)}`);
-
 	const bytes = new Uint8Array(await response.arrayBuffer());
+
+	if (isMissingTile(response.status, bytes)) return blankTile;
+	if (!response.ok) throw new Error(`responded ${String(response.status)}`);
 
 	return (await isBlank(bytes)) ? blankTile : bytes;
 }
@@ -71,11 +69,17 @@ async function fetchTile(url: string, signal: AbortSignal) {
 export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 	const limit = pLimit(maxConcurrentRequests);
 	const inFlight = new Map<string, (signal: AbortSignal) => ReturnType<typeof loadTile>>();
-	let pausedUntil = 0;
+	const pausedUntil = new Map<string, number>();
+
+	function isPaused(origin: string) {
+		return Date.now() < (pausedUntil.get(origin) ?? 0);
+	}
 
 	async function requestTile(url: string, { isWanted, signal }: TileDemand) {
+		const { origin } = new URL(url);
+
 		for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-			if (!isWanted() || Date.now() < pausedUntil) return;
+			if (!isWanted() || isPaused(origin)) return;
 
 			try {
 				return await fetchTile(url, signal);
@@ -83,7 +87,7 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 				if (!isWanted()) return;
 				if (attempt < maxAttempts) continue;
 
-				pausedUntil = Date.now() + rasterRetryDelayMs;
+				pausedUntil.set(origin, Date.now() + rasterRetryDelayMs);
 				onFailure(`${url}: ${error instanceof Error ? error.message : String(error)}`);
 			}
 		}
@@ -91,7 +95,7 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 		return;
 	}
 
-	async function loadTile(tile: TileRequest, demand: TileDemand) {
+	async function loadTile(tile: TileAddress, demand: TileDemand) {
 		const filePath = path.join(tilesPath, tile.path);
 		const savedBytes = await readSavedTile(filePath);
 
@@ -99,12 +103,12 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 
 		const bytes = await limit(() => requestTile(tile.url, demand));
 
-		if (bytes && (tile.isBlankKept || bytes.length > 0)) await writeFileAtomic(filePath, bytes);
+		if (bytes) await writeFileAtomic(filePath, bytes);
 
 		return bytes;
 	}
 
-	function startTile(tile: TileRequest) {
+	function startTile(tile: TileAddress) {
 		const canceller = new AbortController();
 		let waiting = 0;
 
@@ -147,21 +151,54 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 		return join;
 	}
 
-	return async function getTile(tiles: Array<TileRequest>, signal: AbortSignal) {
-		const answers = await Promise.all(
-			tiles.map((tile) => (inFlight.get(tile.path) ?? startTile(tile))(signal)),
-		);
-		const images: Array<Uint8Array> = [];
+	function joinTile(tile: TileAddress, signal: AbortSignal) {
+		return (inFlight.get(tile.path) ?? startTile(tile))(signal);
+	}
 
-		for (const bytes of answers) {
+	async function getFilledTile({ widerTiles, ...tile }: TileRequest, signal: AbortSignal) {
+		for (const { region, ...address } of [tile, ...widerTiles]) {
+			const bytes = await joinTile(address, signal);
+
 			if (!bytes) return;
-			if (bytes.length > 0) images.push(bytes);
+			if (bytes.length === 0) continue;
+
+			return region ? enlargeRegion(bytes, region) : bytes;
 		}
 
-		const [nearest, ...others] = images;
+		return blankTile;
+	}
 
-		if (!nearest) return blankTile;
+	return {
+		async findEditionsAt(tiles: Array<TileRequest>, pixel: TilePixel, signal: AbortSignal) {
+			const editions: Array<RasterEdition> = [];
 
-		return others.length > 0 ? stackTiles(nearest, others) : nearest;
+			for (const tile of tiles) {
+				const { edition } = tile;
+
+				if (editions[0] && editions[0].year !== edition.year) break;
+
+				const bytes = await getFilledTile(tile, signal);
+
+				if (!bytes) return;
+				if (bytes.length > 0 && (await isVisibleAt(bytes, pixel))) editions.push(edition);
+			}
+
+			return editions;
+		},
+		async getTile(tiles: Array<TileRequest>, signal: AbortSignal) {
+			const answers = await Promise.all(tiles.map((tile) => getFilledTile(tile, signal)));
+			const images: Array<Uint8Array> = [];
+
+			for (const bytes of answers) {
+				if (!bytes) return;
+				if (bytes.length > 0) images.push(bytes);
+			}
+
+			const [nearest, ...others] = images;
+
+			if (!nearest) return blankTile;
+
+			return others.length > 0 ? stackTiles(nearest, others) : nearest;
+		},
 	};
 }

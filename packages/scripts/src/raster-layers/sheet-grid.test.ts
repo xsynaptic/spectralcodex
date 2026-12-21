@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { getSheets } from '#orthophoto-coverage/sheet-grid.ts';
+import { getMountainSheetId, getSheets } from '#raster-layers/sheet-grid.ts';
 
 test.each([
 	{ expected: '94182040', latitude: 22.6482, longitude: 120.508 },
@@ -15,4 +15,13 @@ test.each([
 	});
 
 	expect(matches.map(({ id }) => id)).toEqual([expected]);
+});
+
+test.each([
+	['96213077', '9621319'],
+	['96213084', '9621322'],
+	['96213093', '9621322'],
+	['96213100', '9621325'],
+])('finds the mountain sheet around sheet %s', (sheetId, expected) => {
+	expect(getMountainSheetId(sheetId)).toBe(expected);
 });

@@ -1,0 +1,41 @@
+import { writeFileAtomic } from '@spectralcodex/shared/files';
+import { getCachePaths } from '@spectralcodex/shared/paths';
+import { formatCount, log } from '@xsynaptic/astro-scripts';
+import path from 'node:path';
+
+import { buildLayers } from '#raster-layers/layers.ts';
+import { createNlscSource } from '#raster-layers/nlsc-source.ts';
+import { createPhotoSource } from '#raster-layers/photo-source.ts';
+import { readSheetList } from '#raster-layers/sheet-list.ts';
+import { runCommand } from '#shared/command.ts';
+
+await runCommand({
+	interrupted: 'finished tiles are kept, so the next run resumes',
+	name: 'raster-layers',
+	async run({ paths, signal }) {
+		const { rasterLayersPath, rasterSourcePath } = getCachePaths(paths.cachePath);
+		const outputPath = path.join(rasterLayersPath, 'layers.json');
+		const nlscSource = createNlscSource({ signal, sourcePath: rasterSourcePath });
+		const photoSource = createPhotoSource({ signal, sourcePath: rasterSourcePath });
+
+		const listedEditions = await readSheetList(await nlscSource.loadSheetListPdf(), signal);
+		const imagery = await nlscSource.loadImagery();
+		const maps = await photoSource.loadMaps();
+		const photos = await photoSource.loadPhotos();
+
+		for (const { cells, note } of [...maps, ...photos]) {
+			if (cells.length === 0) log.warn(`No tiles found for ${note}`);
+		}
+
+		const layers = buildLayers({ imagery, listedEditions, maps, photos });
+
+		await writeFileAtomic(outputPath, JSON.stringify(layers));
+
+		for (const { areas, label } of layers)
+			log.success(`${label}: ${formatCount(areas.length)} areas`);
+
+		log.detail(`Output: ${outputPath}`);
+	},
+	summary: 'Write the dev map layers for old maps and aerial photos, from a few tiles of each',
+	title: 'Raster layers',
+});

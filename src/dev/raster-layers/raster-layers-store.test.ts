@@ -19,8 +19,25 @@ async function drawTile(alpha: number) {
 	return new Uint8Array(await image.png().toBuffer());
 }
 
-function getRequest(name: string, isBlankKept = true) {
-	return [{ isBlankKept, path: `survey/${name}`, url: `https://tiles.test/${name}` }];
+function getRequest(name: string) {
+	return [
+		{
+			edition: { id: name, note: name, tileSet: name, year: 1950, yearLabel: '1950' },
+			path: `survey/${name}`,
+			url: `https://tiles.test/${name}`,
+			widerTiles: [],
+		},
+	];
+}
+
+async function drawColumns(colourAt: (column: number) => Array<number>) {
+	const pixels = new Uint8Array(256 * 256 * 4);
+
+	for (let index = 0; index < 256 * 256; index++) pixels.set(colourAt(index % 256), index * 4);
+
+	const image = openImageSource(pixels, { raw: { channels: 4, height: 256, width: 256 } });
+
+	return new Uint8Array(await image.png().toBuffer());
 }
 
 function stall(_url: string, options: RequestInit) {
@@ -50,39 +67,38 @@ test('asks once for a tile, then reads it from disk', async () => {
 
 	fetchMock.mockImplementation(() => Promise.resolve(new Response(image)));
 
-	const getTile = createTileStore({ onFailure, tilesPath });
+	const store = createTileStore({ onFailure, tilesPath });
 
-	await Promise.all([getTile(getRequest('1'), signal), getTile(getRequest('1'), signal)]);
+	await Promise.all([
+		store.getTile(getRequest('1'), signal),
+		store.getTile(getRequest('1'), signal),
+	]);
 
-	expect(await createTileStore({ onFailure, tilesPath })(getRequest('1'), signal)).toEqual(image);
+	expect(await createTileStore({ onFailure, tilesPath }).getTile(getRequest('1'), signal)).toEqual(
+		image,
+	);
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
-test('saves blank tiles only for a layer that keeps them', async () => {
-	const tiles = { blank: await drawTile(0), image: await drawTile(128) };
+test('saves a blank tile, so that it is asked for once', async () => {
+	const image = await drawTile(0);
 
-	fetchMock.mockImplementation((url) =>
-		Promise.resolve(new Response(url.includes('blank') ? tiles.blank : tiles.image)),
-	);
+	fetchMock.mockImplementation(() => Promise.resolve(new Response(image)));
 
-	const getTile = createTileStore({ onFailure, tilesPath });
+	const store = createTileStore({ onFailure, tilesPath });
 
-	expect(await getTile(getRequest('blank-kept', true), signal)).toHaveLength(0);
-	expect(await getTile(getRequest('blank-dropped', false), signal)).toHaveLength(0);
-	expect(await getTile(getRequest('image', false), signal)).toEqual(tiles.image);
-
-	const savedNames = await readdir(path.join(tilesPath, 'survey'));
-
-	expect(new Set(savedNames)).toEqual(new Set(['blank-kept', 'image']));
+	expect(await store.getTile(getRequest('blank'), signal)).toHaveLength(0);
+	expect(await store.getTile(getRequest('blank'), signal)).toHaveLength(0);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test('tries a tile twice, then leaves the source alone for 30 seconds', async () => {
-	const getTile = createTileStore({ onFailure, tilesPath });
+	const store = createTileStore({ onFailure, tilesPath });
 
 	fetchMock.mockImplementation(() => Promise.resolve(new Response('<html>Busy</html>')));
 
-	expect(await getTile(getRequest('1'), signal)).toBeUndefined();
-	expect(await getTile(getRequest('2'), signal)).toBeUndefined();
+	expect(await store.getTile(getRequest('1'), signal)).toBeUndefined();
+	expect(await store.getTile(getRequest('2'), signal)).toBeUndefined();
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 	expect(onFailure).toHaveBeenCalledTimes(1);
 	expect(await readdir(tilesPath)).toEqual([]);
@@ -92,20 +108,20 @@ test('tries a tile twice, then leaves the source alone for 30 seconds', async ()
 	fetchMock.mockImplementation(() => Promise.resolve(new Response(image)));
 	vi.advanceTimersByTime(30_000);
 
-	expect(await getTile(getRequest('2'), signal)).toEqual(image);
+	expect(await store.getTile(getRequest('2'), signal)).toEqual(image);
 });
 
 test('cancels stalled requests the map has left, without pausing', async () => {
 	const image = await drawTile(128);
-	const getTile = createTileStore({ onFailure, tilesPath });
+	const store = createTileStore({ onFailure, tilesPath });
 	const leaving = new AbortController();
 
 	fetchMock.mockImplementation(stall);
 
 	const left = ['1', '2', '3', '4', '5', '6', '7'].map((name) =>
-		getTile(getRequest(name), leaving.signal),
+		store.getTile(getRequest(name), leaving.signal),
 	);
-	const wanted = getTile(getRequest('8'), signal);
+	const wanted = store.getTile(getRequest('8'), signal);
 
 	await vi.waitFor(() => {
 		expect(fetchMock).toHaveBeenCalledTimes(6);
@@ -123,7 +139,7 @@ test('cancels stalled requests the map has left, without pausing', async () => {
 
 test('does not pause when a tile fails just after the map leaves it', async () => {
 	const image = await drawTile(128);
-	const getTile = createTileStore({ onFailure, tilesPath });
+	const store = createTileStore({ onFailure, tilesPath });
 	const leaving = new AbortController();
 
 	fetchMock.mockImplementation(() => {
@@ -132,11 +148,61 @@ test('does not pause when a tile fails just after the map leaves it', async () =
 		return Promise.resolve(new Response('Busy', { status: 500 }));
 	});
 
-	expect(await getTile(getRequest('1'), leaving.signal)).toBeUndefined();
+	expect(await store.getTile(getRequest('1'), leaving.signal)).toBeUndefined();
 
 	fetchMock.mockImplementation(() => Promise.resolve(new Response(image)));
 
-	expect(await getTile(getRequest('2'), signal)).toEqual(image);
+	expect(await store.getTile(getRequest('2'), signal)).toEqual(image);
+	expect(onFailure).not.toHaveBeenCalled();
+});
+
+test('leaves only the source that failed alone', async () => {
+	const image = await drawTile(128);
+
+	fetchMock.mockImplementation((url) =>
+		Promise.resolve(
+			url.startsWith('https://tiles.test')
+				? new Response('Busy', { status: 500 })
+				: new Response(image),
+		),
+	);
+
+	const store = createTileStore({ onFailure, tilesPath });
+	const other = getRequest('2').map((tile) => ({ ...tile, url: 'https://other.test/2' }));
+
+	expect(await store.getTile(getRequest('1'), signal)).toBeUndefined();
+	expect(await store.getTile(other, signal)).toEqual(image);
+});
+
+test('fills a missing tile from the closest wider tile that has imagery', async () => {
+	const wide = await drawColumns((column) => (column >= 128 ? [255, 0, 0, 255] : [0, 0, 255, 255]));
+
+	fetchMock.mockImplementation((url) =>
+		Promise.resolve(
+			url.endsWith('wide')
+				? new Response(wide)
+				: new Response('<!DOCTYPE HTML><title>404 Not Found</title>', { status: 200 }),
+		),
+	);
+
+	const region = { height: 64, left: 192, top: 0, width: 64 };
+	const [tile] = getRequest('close');
+	const widerTiles = ['middle', 'wide'].map((name) => ({
+		path: `survey/${name}`,
+		region,
+		url: `https://tiles.test/${name}`,
+	}));
+
+	const filled = await createTileStore({ onFailure, tilesPath }).getTile(
+		[{ ...tile!, widerTiles }],
+		signal,
+	);
+	const { data, info } = await openImageSource(filled ?? new Uint8Array())
+		.raw()
+		.toBuffer({ resolveWithObject: true });
+
+	expect([info.width, info.height]).toEqual([256, 256]);
+	expect([...data.subarray(0, 3)]).toEqual([255, 0, 0]);
 	expect(onFailure).not.toHaveBeenCalled();
 });
 
@@ -165,7 +231,7 @@ test('stacks the nearest year on top, and fills its gaps from the next', async (
 		Promise.resolve(new Response(new Uint8Array(tiles[url] ?? []))),
 	);
 
-	const stacked = await createTileStore({ onFailure, tilesPath })(
+	const stacked = await createTileStore({ onFailure, tilesPath }).getTile(
 		['first', 'second', 'third'].flatMap((name) => getRequest(name)),
 		signal,
 	);
@@ -175,4 +241,30 @@ test('stacks the nearest year on top, and fills its gaps from the next', async (
 			.raw()
 			.toBuffer()),
 	]).toEqual([...red, ...green, ...blue]);
+});
+
+test('names every photo from the nearest year that shows something at a point', async () => {
+	const half = await drawColumns((column) => [0, 0, 0, column < 100 ? 255 : 0]);
+	const full = await drawTile(255);
+
+	fetchMock.mockImplementation((url) =>
+		Promise.resolve(new Response(url.endsWith('half') ? half : full)),
+	);
+
+	const store = createTileStore({ onFailure, tilesPath });
+	const [later] = getRequest('later');
+	const tiles = [
+		...getRequest('half'),
+		...getRequest('full'),
+		{ ...later!, edition: { ...later!.edition, year: 1970 } },
+	];
+
+	async function findNames(left: number) {
+		const editions = await store.findEditionsAt(tiles, { left, top: 0 }, signal);
+
+		return editions?.map(({ id }) => id);
+	}
+
+	expect(await findNames(50)).toEqual(['half', 'full']);
+	expect(await findNames(150)).toEqual(['full']);
 });

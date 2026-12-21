@@ -1,38 +1,55 @@
-import type { FC, RefObject } from 'react';
+import type { FC, ReactNode, RefObject } from 'react';
 import type { ControlPosition, MapRef } from 'react-map-gl/maplibre';
 
 import { useEffect, useId, useState } from 'react';
 import { useMap } from 'react-map-gl/maplibre';
 
-import type { RasterLayer } from '#data/data-raster.ts';
+import type { RasterLayer, RasterPhoto } from '#data/data-raster.ts';
 
 import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { ControlPanel } from '#controls/controls-panel.tsx';
-import { useRasterLayers } from '#data/data-raster.ts';
+import { useRasterCenter, useRasterLayers } from '#data/data-raster.ts';
 import { useMapConfig } from '#lib/config.tsx';
+import { MapIconClose } from '#lib/icons.tsx';
 import { getMinMapZoom, MapSourceRaster } from '#source/source-raster.tsx';
 
 import '../../styles/raster.css';
 
 const labels = {
+	blank: 'Nothing at the center of the view.',
 	button: 'Old maps and aerial photos',
 	buttonOn: 'Old maps and aerial photos, showing',
 	empty: 'Nothing available here.',
 	layers: 'Layer',
+	looking: 'Checking the center of the view…',
 	lookupFailed: 'Could not look up this place.',
+	nearest: 'Nearest to',
 	off: 'Off',
 	opacity: 'Opacity',
 	partial: 'Covers part of this view',
+	photos: 'Photo',
 	years: 'Year',
 	zoomIn: 'Zoom in to see this layer.',
 } as const;
 
 function readView(map: MapRef | undefined) {
-	if (!map) return { bounds: '', zoom: 0 };
+	if (!map) return { bounds: '', position: '', zoom: 0 };
 
-	return { bounds: map.getBounds().toArray().flat().join(','), zoom: map.getZoom() };
+	const zoom = map.getZoom();
+	const { lat, lng } = map.getCenter();
+	const position = new URLSearchParams({
+		latitude: String(lat),
+		longitude: String(lng),
+		zoom: String(zoom),
+	});
+
+	return {
+		bounds: map.getBounds().toArray().flat().join(','),
+		position: position.toString(),
+		zoom,
+	};
 }
 
 function useSettledView() {
@@ -64,8 +81,9 @@ function useRasterPanel(url: string, isOpen: boolean) {
 	const [isOn, setIsOn] = useState(false);
 	const [layerId, setLayerId] = useState<string>();
 	const [opacity, setOpacity] = useState(1);
+	const [topId, setTopId] = useState<string>();
 	const [year, setYear] = useState<number>();
-	const { bounds, zoom } = useSettledView();
+	const { bounds, position, zoom } = useSettledView();
 	const lookup = useRasterLayers(url, { bounds, isEnabled: isOpen || isOn, year });
 	const layers = lookup.data ?? [];
 	const layer = pickLayer(layers, layerId);
@@ -81,10 +99,13 @@ function useRasterPanel(url: string, isOpen: boolean) {
 		layers,
 		lookup,
 		opacity,
+		position,
 		setIsOn,
 		setLayerId,
 		setOpacity,
+		setTopId,
 		setYear,
+		topId,
 		year,
 	};
 }
@@ -99,33 +120,51 @@ function getNotice({ isOn, isTooFarOut, layer, lookup }: RasterPanelState) {
 	return;
 }
 
-function getYearTooltip(
-	{ center }: RasterLayer,
-	{ isPartial, isSelected }: { isPartial: boolean; isSelected: boolean },
+function getCenterNotice(
+	{ data: photos, isError }: ReturnType<typeof useRasterCenter>,
+	{ year: chosenYear, years }: { year: number | undefined; years: RasterLayer['years'] },
 ) {
-	if (isSelected && center?.note) return center.note;
-	if (isPartial) return labels.partial;
+	if (isError) return labels.lookupFailed;
+	if (!photos) return labels.looking;
 
-	return;
+	const [photo, ...others] = photos;
+
+	if (!photo) return labels.blank;
+
+	const title = others.length > 0 ? '' : photo.note;
+
+	if (photo.year === chosenYear) return title;
+
+	const chosen = years.find(({ year }) => year === chosenYear);
+
+	return `${labels.nearest} ${chosen?.label ?? String(chosenYear)}: ${title}`;
 }
 
 const RasterChoice: FC<{
+	icon?: ReactNode;
 	isPartial?: boolean;
 	isSelected: boolean;
 	label: string;
 	onChoose: () => void;
 	tooltip?: string | undefined;
-}> = function RasterChoice({ isPartial = false, isSelected, label, onChoose, tooltip }) {
+}> = function RasterChoice({ icon, isPartial = false, isSelected, label, onChoose, tooltip }) {
 	return (
 		<button
+			aria-label={icon ? label : undefined}
 			aria-pressed={isSelected}
 			className="map-raster-choice"
 			data-partial={isPartial ? '' : undefined}
 			onClick={onChoose}
-			title={tooltip}
+			title={icon ? label : tooltip}
 			type="button"
 		>
-			{label}
+			{icon ? (
+				<svg aria-hidden="true" className="map-raster-choice-icon" viewBox="0 0 24 24">
+					{icon}
+				</svg>
+			) : (
+				label
+			)}
 		</button>
 	);
 };
@@ -133,13 +172,6 @@ const RasterChoice: FC<{
 const RasterLayerChoices: FC<{ panel: RasterPanelState }> = function RasterLayerChoices({ panel }) {
 	return (
 		<div aria-label={labels.layers} className="map-raster-choices" role="group">
-			<RasterChoice
-				isSelected={!panel.isOn}
-				label={labels.off}
-				onChoose={() => {
-					panel.setIsOn(false);
-				}}
-			/>
 			{panel.layers.map(({ id, label, tooltip }) => (
 				<RasterChoice
 					isSelected={panel.isOn && id === panel.layer?.id}
@@ -152,29 +184,70 @@ const RasterLayerChoices: FC<{ panel: RasterPanelState }> = function RasterLayer
 					tooltip={tooltip}
 				/>
 			))}
+			<RasterChoice
+				icon={<MapIconClose />}
+				isSelected={!panel.isOn}
+				label={labels.off}
+				onChoose={() => {
+					panel.setIsOn(false);
+				}}
+			/>
 		</div>
 	);
 };
 
+const RasterPhotoChoices: FC<{ panel: RasterPanelState; photos: Array<RasterPhoto> }> =
+	function RasterPhotoChoices({ panel, photos }) {
+		const top = photos.find(({ id }) => id === panel.topId) ?? photos[0];
+
+		return (
+			<div aria-label={labels.photos} className="map-raster-choices" role="group">
+				{photos.map(({ id, note }) => (
+					<RasterChoice
+						isSelected={id === top?.id}
+						key={id}
+						label={note}
+						onChoose={() => {
+							panel.setTopId(id);
+						}}
+						tooltip={id}
+					/>
+				))}
+			</div>
+		);
+	};
+
 const RasterLayerOptions: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 	function RasterLayerOptions({ layer, panel }) {
+		const { lookup, position } = panel;
+		const center = useRasterCenter(
+			lookup.isPlaceholderData ? undefined : layer.centerUrl,
+			position,
+		);
+		const isChosenYearListed = layer.years.some(({ year }) => year === panel.year);
+		const shownYear = isChosenYearListed ? panel.year : center.data?.[0]?.year;
+
 		return (
 			<>
-				{layer.years.length > 0 ? (
-					<div aria-label={labels.years} className="map-raster-choices" role="group">
-						{layer.years.map(({ isPartial, year }) => (
-							<RasterChoice
-								isPartial={isPartial}
-								isSelected={year === panel.year}
-								key={year}
-								label={String(year)}
-								onChoose={() => {
-									panel.setYear(year);
-								}}
-								tooltip={getYearTooltip(layer, { isPartial, isSelected: year === panel.year })}
-							/>
-						))}
-					</div>
+				<div aria-label={labels.years} className="map-raster-choices" role="group">
+					{layer.years.map(({ isPartial, label, year }) => (
+						<RasterChoice
+							isPartial={isPartial}
+							isSelected={year === shownYear}
+							key={year}
+							label={label}
+							onChoose={() => {
+								panel.setYear(year);
+							}}
+							tooltip={isPartial ? labels.partial : undefined}
+						/>
+					))}
+				</div>
+				<p className="map-raster-notice" role="status">
+					{getCenterNotice(center, { year: panel.year, years: layer.years })}
+				</p>
+				{center.data && center.data.length > 1 ? (
+					<RasterPhotoChoices panel={panel} photos={center.data} />
 				) : undefined}
 				<label className="map-raster-opacity">
 					{labels.opacity}
@@ -232,7 +305,7 @@ const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
 			isClosedFromOutside: false,
 		});
 		const panel = useRasterPanel(url, isOpen);
-		const { isOn, layer, lookup, opacity } = panel;
+		const { isOn, layer, lookup, opacity, topId } = panel;
 
 		return (
 			<>
@@ -259,7 +332,9 @@ const RasterLayersControl: FC<{ position: ControlPosition; url: string }> =
 				{isOpen && !lookup.isPending ? (
 					<RasterPanel id={panelId} openerRef={openerRef} panel={panel} ref={overlayRef} />
 				) : undefined}
-				{isOn && layer ? <MapSourceRaster layer={layer} opacity={opacity} /> : undefined}
+				{isOn && layer ? (
+					<MapSourceRaster layer={layer} opacity={opacity} topId={topId} />
+				) : undefined}
 			</>
 		);
 	};

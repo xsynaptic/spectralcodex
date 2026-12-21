@@ -6,14 +6,34 @@ import { getCachePaths } from '@spectralcodex/shared/paths';
 import { RasterLayersSchema } from '@spectralcodex/shared/schemas';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import * as R from 'remeda';
 
-import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
+import {
+	findCenterTiles,
+	findTiles,
+	getLayersInView,
+} from '#dev/raster-layers/raster-layers-lookup.ts';
 import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
 import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
 
 interface RouteContext {
 	definitions: Array<RasterLayerDefinition>;
-	getTile: ReturnType<typeof createTileStore>;
+	store: ReturnType<typeof createTileStore>;
+}
+
+function getClosedSignal(response: ServerResponse) {
+	const closed = new AbortController();
+
+	response.on('close', () => {
+		closed.abort();
+	});
+
+	return closed.signal;
+}
+
+function sendJson(response: ServerResponse, body: unknown) {
+	response.setHeader('Content-Type', 'application/json');
+	response.end(JSON.stringify(body));
 }
 
 function sendStatus(response: ServerResponse, status: number) {
@@ -46,29 +66,51 @@ function serveView(
 
 	const year = searchParams.has('year') ? Number(searchParams.get('year')) : undefined;
 
-	response.setHeader('Content-Type', 'application/json');
-	response.end(JSON.stringify(getLayersInView(definitions, bounds as RasterArea['bounds'], year)));
+	sendJson(response, getLayersInView(definitions, bounds as RasterArea['bounds'], year));
+}
+
+async function serveCenter(
+	response: ServerResponse,
+	{ pathname, searchParams }: URL,
+	{ definitions, store }: RouteContext,
+) {
+	const center = findCenterTiles(definitions, pathname, searchParams);
+
+	if (!center) {
+		sendStatus(response, 400);
+		return;
+	}
+
+	const editions = await store.findEditionsAt(
+		center.tiles,
+		center.pixel,
+		getClosedSignal(response),
+	);
+
+	if (!editions) {
+		sendStatus(response, 503);
+		return;
+	}
+
+	sendJson(
+		response,
+		editions.map((edition) => R.pick(edition, ['id', 'note', 'year'])),
+	);
 }
 
 async function serveTile(
 	response: ServerResponse,
-	pathname: string,
-	{ definitions, getTile }: RouteContext,
+	{ pathname, searchParams }: URL,
+	{ definitions, store }: RouteContext,
 ) {
-	const tiles = findTiles(definitions, pathname);
+	const tiles = findTiles(definitions, pathname, searchParams.get('top') ?? '');
 
 	if (!tiles) {
 		sendStatus(response, 404);
 		return;
 	}
 
-	const closed = new AbortController();
-
-	response.on('close', () => {
-		closed.abort();
-	});
-
-	const bytes = await getTile(tiles, closed.signal);
+	const bytes = await store.getTile(tiles, getClosedSignal(response));
 
 	if (!bytes) {
 		sendStatus(response, 503);
@@ -86,7 +128,8 @@ async function serveTile(
 
 function createRequestHandler(context: RouteContext, logger: AstroIntegrationLogger) {
 	return async function serveRasterLayers(request: IncomingMessage, response: ServerResponse) {
-		const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
+		const url = new URL(request.url ?? '/', 'http://localhost');
+		const { pathname, searchParams } = url;
 
 		response.setHeader('Cache-Control', 'no-cache');
 
@@ -96,7 +139,8 @@ function createRequestHandler(context: RouteContext, logger: AstroIntegrationLog
 		}
 
 		try {
-			await serveTile(response, pathname, context);
+			if (pathname.endsWith('/center')) await serveCenter(response, url, context);
+			else await serveTile(response, url, context);
 		} catch (error) {
 			logger.error(`${pathname}: ${error instanceof Error ? error.message : String(error)}`);
 			sendStatus(response, 500);
@@ -113,7 +157,7 @@ export default function devRasterLayers({ cachePath }: { cachePath: string }): A
 				const serveRasterLayers = createRequestHandler(
 					{
 						definitions: await readDefinitions(rasterLayersPath),
-						getTile: createTileStore({
+						store: createTileStore({
 							onFailure: (message) => {
 								logger.warn(message);
 							},

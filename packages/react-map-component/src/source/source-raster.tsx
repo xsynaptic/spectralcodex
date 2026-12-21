@@ -44,23 +44,26 @@ export function getMinMapZoom({ minZoom }: RasterLayer) {
 export const MapSourceRaster: FC<{
 	layer: RasterLayer;
 	opacity: number;
-}> = function MapSourceRaster({ layer, opacity }) {
-	useFailedTileRetry(layer.tileUrl);
+	topId: string | undefined;
+}> = function MapSourceRaster({ layer, opacity, topId }) {
+	const tileUrl = topId ? `${layer.tileUrl}?top=${topId}` : layer.tileUrl;
+
+	useFailedTileRetry(tileUrl);
 
 	return (
 		<Source
 			attribution={layer.attribution}
-			id={layer.tileUrl}
-			key={layer.tileUrl}
+			id={tileUrl}
+			key={tileUrl}
 			maxzoom={layer.maxZoom}
 			minzoom={layer.minZoom}
-			tiles={[layer.tileUrl]}
+			tiles={[tileUrl]}
 			tileSize={256}
 			type="raster"
 		>
 			<Layer
 				beforeId={rasterSlotId}
-				id={layer.tileUrl}
+				id={tileUrl}
 				minzoom={getMinMapZoom(layer)}
 				paint={{ 'raster-opacity': opacity }}
 				type="raster"
