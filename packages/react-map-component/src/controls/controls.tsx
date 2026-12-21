@@ -17,7 +17,7 @@ import { useMapConfig } from '#lib/config.tsx';
 
 const LayersControl = import.meta.env.DEV
 	? lazy(async () => {
-			const { LayersControl: Control } = await import('#controls/controls-layers.tsx');
+			const { LayersControl: Control } = await import('#layers/layers-control.tsx');
 
 			return { default: Control };
 		})

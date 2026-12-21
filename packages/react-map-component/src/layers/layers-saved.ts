@@ -1,7 +1,7 @@
 import { mapDataLayerStorageKeyPrefix, mapRasterStorageKeyPrefix } from '#lib/constants.ts';
 import { readSavedState, writeSavedState } from '#lib/saved-state.ts';
 
-interface SavedRasterLayer {
+export interface RasterChoices {
 	isOn: boolean;
 	layerId: string | undefined;
 	opacity: number;
@@ -9,7 +9,7 @@ interface SavedRasterLayer {
 	year: number | undefined;
 }
 
-interface SavedDataLayer {
+export interface DataLayerChoices {
 	layerId: string | undefined;
 	opacity: number;
 }
@@ -36,14 +36,14 @@ function getDataLayerStorageKey(mapId: string) {
 	return `${mapDataLayerStorageKeyPrefix}${mapId}`;
 }
 
-export function writeSavedRasterLayer(mapId: string | undefined, state: SavedRasterLayer) {
+export function writeSavedRasterLayer(mapId: string | undefined, state: RasterChoices) {
 	if (!mapId) return;
 
 	writeSavedState(getRasterStorageKey(mapId), state);
 }
 
-export function readSavedRasterLayer(mapId: string | undefined): SavedRasterLayer {
-	const saved = mapId ? readSavedState<SavedRasterLayer>(getRasterStorageKey(mapId)) : undefined;
+export function readSavedRasterLayer(mapId: string | undefined): RasterChoices {
+	const saved = mapId ? readSavedState<RasterChoices>(getRasterStorageKey(mapId)) : undefined;
 
 	return {
 		isOn: saved?.isOn === true,
@@ -54,14 +54,14 @@ export function readSavedRasterLayer(mapId: string | undefined): SavedRasterLaye
 	};
 }
 
-export function writeSavedDataLayer(mapId: string | undefined, state: SavedDataLayer) {
+export function writeSavedDataLayer(mapId: string | undefined, state: DataLayerChoices) {
 	if (!mapId) return;
 
 	writeSavedState(getDataLayerStorageKey(mapId), state);
 }
 
-export function readSavedDataLayer(mapId: string | undefined): SavedDataLayer {
-	const saved = mapId ? readSavedState<SavedDataLayer>(getDataLayerStorageKey(mapId)) : undefined;
+export function readSavedDataLayer(mapId: string | undefined): DataLayerChoices {
+	const saved = mapId ? readSavedState<DataLayerChoices>(getDataLayerStorageKey(mapId)) : undefined;
 
 	return { layerId: parseString(saved?.layerId), opacity: parseOpacity(saved?.opacity) };
 }

@@ -16,19 +16,18 @@ export interface MapComponentProps extends Partial<
 	bounds?: MapScope['bounds'] | undefined;
 	center?: [number, number];
 	controls?: ReadonlyArray<MapHostControlName> | undefined;
-	dataLayers?: Array<MapDataLayer> | undefined;
 	host?: MapHostOptions | undefined;
 	imageBaseUrl?: string | undefined;
 	isDev?: boolean | undefined;
 	isObjectiveFilterEnabled?: boolean | undefined;
 	languages?: Array<string> | undefined;
+	layers?: MapLayersOptions | undefined;
 	mapFeaturesRule: MapFeaturesRule;
 	mapId?: string | undefined;
 	maxBounds?: MapScope['bounds'] | undefined;
 	messages?: Partial<MapMessages> | undefined;
 	payloadBase: MapPayloadBase;
 	protomapsApiKey?: string | undefined;
-	rasterLayersUrl?: string | undefined;
 	scopeVersion?: string | undefined;
 	style?: CSSProperties | undefined;
 	targetIds?: Array<string> | undefined;
@@ -36,6 +35,11 @@ export interface MapComponentProps extends Partial<
 
 export interface MapDataLayer extends DataLayer {
 	url: string;
+}
+
+export interface MapLayersOptions {
+	dataLayers: Array<MapDataLayer>;
+	rasterUrl: string;
 }
 
 export type MapClickOutcome =

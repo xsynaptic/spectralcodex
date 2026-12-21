@@ -1,6 +1,6 @@
 ---
 import { ReactMapComponent } from '@spectralcodex/react-map-component';
-import { dataLayers } from '@spectralcodex/shared/data-layers';
+import { dataLayers, getDataLayerFileName } from '@spectralcodex/shared/data-layers';
 
 import type { AtlasDirectiveOptions } from '#lib/atlas/atlas-directive.ts';
 
@@ -22,11 +22,13 @@ const t = getTranslations();
 
 const devLayersProps = import.meta.env.DEV
 	? {
-			dataLayers: dataLayers.map((layer) => ({
-				...layer,
-				url: `${atlasDataLayersPath}/${layer.id}.geojson`,
-			})),
-			rasterLayersUrl: atlasRasterLayersPath,
+			layers: {
+				dataLayers: dataLayers.map((layer) => ({
+					...layer,
+					url: `${atlasDataLayersPath}/${getDataLayerFileName(layer.id)}`,
+				})),
+				rasterUrl: atlasRasterLayersPath,
+			},
 		}
 	: {};
 

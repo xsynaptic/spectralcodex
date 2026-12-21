@@ -1,13 +1,14 @@
 import type { AstroIntegration } from 'astro';
 import type { ServerResponse } from 'node:http';
 
+import { dataLayers, getDataLayerFileName } from '@spectralcodex/shared/data-layers';
 import { getCachePaths } from '@spectralcodex/shared/paths';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { atlasDataLayersPath } from '#lib/atlas/atlas-constants.ts';
 
-const filePathPattern = /^\/[a-z\d-]+\.geojson$/;
+const filePaths = new Set(dataLayers.map(({ id }) => `/${getDataLayerFileName(id)}`));
 
 export default function devDataLayers({ cachePath }: { cachePath: string }): AstroIntegration {
 	const { dataLayersPath } = getCachePaths(path.resolve(cachePath));
@@ -32,7 +33,7 @@ export default function devDataLayers({ cachePath }: { cachePath: string }): Ast
 				server.middlewares.use(atlasDataLayersPath, (request, response, next) => {
 					const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
-					if (!filePathPattern.test(pathname)) {
+					if (!filePaths.has(pathname)) {
 						next();
 						return;
 					}

@@ -1,6 +1,6 @@
 import type { DataLayerId } from '@spectralcodex/shared/data-layers';
 
-import { dataLayers } from '@spectralcodex/shared/data-layers';
+import { dataLayers, getDataLayerFileName } from '@spectralcodex/shared/data-layers';
 import { writeFileAtomic } from '@spectralcodex/shared/files';
 import { getCachePaths } from '@spectralcodex/shared/paths';
 import { log } from '@xsynaptic/astro-scripts';
@@ -53,7 +53,7 @@ await runCommand({
 		for (const { id, levels } of dataLayers) {
 			const output = JSON.stringify(getContours(grid, values[id], levels));
 
-			await writeFileAtomic(path.join(dataLayersPath, `${id}.geojson`), output);
+			await writeFileAtomic(path.join(dataLayersPath, getDataLayerFileName(id)), output);
 			log.success(`${id}: ${(output.length / 1_000_000).toFixed(1)} MB`);
 		}
 	},

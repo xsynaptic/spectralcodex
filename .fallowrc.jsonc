@@ -87,6 +87,7 @@
 					"packages/react-map-component/src/react-map-component.tsx",
 					"packages/react-map-component/src/canvas/**",
 					"packages/react-map-component/src/controls/**",
+					"packages/react-map-component/src/layers/**",
 					"packages/react-map-component/src/popup/**",
 					"packages/react-map-component/src/search/**",
 					"packages/react-map-component/src/source/**",

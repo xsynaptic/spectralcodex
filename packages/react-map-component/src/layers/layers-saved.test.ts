@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { defaultMapFilter } from '#data/data-filter.ts';
 import {
 	readSavedDataLayer,
 	readSavedRasterLayer,
 	writeSavedDataLayer,
 	writeSavedRasterLayer,
-} from '#controls/controls-saved-layers.ts';
-import { defaultMapFilter } from '#data/data-filter.ts';
+} from '#layers/layers-saved.ts';
 import { mapDataLayerStorageKeyPrefix, mapRasterStorageKeyPrefix } from '#lib/constants.ts';
 import { writeSavedState } from '#lib/saved-state.ts';
 import { stubStorage } from '#lib/storage-test-utils.ts';

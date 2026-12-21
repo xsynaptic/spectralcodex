@@ -41,3 +41,7 @@ export const dataLayers = [
 ] as const satisfies ReadonlyArray<DataLayer>;
 
 export type DataLayerId = (typeof dataLayers)[number]['id'];
+
+export function getDataLayerFileName(id: string) {
+	return `${id}.geojson`;
+}

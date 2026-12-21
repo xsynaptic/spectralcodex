@@ -20,10 +20,6 @@ export interface RasterPhoto {
 	year: number;
 }
 
-export function fillRasterYear(url: string, year: number) {
-	return url.replace('{year}', () => String(year));
-}
-
 export function useRasterLayers(
 	url: string,
 	{ bounds, isEnabled }: { bounds: string; isEnabled: boolean },
@@ -38,8 +34,8 @@ export function useRasterLayers(
 	});
 }
 
-export function useRasterCenter(centerUrl: string, position: string) {
-	const url = position ? `${centerUrl}?${position}` : undefined;
+export function useRasterCenter(centerUrl: string | undefined, position: string) {
+	const url = centerUrl && position ? `${centerUrl}?${position}` : undefined;
 
 	return useQuery({
 		queryFn: url ? () => fetchMapJson<Array<RasterPhoto>>(url) : skipToken,
