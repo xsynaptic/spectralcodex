@@ -1,11 +1,9 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-export function useDocumentEventValue<Value>(
-	eventName: string,
-	getSnapshot: () => Value,
-	serverValue: Value,
-) {
-	const subscribe = useCallback(
+import { useMeasuredValue } from '#lib/measured-value.ts';
+
+function useDocumentListen(eventName: string) {
+	return useCallback(
 		(callback: () => void) => {
 			document.addEventListener(eventName, callback);
 
@@ -15,6 +13,20 @@ export function useDocumentEventValue<Value>(
 		},
 		[eventName],
 	);
+}
 
-	return useSyncExternalStore(subscribe, getSnapshot, () => serverValue);
+export function useDocumentEventValue<Value>(
+	eventName: string,
+	getSnapshot: () => Value,
+	serverValue: Value,
+) {
+	return useSyncExternalStore(useDocumentListen(eventName), getSnapshot, () => serverValue);
+}
+
+export function useDocumentEventMeasure<Value>(
+	eventName: string,
+	measure: () => Value,
+	serverValue: Value,
+) {
+	return useMeasuredValue(useDocumentListen(eventName), measure, serverValue);
 }

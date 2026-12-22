@@ -3,7 +3,7 @@ import type { MapRef } from 'react-map-gl/maplibre';
 import { useCallback } from 'react';
 
 import { mapInsetProperty, mapPageHiddenProperty, mapSyncEventName } from '#lib/constants.ts';
-import { useDocumentEventValue } from '#lib/document-event.ts';
+import { useDocumentEventMeasure } from '#lib/document-event.ts';
 
 function readHostNumber(container: HTMLElement, property: string) {
 	const value = Number(getComputedStyle(container).getPropertyValue(property).replace('px', ''));
@@ -20,9 +20,9 @@ export function isHostPageHidden(container: HTMLElement) {
 }
 
 export function useHostInset(map: MapRef | undefined) {
-	const getInset = useCallback(() => readHostInset(map?.getContainer()), [map]);
+	const measureInset = useCallback(() => readHostInset(map?.getContainer()), [map]);
 
-	return useDocumentEventValue(mapSyncEventName, getInset, 0);
+	return useDocumentEventMeasure(mapSyncEventName, measureInset, 0);
 }
 
 export function applyHostInset(map: MapRef, inset: number) {

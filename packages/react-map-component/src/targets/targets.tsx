@@ -12,7 +12,7 @@ import { useMapRows } from '#data/data-query.ts';
 import { applyHostInset, useHostInset } from '#host/host-inset.ts';
 import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
 import { mapSyncEventName } from '#lib/constants.ts';
-import { useDocumentEventValue } from '#lib/document-event.ts';
+import { useDocumentEventMeasure } from '#lib/document-event.ts';
 import { selectScope, selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore } from '#store/store.tsx';
 import { getTargetBounds, isInView } from '#targets/targets-fit-factory.ts';
@@ -81,9 +81,9 @@ function useViewFit(view: MapFitView) {
 		if (map) applyHostInset(map, inset);
 	}, [inset, map]);
 
-	const getWidth = useCallback(() => map?.getContainer().clientWidth ?? 0, [map]);
+	const measureWidth = useCallback(() => map?.getContainer().clientWidth ?? 0, [map]);
 
-	const width = useDocumentEventValue(mapSyncEventName, getWidth, 0);
+	const width = useDocumentEventMeasure(mapSyncEventName, measureWidth, 0);
 
 	const key = `${view.targetIds.join(' ')} ${JSON.stringify(view.bounds)} ${String(width)}`;
 

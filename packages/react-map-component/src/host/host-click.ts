@@ -8,7 +8,7 @@ import { useMap } from 'react-map-gl/maplibre';
 
 import type { MapClickHit } from '#host/host-click-factory.ts';
 
-import { useMapRows } from '#data/data-query.ts';
+import { useReadMapRows } from '#data/data-query.ts';
 import { resolveClick } from '#host/host-click-factory.ts';
 import { isHostPageHidden } from '#host/host-inset.ts';
 import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
@@ -20,7 +20,7 @@ import {
 } from '#lib/popup-layout-factory.ts';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { selectTargetIds } from '#store/store-factory.ts';
-import { useMapStore } from '#store/store.tsx';
+import { useMapStore, useMapStoreApi } from '#store/store.tsx';
 
 function easeToPopup(
 	map: MaplibreMap,
@@ -54,12 +54,13 @@ function easeToPin(map: MaplibreMap, center: [number, number]) {
 
 export function useClickResolver() {
 	const { host } = useMapConfig();
-	const scopeUrl = useMapStore((state) => state.scope?.url);
-	const targetIds = useMapStore(selectTargetIds);
-	const { data: rows } = useMapRows();
+	const store = useMapStoreApi();
+	const readRows = useReadMapRows();
 
 	return useCallback(
 		(hit: MapClickHit, map: MaplibreMap) => {
+			const state = store.getState();
+			const rows = readRows();
 			const row = rows && hit.kind === 'point' ? getMapRowById(rows, hit.pointId) : undefined;
 
 			return resolveClick({
@@ -67,18 +68,18 @@ export function useClickResolver() {
 				hit,
 				isPageHidden: isHostPageHidden(map.getContainer()),
 				pointUrl: row?.properties.url,
-				scopeUrl,
-				targetIds,
+				scopeUrl: state.scope?.url,
+				targetIds: selectTargetIds(state),
 			});
 		},
-		[host, rows, scopeUrl, targetIds],
+		[host, readRows, store],
 	);
 }
 
 export function useMapClick() {
 	const { host } = useMapConfig();
 	const { applyClick, setPopupVisible } = useMapStore((state) => state.actions);
-	const { data: rows } = useMapRows();
+	const readRows = useReadMapRows();
 	const resolve = useClickResolver();
 	const trackMap = useTrackMap();
 
@@ -98,6 +99,7 @@ export function useMapClick() {
 					break;
 				}
 				case 'popup': {
+					const rows = readRows();
 					const row = rows ? getMapRowById(rows, outcome.pointId) : undefined;
 					const url = row?.properties.url;
 
@@ -109,7 +111,7 @@ export function useMapClick() {
 
 			return outcome;
 		},
-		[applyClick, host, resolve, rows, setPopupVisible, trackMap],
+		[applyClick, host, readRows, resolve, setPopupVisible, trackMap],
 	);
 }
 

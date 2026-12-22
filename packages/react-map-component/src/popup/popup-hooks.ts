@@ -2,20 +2,13 @@ import type { MapPopupItem, MapSourceItem } from '@spectralcodex/map-codec';
 import type { LngLat } from 'maplibre-gl';
 
 import { getMapRowLabel } from '@spectralcodex/map-codec';
-import {
-	useCallback,
-	useEffect,
-	useEffectEvent,
-	useMemo,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useMap } from 'react-map-gl/maplibre';
 
 import { useMapChunk, useMapRow } from '#data/data-query.ts';
 import { useClickResolver } from '#host/host-click.ts';
 import { useMapConfig } from '#lib/config.tsx';
+import { useMeasuredValue } from '#lib/measured-value.ts';
 import { getPopupCoordinates, getPopupLayout } from '#lib/popup-layout-factory.ts';
 import {
 	findPopupImageSources,
@@ -120,7 +113,7 @@ export function useMapHoverPreload() {
 export function useMapPopupLayout() {
 	const { current: map } = useMap();
 
-	const subscribe = useCallback(
+	const listen = useCallback(
 		(callback: () => void) => {
 			map?.on('resize', callback);
 
@@ -131,9 +124,9 @@ export function useMapPopupLayout() {
 		[map],
 	);
 
-	const getWidth = useCallback(() => map?.getContainer().clientWidth ?? 0, [map]);
+	const measureWidth = useCallback(() => map?.getContainer().clientWidth ?? 0, [map]);
 
-	const containerWidth = useSyncExternalStore(subscribe, getWidth, () => 0);
+	const containerWidth = useMeasuredValue(listen, measureWidth, 0);
 
 	return getPopupLayout(containerWidth);
 }
