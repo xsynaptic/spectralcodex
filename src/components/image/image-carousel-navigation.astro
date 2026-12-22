@@ -1,4 +1,5 @@
 ---
+import Icon from '#components/parts/icon.astro';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 const t = getTranslations();
@@ -10,22 +11,7 @@ const t = getTranslations();
 	data-carousel-nav="prev"
 	type="button"
 >
-	<svg
-		aria-hidden="true"
-		height="24"
-		viewBox="0 0 24 24"
-		width="24"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		<path
-			d="m15 18l-6-6l6-6"
-			fill="none"
-			stroke="currentColor"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="3"
-		></path>
-	</svg>
+	<Icon name="caret-left-bold" size={32} />
 </button>
 <button
 	aria-label={t('carousel.nav.next')}
@@ -33,22 +19,7 @@ const t = getTranslations();
 	data-carousel-nav="next"
 	type="button"
 >
-	<svg
-		aria-hidden="true"
-		height="24"
-		viewBox="0 0 24 24"
-		width="24"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		<path
-			d="m9 18l6-6l-6-6"
-			fill="none"
-			stroke="currentColor"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="3"
-		></path>
-	</svg>
+	<Icon name="caret-right-bold" size={32} />
 </button>
 
 <script>

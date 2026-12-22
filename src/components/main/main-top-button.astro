@@ -1,4 +1,5 @@
 ---
+import Icon from '#components/parts/icon.astro';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 const t = getTranslations();
@@ -14,9 +15,7 @@ const t = getTranslations();
 		class="flex p-3 transition-colors duration-200"
 		type="button"
 	>
-		<svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24">
-			<use href="#icon:chevron-up"></use>
-		</svg>
+		<Icon name="arrow-up-bold" size={24} />
 	</button>
 </top-button>
 

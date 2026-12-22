@@ -13,6 +13,7 @@
 		"./entries": "./src/entries.ts",
 		"./files": "./src/files.ts",
 		"./i18n": "./src/i18n.ts",
+		"./icons": "./src/icons.ts",
 		"./images": "./src/images.ts",
 		"./links": "./src/links.ts",
 		"./map": "./src/map/index.ts",

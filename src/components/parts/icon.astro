@@ -1,0 +1,17 @@
+---
+import type { IconName } from '#components/parts/icon-names.ts';
+
+import { getIconId, getIconViewBox } from '#components/parts/icon-names.ts';
+
+interface Props {
+	class?: string | undefined;
+	name: IconName;
+	size: number;
+}
+
+const { class: className, name, size } = Astro.props;
+---
+
+<svg aria-hidden="true" class={className} height={size} viewBox={getIconViewBox(name)} width={size}>
+	<use href={`#${getIconId(name)}`} />
+</svg>

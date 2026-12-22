@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'astro/types';
 import type { Pagination } from '#lib/utils/pagination-types.ts';
 
 import Anchor from '#components/parts/anchor.astro';
+import Icon from '#components/parts/icon.astro';
 import { renderSlot } from '#lib/utils/astro.ts';
 
 interface Props extends HTMLAttributes<'nav'> {
@@ -74,9 +75,7 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 							aria-hidden="true"
 							class="pagination-arrow pointer-events-none absolute flex items-center text-accent-400"
 						>
-							<svg height="16" viewBox="0 0 24 24" width="16">
-								<use href="#icon:chevron-down" />
-							</svg>
+							<Icon name="caret-down-bold" size={11} />
 						</span>
 					</span>
 					{selectSuffix ? (
@@ -93,8 +92,8 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 			</div>
 			<div class="flex items-center gap-6">
 				{previous ? (
-					<span class="flex flex-wrap gap-1">
-						<span class="text-accent-300 select-none dark:text-accent-400">&lsaquo;</span>
+					<span class="flex flex-wrap items-center gap-1">
+						<Icon class="text-accent-300 dark:text-accent-400" name="caret-left-bold" size={11} />
 						<Anchor aria-label={previous.ariaLabel} href={previous.url}>
 							{previous.label}
 						</Anchor>
@@ -102,11 +101,11 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 				) : undefined}
 				<Fragment set:html={middleContent} />
 				{next ? (
-					<span class="flex flex-wrap gap-1">
+					<span class="flex flex-wrap items-center gap-1">
 						<Anchor aria-label={next.ariaLabel} href={next.url}>
 							{next.label}
 						</Anchor>
-						<span class="text-accent-300 select-none dark:text-accent-400">&rsaquo;</span>
+						<Icon class="text-accent-300 dark:text-accent-400" name="caret-right-bold" size={11} />
 					</span>
 				) : undefined}
 			</div>

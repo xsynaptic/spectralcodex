@@ -1,4 +1,5 @@
 ---
+import Icon from '#components/parts/icon.astro';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 interface Props {
@@ -23,14 +24,10 @@ const t = getTranslations();
 		<span data-copy-value>{coordinates}</span>
 		<span class="sr-only">{t('locations.coordinates.copy.label')}</span>
 		<span class="opacity-60 group-disabled:hidden" data-copy-icon>
-			<svg aria-hidden="true" height={iconSize} viewBox="0 0 24 24" width={iconSize}>
-				<use href="#icon:copy"></use>
-			</svg>
+			<Icon name="copy-bold" size={iconSize} />
 		</span>
 		<span class="text-success-600 dark:text-success-500" data-copy-icon-done hidden>
-			<svg aria-hidden="true" height={iconSize} viewBox="0 0 24 24" width={iconSize}>
-				<use href="#icon:check"></use>
-			</svg>
+			<Icon name="check-bold" size={iconSize} />
 		</span>
 	</button>
 	<span

@@ -50,8 +50,6 @@
 }
 
 .nav-icon {
-	width: 18px;
-	height: 100%;
 	color: var(--color-primary-500);
 	opacity: 1;
 	transition: transform 100ms var(--default-transition-timing-function) allow-discrete;
@@ -172,8 +170,7 @@
 
 .nav-sub-icon {
 	visibility: hidden;
-	width: 14px;
-	height: 100%;
+	flex-shrink: 0;
 	color: var(--color-primary-400);
 
 	@variant sm {

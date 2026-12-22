@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
+import Icon from '#components/parts/icon.astro';
 import { sendEventAttributes } from '#lib/analytics/analytics-events.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
@@ -25,42 +26,8 @@ const t = getTranslations();
 		title={t('site.mode.toggle.dark.label')}
 		type="button"
 	>
-		<svg
-			aria-hidden="true"
-			class="block dark:hidden"
-			height="24"
-			viewBox="0 0 24 24"
-			width="24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<g
-				fill="none"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				stroke-width="2"
-			>
-				<circle cx="12" cy="12" r="4"></circle>
-				<path d="M12 3v1m0 16v1m-9-9h1m16 0h1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707"></path>
-			</g>
-		</svg>
-		<svg
-			aria-hidden="true"
-			class="hidden dark:block"
-			height="24"
-			viewBox="0 0 24 24"
-			width="24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<path
-				d="M12 3a6 6 0 0 0 9 9a9 9 0 1 1-9-9"
-				fill="none"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				stroke-width="2"
-			></path>
-		</svg>
+		<Icon class="block dark:hidden" name="sun-bold" size={24} />
+		<Icon class="hidden dark:block" name="moon-bold" size={24} />
 	</button>
 </mode-toggle>
 

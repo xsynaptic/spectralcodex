@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'astro/types';
 
 import { getBundlePath } from '@xsynaptic/astro-pagefind/bundle';
 
+import Icon from '#components/parts/icon.astro';
 import { pagefindResultTemplate } from '#components/search/search-result-template.ts';
 import { sendEventAttributes } from '#lib/analytics/analytics-events.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
@@ -39,24 +40,7 @@ const t = getTranslations();
 		title={t('site.search.toggle.title')}
 		type="button"
 	>
-		<svg
-			aria-hidden="true"
-			height="24"
-			viewBox="0 0 24 24"
-			width="24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<g
-				fill="none"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				stroke-width="2"
-			>
-				<circle cx="11" cy="11" r="8"></circle>
-				<path d="m21 21l-4.35-4.35"></path>
-			</g>
-		</svg>
+		<Icon name="magnifying-glass-bold" size={24} />
 	</button>
 </search-toggle>
 <pagefind-modal reset-on-close>

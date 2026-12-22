@@ -7,17 +7,20 @@ import {
 	isCurrentNavigationItem,
 } from '#components/navigation/navigation-utils.ts';
 import Anchor from '#components/parts/anchor.astro';
+import Icon from '#components/parts/icon.astro';
 
 const triggerVariants = {
 	group: {
 		icon: 'nav-sub-icon',
-		iconHref: '#icon:chevron-right',
+		iconName: 'caret-right-bold',
+		iconSize: 10,
 		link: 'nav-sub-link',
 		trigger: 'nav-sub-trigger',
 	},
 	item: {
 		icon: 'nav-icon',
-		iconHref: '#icon:chevron-down',
+		iconName: 'caret-down-bold',
+		iconSize: 13,
 		link: 'nav-item-link',
 		trigger: 'nav-item-trigger',
 	},
@@ -64,8 +67,10 @@ const triggerClasses = [
 		</span>
 	) : undefined}
 	{hasChildren ? (
-		<svg aria-hidden="true" class={variantClasses.icon} height="24" viewBox="0 0 24 24" width="24">
-			<use href={variantClasses.iconHref} />
-		</svg>
+		<Icon
+			class={variantClasses.icon}
+			name={variantClasses.iconName}
+			size={variantClasses.iconSize}
+		/>
 	) : undefined}
 </div>

@@ -5,32 +5,19 @@
 	align-items: center;
 }
 
-.colophon-rss-icon {
-	position: relative;
-	width: 10px;
-	height: 10px;
-	margin-left: calc(var(--spacing) * 1);
-	background-color: var(--color-white);
-}
-
 /* Orange is the RSS icon's own colour, so it stays outside the site's colour roles */
-.colophon-rss-icon svg {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: 16px;
-	height: 16px;
+.colophon-rss-icon {
+	margin-left: calc(var(--spacing) * 1);
 	color: var(--color-orange-400);
-	transform: translate(-50%, -50%);
+	transition: color 300ms var(--default-transition-timing-function);
 }
 
-.colophon-rss-link:focus-visible .colophon-rss-icon svg {
+.colophon-rss-link:focus-visible .colophon-rss-icon {
 	color: var(--color-orange-300);
 }
 
 @media (hover: hover) {
-	.colophon-rss-icon svg:hover,
-	.colophon-rss-link:hover .colophon-rss-icon svg {
+	.colophon-rss-link:hover .colophon-rss-icon {
 		color: var(--color-orange-300);
 	}
 }

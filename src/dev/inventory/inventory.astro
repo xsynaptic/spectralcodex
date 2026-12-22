@@ -1,4 +1,8 @@
 ---
+import * as R from 'remeda';
+
+import type { IconName } from '#components/parts/icon-names.ts';
+
 import ChronologyActivity from '#components/chronology/chronology-activity.astro';
 import ChronologyItem from '#components/chronology/chronology-item.astro';
 import ChronologyNavigation from '#components/chronology/chronology-navigation.astro';
@@ -27,6 +31,7 @@ import CitationLine from '#components/parts/citation-line.astro';
 import DateDisplay from '#components/parts/date-display.astro';
 import DividedItem from '#components/parts/divided-item.astro';
 import Grid from '#components/parts/grid.astro';
+import Icon from '#components/parts/icon.astro';
 import Image from '#components/parts/image.astro';
 import ListColumnItem from '#components/parts/list-column-item.astro';
 import ListColumn from '#components/parts/list-column.astro';
@@ -266,6 +271,26 @@ const scriptSamples = [
 	{ label: 'Thai', ...sampleTitleThai },
 ];
 
+const iconBoxSizes = {
+	'arrow-up-bold': [24],
+	'caret-down-bold': [11, 13],
+	'caret-left-bold': [11, 32],
+	'caret-right-bold': [10, 11, 32],
+	'check-bold': [14],
+	'check-circle-bold': [20],
+	'copy-bold': [14],
+	'eye-bold': [24],
+	'eye-slash-bold': [24],
+	feed: [12],
+	'info-bold': [20],
+	'magnifying-glass-bold': [24],
+	'moon-bold': [24],
+	'share-network-fill': [16],
+	'sun-bold': [24],
+	'warning-circle-bold': [20],
+	'x-circle-bold': [20],
+} satisfies Record<IconName, Array<number>>;
+
 const backgroundUtilities = [
 	{ name: 'bg-fallback', note: 'Seigaiha pattern; stands in for a missing Image' },
 	{ name: 'bg-placeholder', note: 'LQIP frame; pixelated, cover, centered' },
@@ -423,6 +448,30 @@ const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-prim
 							</div>
 						))}
 					</div>
+				</div>
+			</Specimen>
+			<Specimen
+				name="Icons"
+				note="Phosphor Bold, with Fill for the share trigger; the feed badge is drawn for the site. Each glyph sits in an outlined box at every size a call site renders it."
+				source="components/main/main-sprites.astro"
+			>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
+					{R.entries(iconBoxSizes).map(([name, sizes]) => (
+						<div>
+							<div class="flex items-end gap-3 text-primary-700 dark:text-primary-300">
+								{sizes.map((size) => (
+									<Icon
+										class="outline outline-primary-200 dark:outline-primary-700"
+										name={name}
+										size={size}
+									/>
+								))}
+							</div>
+							<div class={`mt-2 ${captionClass}`}>
+								{name} {sizes.join(' / ')}
+							</div>
+						</div>
+					))}
 				</div>
 			</Specimen>
 			<Specimen

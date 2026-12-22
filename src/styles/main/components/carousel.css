@@ -70,17 +70,12 @@ image-carousel:not(:defined) .carousel-nav {
 	}
 }
 
-.carousel-nav svg {
-	width: calc(var(--spacing) * 8);
-	height: calc(var(--spacing) * 8);
-}
-
 .carousel-nav-prev {
 	left: 0.5em;
 }
 
 .carousel-nav-prev svg {
-	translate: -0.125rem 0;
+	translate: -0.0625rem 0;
 }
 
 .carousel-nav-next {
@@ -88,5 +83,5 @@ image-carousel:not(:defined) .carousel-nav {
 }
 
 .carousel-nav-next svg {
-	translate: 0.125rem 0;
+	translate: 0.0625rem 0;
 }

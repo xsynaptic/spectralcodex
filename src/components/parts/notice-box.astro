@@ -1,8 +1,10 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
+import type { IconName } from '#components/parts/icon-names.ts';
 import type { NoticeBoxSeverity } from '#components/types.ts';
 
+import Icon from '#components/parts/icon.astro';
 import { NoticeBoxSeverityEnum } from '#components/types.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
@@ -12,6 +14,13 @@ const severityLabelKeys = {
 	[NoticeBoxSeverityEnum.Success]: 'notice.severity.success',
 	[NoticeBoxSeverityEnum.Warning]: 'notice.severity.warning',
 } as const;
+
+const severityIcons = {
+	[NoticeBoxSeverityEnum.Error]: 'x-circle-bold',
+	[NoticeBoxSeverityEnum.Info]: 'info-bold',
+	[NoticeBoxSeverityEnum.Success]: 'check-circle-bold',
+	[NoticeBoxSeverityEnum.Warning]: 'warning-circle-bold',
+} as const satisfies Record<NoticeBoxSeverity, IconName>;
 
 const severityClasses = {
 	[NoticeBoxSeverityEnum.Error]: 'notice-error',
@@ -26,9 +35,6 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const { class: className, role = 'note', severity, showIcon = true, ...props } = Astro.props;
-
-// Glyphs from iconamoon information-circle, check-circle-1, attention-circle, and close-circle-1 (duotone)
-const iconSize = 20;
 
 const t = getTranslations();
 ---
@@ -45,78 +51,7 @@ const t = getTranslations();
 	{showIcon ? (
 		<div class="notice-icon border-r px-1 py-1">
 			<span class="sr-only">{t(severityLabelKeys[severity])}</span>
-			<svg
-				aria-hidden="true"
-				height={iconSize}
-				viewBox="0 0 24 24"
-				width={iconSize}
-				xmlns="http://www.w3.org/2000/svg"
-			>
-				<g fill="none">
-					<circle cx="12" cy="12" fill="currentColor" opacity="0.2" r="9" />
-					<circle
-						cx="12"
-						cy="12"
-						r="9"
-						stroke="currentColor"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-					/>
-					{severity === NoticeBoxSeverityEnum.Info ? (
-						<>
-							<path
-								d="M12 8h.01v.01H12z"
-								stroke="currentColor"
-								stroke-linejoin="round"
-								stroke-width="3"
-							/>
-							<path
-								d="M12 12v4"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-							/>
-						</>
-					) : undefined}
-					{severity === NoticeBoxSeverityEnum.Success ? (
-						<path
-							d="m15 10l-4 4l-2-2"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-						/>
-					) : undefined}
-					{severity === NoticeBoxSeverityEnum.Warning ? (
-						<>
-							<path
-								d="M12 16h.01v.01H12z"
-								stroke="currentColor"
-								stroke-linejoin="round"
-								stroke-width="3"
-							/>
-							<path
-								d="M12 12V8"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-							/>
-						</>
-					) : undefined}
-					{severity === NoticeBoxSeverityEnum.Error ? (
-						<path
-							d="m14 10l-4 4m0-4l4 4"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-						/>
-					) : undefined}
-				</g>
-			</svg>
+			<Icon name={severityIcons[severity]} size={20} />
 		</div>
 	) : undefined}
 	<div class="py-1 pr-2 pl-1 text-sm">
