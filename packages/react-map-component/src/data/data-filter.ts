@@ -10,7 +10,7 @@ export interface MapFilter {
 	objective: number;
 	precision: number;
 	rating: number;
-	status: ReadonlyArray<LocationStatus>;
+	shownStatuses: ReadonlyArray<LocationStatus>;
 }
 
 export interface MapFilterStatusOption {
@@ -29,11 +29,28 @@ export const mapFilterStatusOptions: ReadonlyArray<MapFilterStatusOption> = loca
 
 export const mapFilterLevels = [1, 2, 3, 4, 5] as const;
 
-export const defaultMapFilter: MapFilter = { objective: 1, precision: 5, rating: 1, status: [] };
+// No shown Status means every Status is shown
+export const defaultMapFilter: MapFilter = {
+	objective: 1,
+	precision: 5,
+	rating: 1,
+	shownStatuses: [],
+};
+
+export function toggleShownStatus(
+	shownStatuses: MapFilter['shownStatuses'],
+	status: LocationStatus,
+): MapFilter['shownStatuses'] {
+	if (shownStatuses.includes(status)) return shownStatuses.filter((shown) => shown !== status);
+
+	const isEveryStatusShown = shownStatuses.length + 1 === mapFilterStatusOptions.length;
+
+	return isEveryStatusShown ? defaultMapFilter.shownStatuses : [...shownStatuses, status];
+}
 
 export function hasActiveFilter(filter: MapFilter) {
 	return (
-		filter.status.length > 0 ||
+		filter.shownStatuses.length > 0 ||
 		filter.rating > defaultMapFilter.rating ||
 		filter.objective > defaultMapFilter.objective ||
 		filter.precision < defaultMapFilter.precision
@@ -94,7 +111,10 @@ function isLocationVisible(
 	filter: MapFilterState,
 ): boolean {
 	if (filter.keptIds?.includes(properties.id)) return true;
-	if (filter.status.includes(properties.status)) return false;
+	if (filter.shownStatuses.length > 0 && !filter.shownStatuses.includes(properties.status)) {
+		return false;
+	}
+
 	if (properties.rating < filter.rating) return false;
 	if (properties.precision > filter.precision) return false;
 	return properties.objective === undefined || properties.objective >= filter.objective;

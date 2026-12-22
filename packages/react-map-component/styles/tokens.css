@@ -66,6 +66,7 @@
 	--map-icon: light-dark(var(--map-color-neutral-700), var(--map-color-neutral-300));
 	--map-accent: light-dark(var(--map-color-accent-500), var(--map-color-accent-400));
 	--map-accent-deep: light-dark(var(--map-color-accent-600), var(--map-color-accent-500));
+	--map-accent-text: light-dark(var(--map-color-accent-600), var(--map-color-accent-400));
 	--map-highlight: light-dark(var(--map-color-highlight-500), var(--map-color-highlight-400));
 	--map-highlight-hover: light-dark(var(--map-color-highlight-600), var(--map-color-highlight-300));
 	--map-warning-text: light-dark(var(--map-color-highlight-700), var(--map-color-highlight-400));

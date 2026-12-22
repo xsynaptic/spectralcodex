@@ -8,11 +8,6 @@ export interface TileRegion {
 	width: number;
 }
 
-export interface TilePixel {
-	left: number;
-	top: number;
-}
-
 export const blankTile = new Uint8Array();
 
 export async function isBlank(bytes: Uint8Array) {
@@ -21,16 +16,6 @@ export async function isBlank(bytes: Uint8Array) {
 	const { channels, isOpaque } = await openImageSource(bytes).stats();
 
 	return !isOpaque && channels.at(-1)?.max === 0;
-}
-
-export async function isVisibleAt(bytes: Uint8Array, { left, top }: TilePixel) {
-	const pixel = await openImageSource(bytes)
-		.ensureAlpha()
-		.extract({ height: 1, left, top, width: 1 })
-		.raw()
-		.toBuffer();
-
-	return pixel.at(-1) !== 0;
 }
 
 export function stackTiles(nearest: Uint8Array, others: Array<Uint8Array>) {

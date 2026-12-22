@@ -13,7 +13,7 @@ const held: MapFilter = {
 	objective: 2,
 	precision: 4,
 	rating: 3,
-	status: [LocationStatusEnum.Vanished, LocationStatusEnum.Abandoned],
+	shownStatuses: [LocationStatusEnum.Vanished, LocationStatusEnum.Abandoned],
 };
 
 function readStored(filter: object) {
@@ -40,8 +40,8 @@ describe('readSavedFilter', () => {
 
 	test('drops an unknown Status and keeps the rest', () => {
 		expect(
-			readStored({ ...held, status: ['demolished', LocationStatusEnum.Abandoned, 3] }),
-		).toEqual({ ...held, status: [LocationStatusEnum.Abandoned] });
+			readStored({ ...held, shownStatuses: ['demolished', LocationStatusEnum.Abandoned, 3] }),
+		).toEqual({ ...held, shownStatuses: [LocationStatusEnum.Abandoned] });
 	});
 
 	test('resets only the levels that are not whole numbers from 1 to 5', () => {
@@ -56,9 +56,18 @@ describe('readSavedFilter', () => {
 		});
 	});
 
+	test('does not read Statuses saved as hidden as the ones to show', () => {
+		const { shownStatuses, ...levels } = held;
+
+		expect(readStored({ ...levels, status: shownStatuses })).toEqual({
+			...held,
+			shownStatuses: defaultMapFilter.shownStatuses,
+		});
+	});
+
 	test('falls back to the default filter when every value has the wrong type', () => {
 		expect(
-			readStored({ objective: '2', precision: true, rating: [3], status: 'abandoned' }),
+			readStored({ objective: '2', precision: true, rating: [3], shownStatuses: 'abandoned' }),
 		).toEqual(defaultMapFilter);
 	});
 });

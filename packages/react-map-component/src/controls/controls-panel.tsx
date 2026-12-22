@@ -1,8 +1,6 @@
-import type { FC, PropsWithChildren, RefObject } from 'react';
+import type { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
 
-import { useLayoutEffect } from 'react';
-
-const panelOffsetPx = 8;
+import { useId, useLayoutEffect } from 'react';
 
 function usePanelPlacement(
 	panelRef: RefObject<HTMLDivElement | null>,
@@ -18,29 +16,42 @@ function usePanelPlacement(
 		const { x: parentX, y: parentY } = parent.getBoundingClientRect();
 		const { height, width, x, y } = opener.getBoundingClientRect();
 
-		panel.style.setProperty('--map-panel-x', `${String(x - parentX + width + panelOffsetPx)}px`);
+		panel.style.setProperty('--map-panel-x', `${String(x - parentX + width)}px`);
 		panel.style.setProperty('--map-panel-y', `${String(y - parentY + height / 2)}px`);
 	}, [openerRef, panelRef]);
 }
 
 export const ControlPanel: FC<
 	PropsWithChildren<{
-		className: string;
+		header?: ReactNode;
 		id: string;
 		openerRef: RefObject<HTMLButtonElement | null>;
 		ref: RefObject<HTMLDivElement | null>;
+		title: string;
 	}>
-> = function ControlPanel({ children, className, id, openerRef, ref }) {
+> = function ControlPanel({ children, header, id, openerRef, ref, title }) {
+	const titleId = useId();
+
 	usePanelPlacement(ref, openerRef);
 
 	return (
 		<div
-			className={`maplibregl-popup maplibregl-popup-anchor-left map-control-panel ${className}`}
+			aria-labelledby={titleId}
+			className="maplibregl-popup maplibregl-popup-anchor-left map-control-panel"
 			id={id}
 			ref={ref}
+			role="group"
 		>
 			<div className="maplibregl-popup-tip"></div>
-			<div className="maplibregl-popup-content">{children}</div>
+			<div className="maplibregl-popup-content">
+				<div className="map-control-header">
+					<span className="map-control-title" id={titleId}>
+						{title}
+					</span>
+					{header}
+				</div>
+				<div className="map-control-body">{children}</div>
+			</div>
 		</div>
 	);
 };

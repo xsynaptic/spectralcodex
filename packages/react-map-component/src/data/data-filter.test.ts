@@ -8,14 +8,19 @@ import { describe, expect } from 'vitest';
 import type { MapFilterState } from '#data/data-filter.ts';
 import type { MapFeaturesRule } from '#lib/types.ts';
 
-import { getHiddenTargetIds, getMapCanvasData } from '#data/data-filter.ts';
+import {
+	getHiddenTargetIds,
+	getMapCanvasData,
+	mapFilterStatusOptions,
+	toggleShownStatus,
+} from '#data/data-filter.ts';
 import { makeMapSourceItem } from '#lib/map-test-utils.ts';
 
 const passAll: MapFilterState = {
 	objective: 1,
 	precision: 5,
 	rating: 1,
-	status: [],
+	shownStatuses: [],
 };
 
 function getDrawnIds(result: ReturnType<typeof getMapCanvasData>) {
@@ -27,11 +32,12 @@ function isDrawn(item: MapSourceItem, filter: MapFilterState) {
 }
 
 describe('getMapCanvasData visibility', () => {
-	test('status is an exclude-list', () => {
+	test('picking Statuses shows only those, and picking none shows every one', () => {
 		const item = makeMapSourceItem({ status: LocationStatusEnum.Abandoned });
 
-		expect(isDrawn(item, { ...passAll, status: [LocationStatusEnum.Abandoned] })).toBe(false);
-		expect(isDrawn(item, { ...passAll, status: [LocationStatusEnum.Active] })).toBe(true);
+		expect(isDrawn(item, { ...passAll, shownStatuses: [LocationStatusEnum.Abandoned] })).toBe(true);
+		expect(isDrawn(item, { ...passAll, shownStatuses: [LocationStatusEnum.Active] })).toBe(false);
+		expect(isDrawn(item, passAll)).toBe(true);
 	});
 
 	test('a missing objective is never hidden by the objective threshold', () => {
@@ -53,6 +59,23 @@ describe('getMapCanvasData visibility', () => {
 		expect(isDrawn(makeMapSourceItem({ precision: 2 }), atThreshold)).toBe(true);
 		expect(isDrawn(makeMapSourceItem({ precision: 3 }), atThreshold)).toBe(true);
 		expect(isDrawn(makeMapSourceItem({ precision: 4 }), atThreshold)).toBe(false);
+	});
+});
+
+describe('toggleShownStatus', () => {
+	const { Abandoned, Active } = LocationStatusEnum;
+
+	test('adds a Status, then takes it out again', () => {
+		expect(toggleShownStatus([Active], Abandoned)).toEqual([Active, Abandoned]);
+		expect(toggleShownStatus([Active, Abandoned], Active)).toEqual([Abandoned]);
+	});
+
+	test('picking the last Status left counts as picking none', () => {
+		const others = mapFilterStatusOptions
+			.map(({ status }) => status)
+			.filter((status) => status !== Active);
+
+		expect(toggleShownStatus(others, Active)).toEqual([]);
 	});
 });
 
@@ -132,7 +155,7 @@ describe('getMapCanvasData scope', () => {
 	test('a filter that empties the Scope leaves a blank map and the Scope size as the total', () => {
 		const result = getMapCanvasData(
 			[inside, outside],
-			{ ...passAll, status: [LocationStatusEnum.Abandoned] },
+			{ ...passAll, shownStatuses: [LocationStatusEnum.Vanished] },
 			scopeRule,
 		);
 
@@ -186,7 +209,7 @@ const uniqueIdRows = fc
 	);
 
 const mapFilterState = fc.record(
-	{ objective: level, precision: level, rating: level, status: fc.subarray(statuses) },
+	{ objective: level, precision: level, rating: level, shownStatuses: fc.subarray(statuses) },
 	{ noNullPrototype: true },
 );
 
@@ -247,7 +270,9 @@ function isInsideScope(properties: MapSourceItem['properties'], rule: MapFeature
 }
 
 function isShownByFilter(properties: MapSourceItem['properties'], filter: MapFilterState) {
-	if (filter.status.includes(properties.status)) return false;
+	const isStatusShown = filter.shownStatuses.includes(properties.status);
+
+	if (!isStatusShown && filter.shownStatuses.length > 0) return false;
 	if (properties.rating < filter.rating) return false;
 	if (properties.precision > filter.precision) return false;
 

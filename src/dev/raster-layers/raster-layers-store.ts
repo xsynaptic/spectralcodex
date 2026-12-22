@@ -7,13 +7,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import pLimit from 'p-limit';
 
-import type { TilePixel, TileRegion } from '#dev/raster-layers/raster-layers-images.ts';
+import type { TileRegion } from '#dev/raster-layers/raster-layers-images.ts';
 
 import {
 	blankTile,
 	enlargeRegion,
 	isBlank,
-	isVisibleAt,
 	stackTiles,
 } from '#dev/raster-layers/raster-layers-images.ts';
 
@@ -169,22 +168,6 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 	}
 
 	return {
-		async findEditionsAt(tiles: Array<TileRequest>, pixel: TilePixel, signal: AbortSignal) {
-			const editions: Array<RasterEdition> = [];
-
-			for (const tile of tiles) {
-				const { edition } = tile;
-
-				if (editions[0] && editions[0].year !== edition.year) break;
-
-				const bytes = await getFilledTile(tile, signal);
-
-				if (!bytes) return;
-				if (bytes.length > 0 && (await isVisibleAt(bytes, pixel))) editions.push(edition);
-			}
-
-			return editions;
-		},
 		async getTile(tiles: Array<TileRequest>, signal: AbortSignal) {
 			const answers = await Promise.all(tiles.map((tile) => getFilledTile(tile, signal)));
 			const images: Array<Uint8Array> = [];

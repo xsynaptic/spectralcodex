@@ -6,13 +6,8 @@ import { getCachePaths } from '@spectralcodex/shared/paths';
 import { RasterLayersSchema } from '@spectralcodex/shared/schemas';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import * as R from 'remeda';
 
-import {
-	findCenterTiles,
-	findTiles,
-	getLayersInView,
-} from '#dev/raster-layers/raster-layers-lookup.ts';
+import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
 import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
 import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
 
@@ -67,35 +62,6 @@ function serveView(
 	sendJson(response, getLayersInView(definitions, bounds as RasterArea['bounds']));
 }
 
-async function serveCenter(
-	response: ServerResponse,
-	{ pathname, searchParams }: URL,
-	{ definitions, store }: RouteContext,
-) {
-	const center = findCenterTiles(definitions, pathname, searchParams);
-
-	if (!center) {
-		sendStatus(response, 400);
-		return;
-	}
-
-	const editions = await store.findEditionsAt(
-		center.tiles,
-		center.pixel,
-		getClosedSignal(response),
-	);
-
-	if (!editions) {
-		sendStatus(response, 503);
-		return;
-	}
-
-	sendJson(
-		response,
-		editions.map((edition) => R.pick(edition, ['id', 'note', 'year'])),
-	);
-}
-
 async function serveTile(
 	response: ServerResponse,
 	{ pathname, searchParams }: URL,
@@ -137,8 +103,7 @@ function createRequestHandler(context: RouteContext, logger: AstroIntegrationLog
 		}
 
 		try {
-			if (pathname.endsWith('/center')) await serveCenter(response, url, context);
-			else await serveTile(response, url, context);
+			await serveTile(response, url, context);
 		} catch (error) {
 			logger.error(`${pathname}: ${error instanceof Error ? error.message : String(error)}`);
 			sendStatus(response, 500);

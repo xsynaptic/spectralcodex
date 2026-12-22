@@ -29,7 +29,7 @@ function getCachedCanvasData(
 		filter.objective,
 		filter.precision,
 		filter.rating,
-		[...filter.status].sort((first, second) => first.localeCompare(second)),
+		[...filter.shownStatuses].sort((first, second) => first.localeCompare(second)),
 		filter.keptIds,
 		scopeRule,
 	]);

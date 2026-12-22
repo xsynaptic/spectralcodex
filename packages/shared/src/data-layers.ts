@@ -4,7 +4,6 @@ export interface DataLayer {
 	label: string;
 	levels: ReadonlyArray<number>;
 	tooltip: string;
-	unit: string;
 }
 
 const ghslAttribution =
@@ -19,24 +18,22 @@ export const dataLayers = [
 		label: 'Buildings 1975',
 		levels: [5, 10, 20, 30, 40, 50],
 		tooltip: 'Ground covered by buildings of any kind, estimated from satellite images',
-		unit: '% built over',
 	},
 	{
 		attribution: ghslAttribution,
 		id: 'population-1975',
-		label: 'Population 1975',
+		label: 'Pop. 1975',
 		levels: populationLevels,
-		tooltip: 'GHSL as published: the 2010 census projected back to 1975, placed on buildings',
-		unit: 'per km²',
+		tooltip:
+			'Population 1975, as published by GHSL: the 2010 census projected back to 1975, placed on buildings',
 	},
 	{
 		attribution: `${ghslAttribution} | <a href="https://wenlab501.github.io/censusmap/zh/" target="_blank">Taiwan Interactive Census Atlas</a>`,
 		id: 'population-1966',
-		label: 'Population 1966',
+		label: 'Pop. 1966',
 		levels: populationLevels,
 		tooltip:
-			'1966 census totals for each township, spread over its 1975 residential buildings. Empty in Penghu, central Taichung and Tainan, and the Zhongshan districts of Taipei and Keelung',
-		unit: 'per km²',
+			'Population 1966: census totals for each township, spread over its 1975 residential buildings. Empty in Penghu, central Taichung and Tainan, and the Zhongshan districts of Taipei and Keelung',
 	},
 ] as const satisfies ReadonlyArray<DataLayer>;
 

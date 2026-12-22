@@ -18,7 +18,7 @@ describe('createMapStore', () => {
 		const { applyClick, setFilter } = store.getState().actions;
 
 		applyClick(popupOf('location-1'));
-		setFilter({ status: [LocationStatusEnum.Abandoned] });
+		setFilter({ shownStatuses: [LocationStatusEnum.Abandoned] });
 		expect(selectSelectedId(store.getState())).toBeUndefined();
 
 		applyClick(popupOf('location-2'));
@@ -28,7 +28,7 @@ describe('createMapStore', () => {
 			objective: 1,
 			precision: 5,
 			rating: 3,
-			status: [LocationStatusEnum.Abandoned],
+			shownStatuses: [LocationStatusEnum.Abandoned],
 		});
 	});
 

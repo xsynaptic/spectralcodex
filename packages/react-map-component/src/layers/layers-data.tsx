@@ -1,5 +1,5 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 
 import { useState } from 'react';
 import { Layer, Source } from 'react-map-gl/maplibre';
@@ -7,22 +7,23 @@ import { Layer, Source } from 'react-map-gl/maplibre';
 import type { DataLayerChoices } from '#layers/layers-saved.ts';
 import type { MapDataLayer } from '#lib/types.ts';
 
-import { LayerChoice, LayerOpacity } from '#layers/layers-choice.tsx';
+import { ControlTile } from '#controls/controls-tile.tsx';
 import { readSavedDataLayer, writeSavedDataLayer } from '#layers/layers-saved.ts';
+import { LayersSection } from '#layers/layers-section.tsx';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { useIsDarkMode } from '#lib/dark-mode.ts';
 import { usePageHide } from '#lib/page-hide.ts';
 import { dataLayerSlotId, dataLayerUnderLabelsSlotId } from '#source/source-config.ts';
 
+const label = 'Data';
+
 const densestOpacity = 0.8;
 
-function getLevelOpacities({ levels }: MapDataLayer, opacity: number) {
-	return levels.map((_level, index) => ((index + 1) / levels.length) * densestOpacity * opacity);
-}
-
 function getFillOpacity(layer: MapDataLayer, opacity: number): ExpressionSpecification {
-	const opacities = getLevelOpacities(layer, opacity);
+	const opacities = layer.levels.map(
+		(_level, index) => ((index + 1) / layer.levels.length) * densestOpacity * opacity,
+	);
 	const stops = layer.levels.flatMap((level, index) => {
 		const beneath = opacities[index - 1] ?? 0;
 
@@ -41,9 +42,9 @@ export function useDataLayerPanel(layers: Array<MapDataLayer>) {
 	});
 
 	return {
-		layer: layers.find(({ id }) => id === choices.layerId),
+		choices,
+		layer: layers.find(({ id }) => id === choices.layerId) ?? layers[0],
 		layers,
-		opacity: choices.opacity,
 		updateChoices: (changes: Partial<DataLayerChoices>) => {
 			setChoices((current) => ({ ...current, ...changes }));
 		},
@@ -52,60 +53,47 @@ export function useDataLayerPanel(layers: Array<MapDataLayer>) {
 
 type DataLayerPanelState = ReturnType<typeof useDataLayerPanel>;
 
-const DataLayerLegend: FC<{ layer: MapDataLayer; opacity: number }> = function DataLayerLegend({
-	layer,
-	opacity,
-}) {
-	const { levels, unit } = layer;
-	const { dataLayer: color } = getCanvasPalette(useIsDarkMode());
-
-	return (
-		<div className="map-data-layer-legend">
-			<div aria-hidden="true" className="map-data-layer-swatches">
-				{getLevelOpacities(layer, opacity).map((levelOpacity, index) => (
-					<span key={levels[index]} style={{ backgroundColor: color, opacity: levelOpacity }} />
-				))}
-			</div>
-			<span>{levels.at(0)?.toLocaleString('en')}</span>
-			<span>
-				{levels.at(-1)?.toLocaleString('en')}+ {unit}
-			</span>
-		</div>
-	);
-};
+interface DataTilesStyle extends CSSProperties {
+	'--map-tile-color': string;
+}
 
 export const DataLayerSection: FC<{ panel: DataLayerPanelState }> = function DataLayerSection({
-	panel: { layer, layers, opacity, updateChoices },
+	panel: { choices, layer, layers, updateChoices },
 }) {
-	if (layers.length === 0) return;
+	const { isOn, opacity } = choices;
+	const { dataLayer: color } = getCanvasPalette(useIsDarkMode());
+
+	if (!layer) return;
+
+	const style: DataTilesStyle = { '--map-tile-color': color };
 
 	return (
-		<div className="map-data-layer">
-			<div aria-label="Data" className="map-layer-choices" role="group">
-				{layers.map(({ id, label, tooltip }) => (
-					<LayerChoice
-						isSelected={id === layer?.id}
+		<LayersSection
+			isOn={isOn}
+			label={label}
+			onOpacityChange={(value) => {
+				updateChoices({ opacity: value });
+			}}
+			onToggle={() => {
+				updateChoices({ isOn: !isOn, layerId: layer.id });
+			}}
+			opacity={opacity}
+		>
+			<div aria-label={label} className="map-control-tiles" role="group" style={style}>
+				{layers.map(({ id, label: layerLabel, tooltip }) => (
+					<ControlTile
+						isHeld={!isOn && id === layer.id}
+						isPressed={isOn && id === layer.id}
 						key={id}
-						label={label}
-						onChoose={() => {
-							updateChoices({ layerId: id === layer?.id ? undefined : id });
+						label={layerLabel}
+						onPress={() => {
+							updateChoices({ isOn: true, layerId: id });
 						}}
 						tooltip={tooltip}
 					/>
 				))}
 			</div>
-			{layer ? (
-				<>
-					<DataLayerLegend layer={layer} opacity={opacity} />
-					<LayerOpacity
-						onChange={(value) => {
-							updateChoices({ opacity: value });
-						}}
-						opacity={opacity}
-					/>
-				</>
-			) : undefined}
-		</div>
+		</LayersSection>
 	);
 };
 

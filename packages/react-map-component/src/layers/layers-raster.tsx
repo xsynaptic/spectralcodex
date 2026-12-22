@@ -3,45 +3,30 @@ import type { FC } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
 import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#layers/layers-raster-query.ts';
 import type { RasterChoices } from '#layers/layers-saved.ts';
 
-import { LayerChoice, LayerOpacity } from '#layers/layers-choice.tsx';
-import { getMinMapZoom, getRasterCenterUrl, getRasterView } from '#layers/layers-raster-factory.ts';
-import { useRasterCenter, useRasterLayers } from '#layers/layers-raster-query.ts';
+import { ControlTile } from '#controls/controls-tile.tsx';
+import { getMinMapZoom, getRasterView } from '#layers/layers-raster-factory.ts';
+import { useRasterLayers } from '#layers/layers-raster-query.ts';
 import { readSavedRasterLayer, writeSavedRasterLayer } from '#layers/layers-saved.ts';
+import { LayersSection } from '#layers/layers-section.tsx';
 import { useMapConfig } from '#lib/config.tsx';
-import { MapIconClose } from '#lib/icons.tsx';
 import { usePageHide } from '#lib/page-hide.ts';
 import { rasterSlotId } from '#source/source-config.ts';
 
 const labels = {
-	layers: 'Old maps and aerial photos',
-	off: 'Off',
-	partial: 'Covers part of this view',
-	photos: 'Photo',
+	section: 'Imagery',
 	years: 'Year',
 } as const;
 
 function readView(map: MapRef | undefined) {
-	if (!map) return { bounds: '', position: '', zoom: 0 };
+	if (!map) return { bounds: '', zoom: 0 };
 
-	const zoom = map.getZoom();
-	const { lat, lng } = map.getCenter();
-	const position = new URLSearchParams({
-		latitude: String(lat),
-		longitude: String(lng),
-		zoom: String(zoom),
-	});
-
-	return {
-		bounds: map.getBounds().toArray().flat().join(','),
-		position: position.toString(),
-		zoom,
-	};
+	return { bounds: map.getBounds().toArray().flat().join(','), zoom: map.getZoom() };
 }
 
 function useSettledView() {
@@ -68,10 +53,8 @@ function useSettledView() {
 export function useRasterPanel(url: string, isOpen: boolean) {
 	const { mapId } = useMapConfig();
 	const [choices, setChoices] = useState(() => readSavedRasterLayer(mapId));
-	const { bounds, position, zoom } = useSettledView();
+	const { bounds, zoom } = useSettledView();
 	const layers = useRasterLayers(url, { bounds, isEnabled: isOpen || choices.isOn });
-	const situation = { choices, layers, zoom };
-	const photos = useRasterCenter(isOpen ? getRasterCenterUrl(situation) : undefined, position);
 
 	usePageHide(() => {
 		writeSavedRasterLayer(mapId, choices);
@@ -80,105 +63,114 @@ export function useRasterPanel(url: string, isOpen: boolean) {
 	return {
 		choices,
 		layers: layers.data ?? [],
-		photos: photos.data ?? [],
 		updateChoices: (changes: Partial<RasterChoices>) => {
 			setChoices((current) => ({ ...current, ...changes }));
 		},
-		...getRasterView({ ...situation, photos }),
+		...getRasterView({ choices, layers, zoom }),
 	};
 }
 
 type RasterPanelState = ReturnType<typeof useRasterPanel>;
 
-const RasterLayerChoices: FC<{ panel: RasterPanelState }> = function RasterLayerChoices({
-	panel: { choices, layers, shown, updateChoices },
+const RasterLayerTiles: FC<{ panel: RasterPanelState }> = function RasterLayerTiles({
+	panel: { choices, layer, layers, updateChoices },
 }) {
 	return (
-		<div aria-label={labels.layers} className="map-layer-choices" role="group">
+		<div aria-label={labels.section} className="map-control-tiles" role="group">
 			{layers.map(({ id, label, tooltip, years }) => (
-				<LayerChoice
-					isSelected={id === shown?.layer.id}
+				<ControlTile
+					isHeld={!choices.isOn && id === layer?.id}
+					isPressed={choices.isOn && id === layer?.id}
 					key={id}
 					label={label}
-					onChoose={() => {
+					onPress={() => {
 						updateChoices({ isOn: true, layerId: id, year: choices.year ?? years[0]?.year });
 					}}
 					tooltip={tooltip}
 				/>
 			))}
-			<LayerChoice
-				icon={<MapIconClose />}
-				isSelected={!shown}
-				label={labels.off}
-				onChoose={() => {
-					updateChoices({ isOn: false });
-				}}
-			/>
 		</div>
 	);
 };
 
-const RasterYearChoices: FC<{ panel: RasterPanelState }> = function RasterYearChoices({
-	panel: { shown, updateChoices },
-}) {
-	return (
-		<div aria-label={labels.years} className="map-layer-choices" role="group">
-			{shown?.layer.years.map(({ isPartial, label, year }) => (
-				<LayerChoice
-					isPartial={isPartial}
-					isSelected={year === shown.year}
-					key={year}
-					label={label}
-					onChoose={() => {
-						updateChoices({ year });
-					}}
-					tooltip={isPartial ? labels.partial : undefined}
-				/>
-			))}
-		</div>
-	);
-};
+function useShownYearInView(shownKey: string) {
+	const ref = useRef<HTMLDivElement>(null);
 
-const RasterPhotoChoices: FC<{ panel: RasterPanelState }> = function RasterPhotoChoices({
-	panel: { photos, shown, updateChoices },
-}) {
-	return (
-		<div aria-label={labels.photos} className="map-layer-choices" role="group">
-			{photos.map(({ id, note }) => (
-				<LayerChoice
-					isSelected={id === shown?.topPhoto?.id}
-					key={id}
-					label={note}
-					onChoose={() => {
-						updateChoices({ topId: id });
-					}}
-					tooltip={id}
-				/>
-			))}
-		</div>
-	);
-};
+	useLayoutEffect(() => {
+		const list = ref.current;
+		const tile = list?.querySelector<HTMLElement>('[aria-pressed="true"], [data-held]');
+
+		if (!list || !tile) return;
+
+		const top = tile.offsetTop - list.offsetTop;
+		const isInView =
+			top >= list.scrollTop && top + tile.offsetHeight <= list.scrollTop + list.clientHeight;
+
+		if (!isInView) list.scrollTop = top + tile.offsetHeight - list.clientHeight;
+	}, [shownKey]);
+
+	return ref;
+}
+
+const RasterYearTiles: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
+	function RasterYearTiles({ layer, panel: { choices, shownYear, updateChoices } }) {
+		const keys = layer.years.map(({ id, year }) => id ?? String(year));
+		const ref = useShownYearInView([shownYear?.id ?? shownYear?.year, ...keys].join(' '));
+
+		return (
+			<div aria-label={labels.years} className="map-layers-years" ref={ref} role="group">
+				{layer.years.map((entry) => {
+					const { id, label, year } = entry;
+
+					return (
+						<ControlTile
+							isHeld={!choices.isOn && entry === shownYear}
+							isPressed={choices.isOn && entry === shownYear}
+							key={id ?? year}
+							label={label}
+							onPress={() => {
+								updateChoices({
+									isOn: true,
+									layerId: layer.id,
+									topId: id,
+									year,
+								});
+							}}
+						/>
+					);
+				})}
+			</div>
+		);
+	};
 
 export const RasterSection: FC<{ panel: RasterPanelState }> = function RasterSection({ panel }) {
-	const { choices, layers, notice, photos, shown, updateChoices } = panel;
+	const { choices, layer, notice, shownYear, updateChoices } = panel;
 
 	return (
-		<>
-			{layers.length > 0 ? <RasterLayerChoices panel={panel} /> : undefined}
-			{shown?.isInRange ? <RasterYearChoices panel={panel} /> : undefined}
-			<p className="map-layer-notice" role="status">
-				{notice}
-			</p>
-			{photos.length > 1 ? <RasterPhotoChoices panel={panel} /> : undefined}
-			{shown?.isInRange ? (
-				<LayerOpacity
-					onChange={(opacity) => {
-						updateChoices({ opacity });
-					}}
-					opacity={choices.opacity}
-				/>
-			) : undefined}
-		</>
+		<LayersSection
+			isOn={choices.isOn}
+			label={labels.section}
+			onOpacityChange={(opacity) => {
+				updateChoices({ opacity });
+			}}
+			onToggle={() => {
+				updateChoices({
+					isOn: !choices.isOn,
+					layerId: choices.layerId ?? layer?.id,
+					year: choices.year ?? shownYear?.year,
+				});
+			}}
+			opacity={choices.opacity}
+		>
+			<RasterLayerTiles panel={panel} />
+			{layer && !notice ? (
+				<RasterYearTiles layer={layer} panel={panel} />
+			) : (
+				<p className="map-layers-notice" role="status">
+					{notice}
+				</p>
+			)}
+		</LayersSection>
 	);
 };
 

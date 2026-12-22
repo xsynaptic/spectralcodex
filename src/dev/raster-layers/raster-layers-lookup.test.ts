@@ -2,11 +2,7 @@ import type { RasterLayerDefinition } from '@spectralcodex/shared/schemas';
 
 import { expect, test } from 'vitest';
 
-import {
-	findCenterTiles,
-	findTiles,
-	getLayersInView,
-} from '#dev/raster-layers/raster-layers-lookup.ts';
+import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
 
 const survey: RasterLayerDefinition = {
 	areas: [
@@ -35,13 +31,54 @@ test('lists every year in view, with a decade labelled as one', () => {
 	const [layer] = getLayersInView([survey], [0.5, 0.2, 2.5, 0.8]);
 
 	expect(layer).toMatchObject({
-		centerUrl: '/dev/raster-layers/survey/{year}/center',
 		tileUrl: '/dev/raster-layers/survey/{year}/{z}/{x}/{y}',
 		years: [
-			{ isPartial: true, label: '1950s', year: 1950 },
-			{ isPartial: false, label: '1970', year: 1970 },
+			{ label: '1950s', year: 1950 },
+			{ label: '1970', year: 1970 },
 		],
 	});
+});
+
+function getYearsOf(areas: Array<Array<string>>) {
+	const [layer] = getLayersInView(
+		[
+			{
+				...survey,
+				areas: areas.map((ids) => ({
+					bounds: [0, 0, 1, 1],
+					editions: ids.map((id) => ({
+						id,
+						note: id,
+						tileSet: id,
+						year: 1945,
+						yearLabel: '1945',
+					})),
+				})),
+			},
+		],
+		[0, 0, 1, 1],
+	);
+
+	return layer?.years;
+}
+
+test('letters the photos of one year that overlap, in the order of their IDs', () => {
+	expect(getYearsOf([['town', 'county'], ['town'], ['town', 'port']])).toEqual([
+		{ id: 'county', label: '1945 A', year: 1945 },
+		{ id: 'port', label: '1945 B', year: 1945 },
+		{ id: 'town', label: '1945 C', year: 1945 },
+	]);
+});
+
+test('keeps one tile for a year whose sheets only sit side by side', () => {
+	expect(getYearsOf([['north'], ['south']])).toEqual([{ label: '1945', year: 1945 }]);
+});
+
+test('gives no letter to a sheet that overlaps nothing in a year that is split', () => {
+	expect(getYearsOf([['town', 'county'], ['island']])?.map(({ id }) => id)).toEqual([
+		'county',
+		'town',
+	]);
 });
 
 test('leaves out a layer with nothing in view', () => {
@@ -90,8 +127,8 @@ test('asks for every photo from the nearest year, each at its own address', () =
 	};
 
 	expect(findTiles([photos], '/survey/1951/7/64/63')?.map(({ url }) => url)).toEqual([
-		'https://town.test/a-7-64-63',
 		'https://county.test/b-7-64-63',
+		'https://town.test/a-7-64-63',
 	]);
 });
 
@@ -122,18 +159,6 @@ test.each(['/survey/1950/11/1024/1023', '/other/1950/7/64/63', '/survey/../7/64/
 		expect(findTiles([survey], pathname)).toBeUndefined();
 	},
 );
-
-test('finds the pixel at the center of the view, in the tiles that the map shows there', () => {
-	const position = new URLSearchParams({ latitude: '0', longitude: '1.40625', zoom: '6.2' });
-	const center = findCenterTiles([survey], '/survey/1950/center', position);
-
-	expect(center?.pixel).toEqual({ left: 128, top: 0 });
-	expect(center?.tiles).toEqual(findTiles([survey], '/survey/1950/7/64/64'));
-});
-
-test('finds no center without a position', () => {
-	expect(findCenterTiles([survey], '/survey/1950/center', new URLSearchParams())).toBeUndefined();
-});
 
 test('puts the photo that was picked on top of the others from its year', () => {
 	const [area] = survey.areas;

@@ -1,141 +1,101 @@
 import { describe, expect, test } from 'vitest';
 
-import type { RasterLayer, RasterPhoto } from '#layers/layers-raster-query.ts';
+import type { RasterLayer } from '#layers/layers-raster-query.ts';
 
-import { getRasterCenterUrl, getRasterView, rasterNotices } from '#layers/layers-raster-factory.ts';
+import { getRasterView, rasterNotices } from '#layers/layers-raster-factory.ts';
 
-function makeLayer(id: string, years: Array<number>): RasterLayer {
+function makeLayer(id: string, years: RasterLayer['years']): RasterLayer {
 	return {
 		attribution: 'Survey Office',
-		centerUrl: ['', id, '{year}', 'center'].join('/'),
 		id,
 		label: id,
 		maxZoom: 16,
 		minZoom: 11,
 		tileUrl: ['', id, '{year}', '{z}', '{x}', '{y}'].join('/'),
 		tooltip: id,
-		years: years.map((year) => ({ isPartial: false, label: `${String(year)}s`, year })),
+		years,
 	};
 }
 
-const aerial = makeLayer('aerial', [1945, 1975]);
-const topo = makeLayer('topo', [1921, 1989]);
-const town: RasterPhoto = { id: 'town', note: 'Town', year: 1945 };
-const county: RasterPhoto = { id: 'county', note: 'County', year: 1945 };
+const county = { id: 'county', label: '1945 A', year: 1945 };
+const town = { id: 'town', label: '1945 B', year: 1945 };
+const later = { label: '1975', year: 1975 };
+const aerial = makeLayer('aerial', [county, town, later]);
+const topo = makeLayer('topo', [{ label: '1921', year: 1921 }]);
 
-const choices = { isOn: true, layerId: 'aerial', opacity: 1, topId: undefined, year: 1945 };
-const pending = { isError: false };
-const failed = { isError: true };
-const situation = {
-	choices,
-	layers: { data: [topo, aerial], isError: false },
-	photos: { data: [town], isError: false },
-	zoom: 14,
-};
+const choices = { isOn: true, layerId: 'aerial', opacity: 1, topId: undefined, year: 1975 };
+const situation = { choices, layers: { data: [topo, aerial], isError: false }, zoom: 14 };
 
 describe('getRasterView', () => {
-	test('shows the chosen layer and year, titled by the photo at the center', () => {
+	test('shows the chosen layer and year', () => {
 		expect(getRasterView(situation)).toEqual({
-			notice: 'Town',
-			shown: {
-				isInRange: true,
-				layer: aerial,
-				tileUrl: '/aerial/1945/{z}/{x}/{y}',
-				topPhoto: town,
-				year: 1945,
-			},
+			layer: aerial,
+			notice: undefined,
+			shownYear: later,
+			tileUrl: '/aerial/1975/{z}/{x}/{y}',
 		});
 	});
 
-	test('shows nothing while off, whatever was chosen before', () => {
+	test('while off, keeps the choice for the tiles but draws nothing', () => {
 		const view = getRasterView({ ...situation, choices: { ...choices, isOn: false } });
 
-		expect(view.shown).toBeUndefined();
-		expect(view.notice).toBeUndefined();
+		expect(view.layer).toBe(aerial);
+		expect(view.shownYear).toBe(later);
+		expect(view.tileUrl).toBeUndefined();
 	});
 
-	test('falls back to the first layer in view and keeps the year', () => {
-		const { shown } = getRasterView({
+	test('falls back to the first layer in view and keeps asking for the chosen year', () => {
+		const view = getRasterView({ ...situation, layers: { data: [topo], isError: false } });
+
+		expect(view.layer).toBe(topo);
+		expect(view.tileUrl).toBe('/topo/1975/{z}/{x}/{y}');
+	});
+
+	test('marks the nearest year when the chosen one is not listed', () => {
+		const view = getRasterView({ ...situation, choices: { ...choices, year: 1968 } });
+
+		expect(view.shownYear).toBe(later);
+		expect(view.tileUrl).toBe('/aerial/1968/{z}/{x}/{y}');
+	});
+
+	test('marks the picked photo of a lettered year and puts it on top', () => {
+		const view = getRasterView({
 			...situation,
-			layers: { data: [topo], isError: false },
+			choices: { ...choices, topId: 'town', year: 1945 },
 		});
 
-		expect(shown?.layer).toBe(topo);
-		expect(shown?.tileUrl).toBe('/topo/1945/{z}/{x}/{y}');
+		expect(view.shownYear).toBe(town);
+		expect(view.tileUrl).toBe('/aerial/1945/{z}/{x}/{y}?top=town');
 	});
 
-	test('names the nearest photo when the layer has no maps from the chosen year', () => {
-		const { notice, shown } = getRasterView({
+	test('marks the first photo where the picked one is missing', () => {
+		const view = getRasterView({
 			...situation,
-			choices: { ...choices, year: 1960 },
-			photos: { data: [{ ...town, year: 1975 }], isError: false },
+			choices: { ...choices, topId: 'port', year: 1945 },
 		});
 
-		expect(notice).toBe('Nearest to 1960: Town');
-		expect(shown?.year).toBe(1975);
-		expect(shown?.tileUrl).toBe('/aerial/1960/{z}/{x}/{y}');
+		expect(view.shownYear).toBe(county);
 	});
 
-	test('keeps a listed year pressed when the photo at the center is from another', () => {
-		const { notice, shown } = getRasterView({
+	test('offers the first layer and year when nothing was ever chosen', () => {
+		const view = getRasterView({
 			...situation,
-			photos: { data: [{ ...town, year: 1975 }], isError: false },
+			choices: { ...choices, isOn: false, layerId: undefined, year: undefined },
 		});
 
-		expect(notice).toBe('Nearest to 1945s: Town');
-		expect(shown?.year).toBe(1945);
-	});
-
-	test('puts the picked photo on top, and leaves the titles to the photo buttons', () => {
-		const { notice, shown } = getRasterView({
-			...situation,
-			choices: { ...choices, topId: 'county' },
-			photos: { data: [town, county], isError: false },
-		});
-
-		expect(notice).toBe('');
-		expect(shown?.topPhoto).toBe(county);
-		expect(shown?.tileUrl).toBe('/aerial/1945/{z}/{x}/{y}?top=county');
-	});
-
-	test('presses the first photo where the picked one is missing', () => {
-		const { shown } = getRasterView({ ...situation, choices: { ...choices, topId: 'county' } });
-
-		expect(shown?.topPhoto).toBe(town);
+		expect(view.layer).toBe(topo);
+		expect(view.shownYear).toBe(topo.years[0]);
 	});
 
 	test.each([
-		['the layers are still loading', { layers: pending }, rasterNotices.loading],
-		['the layers could not be looked up', { layers: failed }, rasterNotices.lookupFailed],
+		['the lookup is still loading', { layers: { isError: false } }, undefined],
+		['the lookup failed', { layers: { isError: true } }, rasterNotices.lookupFailed],
 		['no layer covers the view', { layers: { data: [], isError: false } }, rasterNotices.empty],
 		['the map is too far out', { zoom: 9.9 }, rasterNotices.zoomIn],
-		['the photos are still loading', { photos: pending }, rasterNotices.looking],
-		['the photos could not be looked up', { photos: failed }, rasterNotices.lookupFailed],
-		['the center is blank', { photos: { data: [], isError: false } }, rasterNotices.blank],
-	])('says so when %s', (_case, change, notice) => {
+	])('gives the right notice when %s, on or off', (_case, change, notice) => {
+		const offChoices = { ...choices, isOn: false };
+
 		expect(getRasterView({ ...situation, ...change }).notice).toBe(notice);
-	});
-
-	test('reports a failed lookup while off too', () => {
-		const view = getRasterView({
-			...situation,
-			choices: { ...choices, isOn: false },
-			layers: failed,
-		});
-
-		expect(view).toEqual({ notice: rasterNotices.lookupFailed });
-	});
-});
-
-describe('getRasterCenterUrl', () => {
-	test('asks about the chosen layer and year', () => {
-		expect(getRasterCenterUrl(situation)).toBe('/aerial/1945/center');
-	});
-
-	test('asks for nothing while off or too far out', () => {
-		expect(
-			getRasterCenterUrl({ ...situation, choices: { ...choices, isOn: false } }),
-		).toBeUndefined();
-		expect(getRasterCenterUrl({ ...situation, zoom: 9.9 })).toBeUndefined();
+		expect(getRasterView({ ...situation, ...change, choices: offChoices }).notice).toBe(notice);
 	});
 });

@@ -6,12 +6,7 @@ import type {
 	RasterLayerDefinition,
 } from '@spectralcodex/shared/schemas';
 
-import {
-	getTileBounds,
-	getTilePoint,
-	tileSize,
-	tileZoomOffset,
-} from '@spectralcodex/shared/map-tiles';
+import { getTileBounds, tileSize } from '@spectralcodex/shared/map-tiles';
 import * as R from 'remeda';
 
 import type { TileRequest } from '#dev/raster-layers/raster-layers-store.ts';
@@ -20,7 +15,8 @@ import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
 
 type Bounds = RasterArea['bounds'];
 
-const centerPathPattern = /^\/(?<layerId>[a-z\d-]+)\/(?<year>\d+)\/center$/;
+const firstLetterCode = 65;
+
 const tilePathPattern =
 	/^\/(?<layerId>[a-z\d-]+)\/(?<year>\d+)\/(?<zoom>\d+)\/(?<column>\d+)\/(?<row>\d+)$/;
 
@@ -35,7 +31,11 @@ function getDistance(edition: RasterEdition, year: number) {
 }
 
 function getNearestEditions({ editions }: RasterArea, year: number) {
-	const nearest = R.firstBy(editions, (edition) => getDistance(edition, year));
+	const nearest = R.firstBy(
+		editions,
+		(edition) => getDistance(edition, year),
+		(edition) => edition.year,
+	);
 
 	return editions.filter((edition) => edition.year === nearest?.year);
 }
@@ -48,17 +48,33 @@ function getYearLabel(editions: Array<RasterEdition>, year: number) {
 	return labels.find((label) => label !== String(year)) ?? String(year);
 }
 
-function getYears(areas: Array<RasterArea>) {
-	const editions = areas.flatMap((area) => area.editions);
-	const years = R.unique(editions.map(({ year }) => year));
+function getOverlappingEditions(areas: Array<RasterArea>, year: number) {
+	return R.pipe(
+		areas,
+		R.map(({ editions }) => editions.filter((edition) => edition.year === year)),
+		R.filter((editions) => editions.length > 1),
+		R.flat(),
+		R.uniqueBy(({ id }) => id),
+		R.sortBy(({ id }) => id),
+	);
+}
 
-	return years
-		.toSorted((a, b) => a - b)
-		.map((year) => ({
-			isPartial: areas.some((area) => area.editions.every((edition) => edition.year !== year)),
-			label: getYearLabel(editions, year),
+function getYears(areas: Array<RasterArea>): RasterLayer['years'] {
+	const editions = areas.flatMap((area) => area.editions);
+	const years = R.unique(editions.map(({ year }) => year)).toSorted((a, b) => a - b);
+
+	return years.flatMap((year) => {
+		const label = getYearLabel(editions, year);
+		const overlapping = getOverlappingEditions(areas, year);
+
+		if (overlapping.length === 0) return [{ label, year }];
+
+		return overlapping.map(({ id }, index) => ({
+			id,
+			label: `${label} ${String.fromCodePoint(firstLetterCode + index)}`,
 			year,
 		}));
+	});
 }
 
 function fillTileUrl(template: string, values: Record<string, number | string>) {
@@ -73,12 +89,9 @@ export function getLayersInView(definitions: Array<RasterLayerDefinition>, view:
 
 		if (areas.length === 0) continue;
 
-		const layerUrl = [atlasRasterLayersPath, definition.id, '{year}'].join('/');
-
 		layers.push({
 			...R.pick(definition, ['attribution', 'id', 'label', 'maxZoom', 'minZoom', 'tooltip']),
-			centerUrl: `${layerUrl}/center`,
-			tileUrl: [layerUrl, '{z}', '{x}', '{y}'].join('/'),
+			tileUrl: [atlasRasterLayersPath, definition.id, '{year}', '{z}', '{x}', '{y}'].join('/'),
 			years: getYears(areas),
 		});
 	}
@@ -142,6 +155,7 @@ function getTileRequests(
 		R.sortBy(
 			({ id }) => id !== topId,
 			(edition) => getDistance(edition, year),
+			({ id }) => id,
 		),
 		R.uniqueBy(({ id }) => id),
 		R.map((edition): TileRequest => ({
@@ -165,33 +179,4 @@ export function findTiles(definitions: Array<RasterLayerDefinition>, pathname: s
 	if (zoom < definition.minZoom || zoom > definition.maxZoom) return;
 
 	return getTileRequests(definition, { position: { column, row, zoom }, topId, year });
-}
-
-export function findCenterTiles(
-	definitions: Array<RasterLayerDefinition>,
-	pathname: string,
-	searchParams: URLSearchParams,
-) {
-	const groups = centerPathPattern.exec(pathname)?.groups;
-	const definition = definitions.find(({ id }) => id === groups?.layerId);
-	const [latitude, longitude, mapZoom] = ['latitude', 'longitude', 'zoom'].map((name) =>
-		Number(searchParams.get(name) ?? NaN),
-	) as [number, number, number];
-
-	if (!groups || !definition || ![latitude, longitude, mapZoom].every(Number.isFinite)) return;
-
-	const zoom = R.clamp(Math.round(mapZoom + tileZoomOffset), {
-		max: definition.maxZoom,
-		min: definition.minZoom,
-	});
-	const { x, y } = getTilePoint({ latitude, longitude }, zoom);
-	const position = { column: Math.floor(x), row: Math.floor(y), zoom };
-
-	return {
-		pixel: {
-			left: Math.floor((x - position.column) * tileSize),
-			top: Math.floor((y - position.row) * tileSize),
-		},
-		tiles: getTileRequests(definition, { position, topId: '', year: Number(groups.year) }),
-	};
 }

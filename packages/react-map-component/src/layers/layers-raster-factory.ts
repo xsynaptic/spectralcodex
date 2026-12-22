@@ -1,111 +1,68 @@
 import { tileZoomOffset } from '@spectralcodex/shared/map-tiles';
+import * as R from 'remeda';
 
-import type { RasterLayer, RasterPhoto } from '#layers/layers-raster-query.ts';
+import type { RasterLayer } from '#layers/layers-raster-query.ts';
 import type { RasterChoices } from '#layers/layers-saved.ts';
-
-interface Lookup<Item> {
-	data?: Array<Item> | undefined;
-	isError: boolean;
-}
 
 interface RasterSituation {
 	choices: RasterChoices;
-	layers: Lookup<RasterLayer>;
+	layers: { data?: Array<RasterLayer> | undefined; isError: boolean };
 	zoom: number;
 }
 
 export const rasterNotices = {
-	blank: 'Nothing at the center of the view.',
 	empty: 'Nothing available here.',
-	loading: 'Looking for old maps and aerial photos…',
-	looking: 'Checking the center of the view…',
 	lookupFailed: 'Could not look up this place.',
-	nearest: 'Nearest to',
 	zoomIn: 'Zoom in to see this layer.',
 } as const;
-
-function fillYear(url: string, year: number) {
-	return url.replace('{year}', () => String(year));
-}
 
 export function getMinMapZoom({ minZoom }: RasterLayer) {
 	return minZoom - tileZoomOffset;
 }
 
-function getChosen({ choices, layers, zoom }: RasterSituation) {
-	const { isOn, layerId, year } = choices;
-	const layer = layers.data?.find(({ id }) => id === layerId) ?? layers.data?.[0];
+// Follows the dev server, which draws the nearest year and puts the picked photo, or else the first by ID, on top
+function findShownYear({ years }: RasterLayer, { topId, year: chosenYear }: RasterChoices) {
+	if (chosenYear === undefined) return years[0];
 
-	if (!isOn || !layer || year === undefined) return;
+	const nearest = R.firstBy(years, ({ year }) => Math.abs(year - chosenYear));
+	const photos = years.filter(({ year }) => year === nearest?.year);
 
-	return { isInRange: zoom >= getMinMapZoom(layer), layer, year };
+	return photos.find(({ id }) => id === topId) ?? photos[0];
 }
 
-function getLayersNotice({ data: layers, isError }: Lookup<RasterLayer>) {
-	if (isError) return rasterNotices.lookupFailed;
-	if (!layers) return rasterNotices.loading;
-	if (layers.length === 0) return rasterNotices.empty;
-
-	return;
-}
-
-function getYearLabel({ years }: RasterLayer, chosenYear: number) {
-	return years.find(({ year }) => year === chosenYear)?.label ?? String(chosenYear);
-}
-
-function getPhotosNotice(
-	{ data: photos, isError }: Lookup<RasterPhoto>,
-	{ isInRange, layer, year }: { isInRange: boolean; layer: RasterLayer; year: number },
+function getTileUrl(
+	{ tileUrl }: RasterLayer,
+	{ isOn, topId }: RasterChoices,
+	year: number | undefined,
 ) {
-	if (!isInRange) return rasterNotices.zoomIn;
-	if (isError) return rasterNotices.lookupFailed;
-	if (!photos) return rasterNotices.looking;
+	if (!isOn || year === undefined) return;
 
-	const [photo, ...others] = photos;
-
-	if (!photo) return rasterNotices.blank;
-
-	const title = others.length > 0 ? '' : photo.note;
-
-	return photo.year === year
-		? title
-		: `${rasterNotices.nearest} ${getYearLabel(layer, year)}: ${title}`;
-}
-
-export function getRasterCenterUrl(situation: RasterSituation) {
-	const chosen = getChosen(situation);
-
-	return chosen?.isInRange ? fillYear(chosen.layer.centerUrl, chosen.year) : undefined;
-}
-
-function getTileUrl({ tileUrl }: RasterLayer, topId: string | undefined, year: number) {
-	const yearUrl = fillYear(tileUrl, year);
+	const yearUrl = tileUrl.replace('{year}', () => String(year));
 
 	return topId ? `${yearUrl}?top=${topId}` : yearUrl;
 }
 
-export function getRasterView({
-	photos,
-	...situation
-}: RasterSituation & { photos: Lookup<RasterPhoto> }) {
-	const chosen = getChosen(situation);
-	const layersNotice = getLayersNotice(situation.layers);
+function getNotice({ layers, zoom }: RasterSituation, layer: RasterLayer | undefined) {
+	if (layers.isError) return rasterNotices.lookupFailed;
+	if (!layers.data) return;
+	if (!layer) return rasterNotices.empty;
 
-	if (!chosen) return { notice: layersNotice };
+	return zoom < getMinMapZoom(layer) ? rasterNotices.zoomIn : undefined;
+}
 
-	const { isInRange, layer, year: chosenYear } = chosen;
-	const { topId } = situation.choices;
-	const firstPhoto = photos.data?.[0];
-	const isChosenYearListed = layer.years.some(({ year }) => year === chosenYear);
+export function getRasterView(situation: RasterSituation) {
+	const { choices, layers } = situation;
+	const layer = layers.data?.find(({ id }) => id === choices.layerId) ?? layers.data?.[0];
+	const notice = getNotice(situation, layer);
+
+	if (!layer) return { notice };
+
+	const shownYear = findShownYear(layer, choices);
 
 	return {
-		notice: layersNotice ?? getPhotosNotice(photos, chosen),
-		shown: {
-			isInRange,
-			layer,
-			tileUrl: getTileUrl(layer, topId, chosenYear),
-			topPhoto: photos.data?.find(({ id }) => id === topId) ?? firstPhoto,
-			year: isChosenYearListed ? chosenYear : firstPhoto?.year,
-		},
+		layer,
+		notice,
+		shownYear,
+		tileUrl: getTileUrl(layer, choices, choices.year ?? shownYear?.year),
 	};
 }

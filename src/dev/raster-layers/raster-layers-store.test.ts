@@ -242,29 +242,3 @@ test('stacks the nearest year on top, and fills its gaps from the next', async (
 			.toBuffer()),
 	]).toEqual([...red, ...green, ...blue]);
 });
-
-test('names every photo from the nearest year that shows something at a point', async () => {
-	const half = await drawColumns((column) => [0, 0, 0, column < 100 ? 255 : 0]);
-	const full = await drawTile(255);
-
-	fetchMock.mockImplementation((url) =>
-		Promise.resolve(new Response(url.endsWith('half') ? half : full)),
-	);
-
-	const store = createTileStore({ onFailure, tilesPath });
-	const [later] = getRequest('later');
-	const tiles = [
-		...getRequest('half'),
-		...getRequest('full'),
-		{ ...later!, edition: { ...later!.edition, year: 1970 } },
-	];
-
-	async function findNames(left: number) {
-		const editions = await store.findEditionsAt(tiles, { left, top: 0 }, signal);
-
-		return editions?.map(({ id }) => id);
-	}
-
-	expect(await findNames(50)).toEqual(['half', 'full']);
-	expect(await findNames(150)).toEqual(['full']);
-});

@@ -204,7 +204,7 @@ test.describe('search on a phone viewport', { tag: '@engines' }, () => {
 		await expect(filterButton).toHaveAttribute('aria-expanded', 'true');
 
 		const menu = page.locator(`[id="${(await filterButton.getAttribute('aria-controls')) ?? ''}"]`);
-		const lastChoice = menu.getByRole('listitem').last().getByRole('button').last();
+		const lastChoice = menu.getByRole('button').last();
 
 		await expect(menu).toBeInViewport();
 

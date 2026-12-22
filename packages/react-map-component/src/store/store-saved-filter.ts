@@ -16,8 +16,8 @@ function parseLevel(value: unknown, defaultLevel: number) {
 	return R.isIncludedIn(value, mapFilterLevels) ? value : defaultLevel;
 }
 
-function parseStatus(value: unknown): MapFilter['status'] {
-	if (!Array.isArray(value)) return defaultMapFilter.status;
+function parseShownStatuses(value: unknown): MapFilter['shownStatuses'] {
+	if (!Array.isArray(value)) return defaultMapFilter.shownStatuses;
 
 	return value.filter((status: unknown) => R.isIncludedIn(status, statuses));
 }
@@ -39,6 +39,6 @@ export function readSavedFilter(mapId: string | undefined): MapFilter | undefine
 		objective: parseLevel(saved.objective, defaultMapFilter.objective),
 		precision: parseLevel(saved.precision, defaultMapFilter.precision),
 		rating: parseLevel(saved.rating, defaultMapFilter.rating),
-		status: parseStatus(saved.status),
+		shownStatuses: parseShownStatuses(saved.shownStatuses),
 	};
 }

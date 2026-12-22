@@ -17,6 +17,7 @@ import { MapIconLayers } from '#lib/icons.tsx';
 const labels = {
 	button: 'Layers',
 	buttonOn: 'Layers, showing',
+	title: 'Layers',
 } as const;
 
 const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosition }> =
@@ -27,8 +28,8 @@ const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosi
 		});
 		const rasterPanel = useRasterPanel(rasterUrl, isOpen);
 		const dataLayerPanel = useDataLayerPanel(dataLayers);
-		const raster = rasterPanel.shown;
-		const dataLayer = dataLayerPanel.layer;
+		const { layer: rasterLayer, tileUrl } = rasterPanel;
+		const dataLayer = dataLayerPanel.choices.isOn ? dataLayerPanel.layer : undefined;
 		const isAnyOn = rasterPanel.choices.isOn || dataLayer !== undefined;
 
 		return (
@@ -53,28 +54,23 @@ const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosi
 					/>
 				</CustomControlPortal>
 				{isOpen ? (
-					<ControlPanel
-						className="map-layers-panel"
-						id={panelId}
-						openerRef={openerRef}
-						ref={overlayRef}
-					>
+					<ControlPanel id={panelId} openerRef={openerRef} ref={overlayRef} title={labels.title}>
 						<RasterSection panel={rasterPanel} />
 						<DataLayerSection panel={dataLayerPanel} />
 					</ControlPanel>
 				) : undefined}
 				{dataLayer ? (
 					<DataLayerSource
-						isAboveBasemapLabels={raster !== undefined}
+						isAboveBasemapLabels={tileUrl !== undefined}
 						layer={dataLayer}
-						opacity={dataLayerPanel.opacity}
+						opacity={dataLayerPanel.choices.opacity}
 					/>
 				) : undefined}
-				{raster ? (
+				{rasterLayer && tileUrl ? (
 					<RasterSource
-						layer={raster.layer}
+						layer={rasterLayer}
 						opacity={rasterPanel.choices.opacity}
-						tileUrl={raster.tileUrl}
+						tileUrl={tileUrl}
 					/>
 				) : undefined}
 			</>

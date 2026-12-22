@@ -10,6 +10,7 @@ export interface RasterChoices {
 }
 
 export interface DataLayerChoices {
+	isOn: boolean;
 	layerId: string | undefined;
 	opacity: number;
 }
@@ -63,5 +64,9 @@ export function writeSavedDataLayer(mapId: string | undefined, state: DataLayerC
 export function readSavedDataLayer(mapId: string | undefined): DataLayerChoices {
 	const saved = mapId ? readSavedState<DataLayerChoices>(getDataLayerStorageKey(mapId)) : undefined;
 
-	return { layerId: parseString(saved?.layerId), opacity: parseOpacity(saved?.opacity) };
+	return {
+		isOn: saved?.isOn === true,
+		layerId: parseString(saved?.layerId),
+		opacity: parseOpacity(saved?.opacity),
+	};
 }

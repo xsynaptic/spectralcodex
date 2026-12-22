@@ -1,6 +1,7 @@
 import type { CSSProperties, FC, PropsWithChildren, RefObject } from 'react';
 import type { ControlPosition } from 'react-map-gl/maplibre';
 
+import { getNumberFormat } from '@spectralcodex/shared/i18n';
 import { memo, useId } from 'react';
 
 import type { MapFilterStatusOption } from '#data/data-filter.ts';
@@ -9,7 +10,15 @@ import { ControlButton } from '#controls/controls-button.tsx';
 import { CustomControlPortal } from '#controls/controls-custom.tsx';
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { ControlPanel } from '#controls/controls-panel.tsx';
-import { hasActiveFilter, mapFilterLevels, mapFilterStatusOptions } from '#data/data-filter.ts';
+import { ControlTile } from '#controls/controls-tile.tsx';
+import { useMapCanvasData } from '#data/data-canvas.tsx';
+import {
+	defaultMapFilter,
+	hasActiveFilter,
+	mapFilterLevels,
+	mapFilterStatusOptions,
+	toggleShownStatus,
+} from '#data/data-filter.ts';
 import { useIsMapLoading } from '#data/data-query.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
@@ -18,12 +27,6 @@ import { mapControlClassName } from '#lib/constants.ts';
 import { MapIconFilters, MapIconFrame, MapIconRating } from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { useMapStore, useMapStoreApi } from '#store/store.tsx';
-
-// Bilingual secondary labels; kept local pending the deferred map-portability work
-const chineseShowHideLabels = {
-	hideAll: '隱藏全部',
-	showAll: '顯示全部',
-} as const;
 
 interface StatusSwatchStyle extends CSSProperties {
 	'--map-status-edge': string;
@@ -44,156 +47,143 @@ function getStatusSwatchStyle({ status }: MapFilterStatusOption): StatusSwatchSt
 	};
 }
 
-const MapFilterLabel: FC<{ title: string; titleZh: string }> = function MapFilterLabel({
-	title,
-	titleZh,
-}) {
+const MapFilterStatusTile: FC<{
+	isPressed: boolean;
+	option: MapFilterStatusOption;
+}> = memo(function MapFilterStatusTile({ isPressed, option }) {
+	const store = useMapStoreApi();
+	const { setFilter } = useMapStore((state) => state.actions);
 	const isShowChinese = useMapConfig().languages.some((language) => language.startsWith('zh'));
 
 	return (
-		<span className="map-filter-label">
-			<span>{title}</span>
-			{isShowChinese ? <span className="map-filter-label-zh">{titleZh}</span> : undefined}
-		</span>
-	);
-};
+		<ControlTile
+			className="map-filter-status"
+			isPressed={isPressed}
+			label={option.title}
+			onPress={() => {
+				const { shownStatuses } = store.getState().filter;
 
-const MapFilterMenuItem: FC<PropsWithChildren<{ isActive?: boolean }>> =
-	function MapFilterMenuItem({ children, isActive = false }) {
-		return (
-			<li className="map-filter-menu-item" {...getActiveAttribute(isActive)}>
-				{children}
-			</li>
-		);
-	};
-
-const MapFilterStatusMenuItem: FC<{
-	isFiltered: boolean;
-	option: MapFilterStatusOption;
-}> = memo(function MapFilterStatusMenuItem({ isFiltered, option }) {
-	const store = useMapStoreApi();
-	const { setFilter } = useMapStore((state) => state.actions);
-
-	return (
-		<MapFilterMenuItem isActive={isFiltered}>
-			<button
-				aria-pressed={!isFiltered}
-				className="map-filter-button"
-				onClick={() => {
-					const hidden = store.getState().filter.status;
-
-					setFilter({
-						status: isFiltered
-							? hidden.filter((hiddenStatus) => hiddenStatus !== option.status)
-							: [...hidden, option.status],
-					});
-				}}
-				type="button"
-			>
-				<span className="map-filter-swatch" style={getStatusSwatchStyle(option)}></span>
-				<MapFilterLabel title={option.title} titleZh={option.titleZh} />
-			</button>
-		</MapFilterMenuItem>
+				setFilter({ shownStatuses: toggleShownStatus(shownStatuses, option.status) });
+			}}
+			style={getStatusSwatchStyle(option)}
+		>
+			{isShowChinese ? (
+				<span className="map-filter-status-zh" lang="zh-Hant">
+					{option.titleZh}
+				</span>
+			) : undefined}
+		</ControlTile>
 	);
 });
 
-const MapFilterStatusShowHideMenu: FC = function MapFilterStatusShowHideMenu() {
+const MapFilterStatusTiles: FC = function MapFilterStatusTiles() {
+	const shownStatuses = useMapStore((state) => state.filter.shownStatuses);
 	const { messages } = useMapConfig();
-	const { setFilter } = useMapStore((state) => state.actions);
 
 	return (
-		<>
-			<MapFilterMenuItem>
-				<button
-					className="map-filter-button"
-					onClick={() => {
-						setFilter({ status: [] });
-					}}
-					type="button"
-				>
-					<span className="map-filter-swatch-showhide"></span>
-					<MapFilterLabel title={messages.showAll} titleZh={chineseShowHideLabels.showAll} />
-				</button>
-			</MapFilterMenuItem>
-			<MapFilterMenuItem>
-				<button
-					className="map-filter-button"
-					onClick={() => {
-						setFilter({ status: mapFilterStatusOptions.map((option) => option.status) });
-					}}
-					type="button"
-				>
-					<span className="map-filter-swatch-showhide"></span>
-					<MapFilterLabel title={messages.hideAll} titleZh={chineseShowHideLabels.hideAll} />
-				</button>
-			</MapFilterMenuItem>
-		</>
+		<div
+			aria-label={messages.statusFilterAriaLabel}
+			className="map-filter-statuses"
+			role="group"
+			{...getActiveAttribute(shownStatuses.length > 0)}
+		>
+			{mapFilterStatusOptions.map((option) => (
+				<MapFilterStatusTile
+					isPressed={shownStatuses.includes(option.status)}
+					key={option.status}
+					option={option}
+				/>
+			))}
+		</div>
 	);
 };
 
-const MapFilterRatingMenuItem: FC = function MapFilterRatingMenuItem() {
+const MapFilterRow: FC<PropsWithChildren<{ className?: string | undefined; label: string }>> =
+	function MapFilterRow({ children, className, label }) {
+		const labelId = useId();
+
+		return (
+			<div className="map-filter-row">
+				<span className="map-control-label" id={labelId}>
+					{label}
+				</span>
+				<div
+					aria-labelledby={labelId}
+					className={className ? `map-filter-levels ${className}` : 'map-filter-levels'}
+					role="group"
+				>
+					{children}
+				</div>
+			</div>
+		);
+	};
+
+const MapFilterMinimumRow: FC<{
+	ariaLabel: string;
+	className?: string;
+	label: string;
+	level: number;
+	onChoose: (level: number) => void;
+}> = function MapFilterMinimumRow({ ariaLabel, className, label, level, onChoose }) {
+	const { messages } = useMapConfig();
+	const [anyLevel, ...levels] = mapFilterLevels;
+	const highestLevel = levels.at(-1);
+
+	return (
+		<MapFilterRow className={className} label={label}>
+			<ControlTile
+				ariaLabel={`${ariaLabel} ${messages.filterAny}`}
+				isHeld={level === anyLevel}
+				isPressed={level === anyLevel}
+				label={messages.filterAny}
+				onPress={() => {
+					onChoose(anyLevel);
+				}}
+			/>
+			{levels.map((value) => (
+				<ControlTile
+					ariaLabel={`${ariaLabel} ${String(value)}`}
+					isPressed={level === value}
+					key={value}
+					label={value === highestLevel ? String(value) : `${String(value)}+`}
+					onPress={() => {
+						onChoose(level === value ? anyLevel : value);
+					}}
+				>
+					<MapIconFrame className="map-filter-star-icon">
+						<MapIconRating />
+					</MapIconFrame>
+				</ControlTile>
+			))}
+		</MapFilterRow>
+	);
+};
+
+const MapFilterRatingRow: FC = function MapFilterRatingRow() {
 	const rating = useMapStore((state) => state.filter.rating);
 	const { messages } = useMapConfig();
 	const { setFilter } = useMapStore((state) => state.actions);
 
 	return (
-		<li>
-			<span className={mapControlClassName.filterRating}>
-				{mapFilterLevels.map((value) => (
-					<button
-						aria-label={`${messages.ratingFilterAriaLabel} ${String(value)}`}
-						aria-pressed={rating === value}
-						className="map-filter-star"
-						key={value}
-						onClick={() => {
-							setFilter({ rating: rating === value ? 1 : value });
-						}}
-						type="button"
-						{...getActiveAttribute(rating >= value)}
-					>
-						<MapIconFrame className="map-filter-star-icon">
-							<MapIconRating />
-						</MapIconFrame>
-					</button>
-				))}
-			</span>
-		</li>
+		<MapFilterMinimumRow
+			ariaLabel={messages.ratingFilterAriaLabel}
+			className={mapControlClassName.filterRating}
+			label={messages.ratingFilterLabel}
+			level={rating}
+			onChoose={(level) => {
+				setFilter({ rating: level });
+			}}
+		/>
 	);
 };
 
-const MapFilterLevelMenuItem: FC<{
-	label: string;
-	level: number;
-	onChoose: (level: number) => void;
-}> = function MapFilterLevelMenuItem({ label, level, onChoose }) {
-	return (
-		<li>
-			<div aria-label={label} className="map-filter-level-row" role="group">
-				<span className="map-filter-level-label">{label}</span>
-				{mapFilterLevels.map((value) => (
-					<button
-						aria-pressed={level === value}
-						className="map-filter-level-button"
-						key={value}
-						onClick={() => {
-							onChoose(value);
-						}}
-						type="button"
-					>
-						{value}
-					</button>
-				))}
-			</div>
-		</li>
-	);
-};
-
-const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
+const MapFilterObjectiveRow: FC = function MapFilterObjectiveRow() {
 	const objective = useMapStore((state) => state.filter.objective);
 	const { setFilter } = useMapStore((state) => state.actions);
 
 	return (
-		<MapFilterLevelMenuItem
+		<MapFilterMinimumRow
+			ariaLabel="Minimum objective"
 			label="Objective"
 			level={objective}
 			onChoose={(level) => {
@@ -203,44 +193,80 @@ const MapFilterObjectiveMenuItem: FC = function MapFilterObjectiveMenuItem() {
 	);
 };
 
-const MapFilterPrecisionMenuItem: FC = function MapFilterPrecisionMenuItem() {
+const MapFilterPrecisionRow: FC = function MapFilterPrecisionRow() {
 	const precision = useMapStore((state) => state.filter.precision);
+	const { messages } = useMapConfig();
 	const { setFilter } = useMapStore((state) => state.actions);
 
+	function getLabel(level: number) {
+		if (level === defaultMapFilter.precision) return messages.filterAny;
+
+		return level === 1 ? '1' : `≤${String(level)}`;
+	}
+
 	return (
-		<MapFilterLevelMenuItem
-			label="Precision"
-			level={precision}
-			onChoose={(level) => {
-				setFilter({ precision: level });
-			}}
-		/>
+		<MapFilterRow label="Precision">
+			{mapFilterLevels.map((level) => (
+				<ControlTile
+					isHeld={precision === level && level === defaultMapFilter.precision}
+					isPressed={precision === level}
+					key={level}
+					label={getLabel(level)}
+					onPress={() => {
+						setFilter({ precision: level });
+					}}
+				/>
+			))}
+		</MapFilterRow>
 	);
 };
 
-const MapControlsFilterMenu: FC<{
+const MapFilterHeader: FC = function MapFilterHeader() {
+	const { filteredCount, totalCount } = useMapCanvasData();
+	const isActive = useMapStore((state) => hasActiveFilter(state.filter));
+	const { messages } = useMapConfig();
+	const { setFilter } = useMapStore((state) => state.actions);
+	const numberFormat = getNumberFormat('en', undefined);
+
+	return (
+		<>
+			<span className="map-filter-count">
+				<b>{numberFormat.format(filteredCount)}</b> {messages.filterCountOf}{' '}
+				{numberFormat.format(totalCount)}
+			</span>
+			<button
+				aria-disabled={!isActive}
+				className="map-filter-reset"
+				onClick={() => {
+					setFilter(defaultMapFilter);
+				}}
+				type="button"
+			>
+				{messages.filterReset}
+			</button>
+		</>
+	);
+};
+
+const MapFilterPanel: FC<{
 	id: string;
 	openerRef: RefObject<HTMLButtonElement | null>;
 	ref: RefObject<HTMLDivElement | null>;
-}> = function MapControlsFilterMenu({ id, openerRef, ref }) {
-	const hiddenStatuses = useMapStore((state) => state.filter.status);
-	const isObjectiveFilterEnabled = useMapConfig().isObjectiveFilterEnabled;
+}> = function MapFilterPanel({ id, openerRef, ref }) {
+	const { isObjectiveFilterEnabled, messages } = useMapConfig();
 
 	return (
-		<ControlPanel className="map-filter-menu" id={id} openerRef={openerRef} ref={ref}>
-			<ul className="map-filter-menu-list">
-				{mapFilterStatusOptions.map((option) => (
-					<MapFilterStatusMenuItem
-						isFiltered={hiddenStatuses.includes(option.status)}
-						key={option.status}
-						option={option}
-					/>
-				))}
-				<MapFilterStatusShowHideMenu />
-				<MapFilterRatingMenuItem />
-				{isObjectiveFilterEnabled ? <MapFilterObjectiveMenuItem /> : undefined}
-				{import.meta.env.DEV ? <MapFilterPrecisionMenuItem /> : undefined}
-			</ul>
+		<ControlPanel
+			header={<MapFilterHeader />}
+			id={id}
+			openerRef={openerRef}
+			ref={ref}
+			title={messages.filterTitle}
+		>
+			<MapFilterStatusTiles />
+			<MapFilterRatingRow />
+			{isObjectiveFilterEnabled ? <MapFilterObjectiveRow /> : undefined}
+			{import.meta.env.DEV ? <MapFilterPrecisionRow /> : undefined}
 		</ControlPanel>
 	);
 };
@@ -280,9 +306,7 @@ export const FilterControl: FC<{ position: ControlPosition }> = function FilterC
 					ref={openerRef}
 				/>
 			</CustomControlPortal>
-			{isOpen ? (
-				<MapControlsFilterMenu id={panelId} openerRef={openerRef} ref={overlayRef} />
-			) : undefined}
+			{isOpen ? <MapFilterPanel id={panelId} openerRef={openerRef} ref={overlayRef} /> : undefined}
 		</>
 	);
 };

@@ -20,8 +20,8 @@ const rasterOff = {
 	topId: undefined,
 	year: undefined,
 };
-const dataLayer = { layerId: 'population', opacity: 0 };
-const dataLayerOff = { layerId: undefined, opacity: 1 };
+const dataLayer = { isOn: true, layerId: 'population', opacity: 0 };
+const dataLayerOff = { isOn: false, layerId: undefined, opacity: 1 };
 
 function readStoredRasterLayer(state: object) {
 	writeSavedState(`${mapRasterStorageKeyPrefix}atlas`, state);
@@ -84,7 +84,9 @@ describe('readSavedDataLayer', () => {
 	});
 
 	test('stays off when every value has the wrong type', () => {
-		expect(readStoredDataLayer({ layerId: ['population'], opacity: [0] })).toEqual(dataLayerOff);
+		expect(readStoredDataLayer({ isOn: 1, layerId: ['population'], opacity: [0] })).toEqual(
+			dataLayerOff,
+		);
 	});
 
 	test('resets an out-of-range opacity and keeps the rest', () => {
