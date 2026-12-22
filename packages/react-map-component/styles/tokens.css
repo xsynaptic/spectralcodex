@@ -40,6 +40,9 @@
 	--map-z-popup: 5;
 	--map-z-control-panel: 10;
 	--map-control-size: 30px;
+	--map-icon-size: 20px;
+	--map-icon-size-sm: 16px;
+	--map-icon-size-xs: 14px;
 	--map-control-margin: 10px;
 	--map-duration-fast: 100ms;
 	--map-duration: 150ms;
@@ -52,16 +55,15 @@
 	--map-surface: light-dark(#fff, var(--map-color-neutral-800));
 	--map-surface-hover: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
 	--map-surface-active: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 8%));
-	--map-edge: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 14%));
-	--map-lift: light-dark(transparent, rgb(0 0 0 / 40%));
-	--map-elevation: 0 0 0 2px var(--map-edge), 0 1px 3px var(--map-lift);
-	--map-shadow-overlay: 0 1px 2px rgb(0 0 0 / 10%);
+	--map-elevation:
+		0 0 0 1px light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 14%)), 0 1px 2px rgb(0 0 0 / 8%),
+		0 2px 6px rgb(0 0 0 / 8%);
 	--map-divider: light-dark(var(--map-color-neutral-300), var(--map-color-neutral-700));
 	--map-text: light-dark(var(--map-color-neutral-800), var(--map-color-neutral-200));
 	--map-text-body: light-dark(var(--map-color-neutral-800), var(--map-color-neutral-300));
 	--map-text-muted: light-dark(var(--map-color-neutral-600), var(--map-color-neutral-400));
 	--map-text-faint: light-dark(var(--map-color-neutral-400), var(--map-color-neutral-500));
-	--map-icon: light-dark(#333, #ccc);
+	--map-icon: light-dark(var(--map-color-neutral-700), var(--map-color-neutral-300));
 	--map-accent: light-dark(var(--map-color-accent-500), var(--map-color-accent-400));
 	--map-accent-deep: light-dark(var(--map-color-accent-600), var(--map-color-accent-500));
 	--map-highlight: light-dark(var(--map-color-highlight-500), var(--map-color-highlight-400));

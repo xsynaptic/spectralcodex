@@ -102,7 +102,6 @@ const MapPopupImagePathSchema = z
 
 const popupCodec = createFieldCodec(popupFields, {
 	description: same(z.string().optional()),
-	googleMapsUrl: same(z.string().optional()),
 	id: same(z.string()),
 	own: same(z.number().int().optional()),
 	ownTitle: same(z.string().optional()),
@@ -119,7 +118,6 @@ const popupCodec = createFieldCodec(popupFields, {
 	title: same(z.string()),
 	titleMultilingualLang: same(z.string().optional()),
 	titleMultilingualValue: same(z.string().optional()),
-	wikipediaUrl: same(z.string().optional()),
 } satisfies Record<keyof typeof popupFields, FieldSchemas>);
 
 export const MapSourceItemSchema = z.codec(

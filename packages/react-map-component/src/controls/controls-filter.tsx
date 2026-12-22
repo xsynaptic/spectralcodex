@@ -15,7 +15,7 @@ import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { mapControlClassName } from '#lib/constants.ts';
-import { MapIconFilters, MapIconRating } from '#lib/icons.tsx';
+import { MapIconFilters, MapIconFrame, MapIconRating } from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { useMapStore, useMapStoreApi } from '#store/store.tsx';
 
@@ -151,14 +151,9 @@ const MapFilterRatingMenuItem: FC = function MapFilterRatingMenuItem() {
 						type="button"
 						{...getActiveAttribute(rating >= value)}
 					>
-						<svg
-							aria-hidden="true"
-							className="map-filter-star-icon"
-							viewBox="0 0 36 36"
-							xmlns="http://www.w3.org/2000/svg"
-						>
+						<MapIconFrame className="map-filter-star-icon">
 							<MapIconRating />
-						</svg>
+						</MapIconFrame>
 					</button>
 				))}
 			</span>

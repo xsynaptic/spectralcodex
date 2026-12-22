@@ -11,7 +11,6 @@ interface ControlButtonProps extends Pick<
 	icon: ReactNode;
 	isIndicatorActive?: boolean;
 	label: string;
-	viewBox?: string;
 }
 
 export const ControlButton: FC<ControlButtonProps> = function ControlButton({
@@ -19,7 +18,6 @@ export const ControlButton: FC<ControlButtonProps> = function ControlButton({
 	icon,
 	isIndicatorActive,
 	label,
-	viewBox,
 	...buttonProps
 }) {
 	return (
@@ -30,7 +28,7 @@ export const ControlButton: FC<ControlButtonProps> = function ControlButton({
 			title={label}
 			type="button"
 		>
-			<MapControlIcon viewBox={viewBox}>{icon}</MapControlIcon>
+			<MapControlIcon>{icon}</MapControlIcon>
 			{isIndicatorActive === undefined ? undefined : (
 				<span className="map-ctrl-indicator" {...getActiveAttribute(isIndicatorActive)}></span>
 			)}

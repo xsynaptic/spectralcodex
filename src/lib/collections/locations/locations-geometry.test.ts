@@ -58,7 +58,6 @@ describe('getLocationPoints', () => {
 	test('carries only what the Point itself authors', () => {
 		const rows = getLocationPoints(
 			makeLocation({
-				_wikipediaUrl: 'https://en.wikipedia.org/wiki/Saltworks',
 				description: 'The whole works.',
 				geometry: [
 					makePoint(120.1, 23.3, {

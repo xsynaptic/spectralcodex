@@ -113,12 +113,10 @@ describe('getLocationFeatures', () => {
 });
 
 describe('getLocationFeatures properties', () => {
-	test('reduces the page url to a path and carries external links whole', () => {
+	test('reduces the page url to a path', () => {
 		const result = getLocationFeatures([
 			makeLocation('longshan-temple', {
-				_googleMapsUrl: 'https://maps.app.goo.gl/xYz123',
 				_url: 'https://spectralcodex.com/locations/longshan-temple/',
-				_wikipediaUrl: 'https://en.wikipedia.org/wiki/Longshan_Temple',
 				geometry: makePoint(121.5, 25),
 				title: 'Longshan Temple',
 			}),
@@ -128,8 +126,6 @@ describe('getLocationFeatures properties', () => {
 
 		expect(result[0]?.geometry).toEqual({ coordinates: [121.5, 25], type: 'Point' });
 		expect(properties?.url).toBe('/locations/longshan-temple/');
-		expect(properties?.googleMapsUrl).toBe('https://maps.app.goo.gl/xYz123');
-		expect(properties?.wikipediaUrl).toBe('https://en.wikipedia.org/wiki/Longshan_Temple');
 	});
 
 	test('lets a point override entry-level properties', () => {
@@ -154,7 +150,6 @@ describe('getLocationFeatures properties', () => {
 			makeLocation('bopiliao', {
 				_descriptionHtml: '<p>Entry description</p>',
 				_imageThumbnail: thumbnail,
-				_wikipediaUrl: 'https://en.wikipedia.org/wiki/Bopiliao',
 				geometry: [
 					makePoint(121.5, 25),
 					makePoint(121.51, 25.01, { description: 'Point description' }),
@@ -162,10 +157,7 @@ describe('getLocationFeatures properties', () => {
 					// eslint-disable-next-line unicorn/no-null -- null deliberately overrides imageFeatured to render no thumbnail
 					makePoint(121.53, 25.03, { _imageThumbnail: null }),
 					makePoint(121.54, 25.04, { precision: 4 }),
-					makePoint(121.55, 25.05, {
-						description: 'Point description',
-						wikipediaUrl: 'https://en.wikipedia.org/wiki/North_Block',
-					}),
+					makePoint(121.55, 25.05, { description: 'Point description', precision: 3 }),
 				],
 				title: 'Bopiliao',
 			}),
@@ -182,7 +174,7 @@ describe('getLocationFeatures properties', () => {
 			MapPopupOwnField.Image,
 			undefined,
 			MapPopupOwnField.Precision,
-			MapPopupOwnField.Description | MapPopupOwnField.Wikipedia,
+			MapPopupOwnField.Description | MapPopupOwnField.Precision,
 		]);
 	});
 
@@ -195,34 +187,6 @@ describe('getLocationFeatures properties', () => {
 		]);
 
 		expect(result[0]?.properties).not.toHaveProperty('own');
-	});
-
-	test("a Point of a multi-Point Location keeps its own links, and inherits the Location's Wikipedia link but never its Google Maps link", () => {
-		const result = getLocationFeatures([
-			makeLocation('bopiliao', {
-				_googleMapsUrl: 'https://maps.app.goo.gl/entryPin',
-				_wikipediaUrl: 'https://en.wikipedia.org/wiki/Bopiliao',
-				geometry: [
-					makePoint(121.5, 25),
-					makePoint(121.51, 25.01, {
-						googleMapsUrl: 'https://maps.app.goo.gl/pointPin',
-						wikipediaUrl: 'https://en.wikipedia.org/wiki/North_Block',
-					}),
-				],
-				title: 'Bopiliao',
-			}),
-		]);
-
-		const properties = result.map((feature) => feature.properties);
-
-		expect(properties.map((item) => item.googleMapsUrl)).toEqual([
-			undefined,
-			'https://maps.app.goo.gl/pointPin',
-		]);
-		expect(properties.map((item) => item.wikipediaUrl)).toEqual([
-			'https://en.wikipedia.org/wiki/Bopiliao',
-			'https://en.wikipedia.org/wiki/North_Block',
-		]);
 	});
 });
 

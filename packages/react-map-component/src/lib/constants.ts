@@ -40,14 +40,14 @@ export const defaultMapMessages = {
 	errorMessage: 'This map stopped working. Reloading the page should bring it back.',
 	exitAriaLabel: 'Close map',
 	expandAriaLabel: 'Expand map',
-	filterMenuActiveAriaLabel: 'Filter Menu, filters active',
-	filterMenuAriaLabel: 'Filter Menu',
-	googleMapsAriaLabel: 'Google Maps',
+	filterMenuActiveAriaLabel: 'Filters, active',
+	filterMenuAriaLabel: 'Filters',
 	hideAll: 'Hide All',
 	openGoogleMapsLabel: 'Open in Google Maps',
 	openStreetViewLabel: 'Open in Street View',
 	point: 'Point',
 	points: 'Points',
+	popupCloseAriaLabel: 'Close popup',
 	popupDescriptionAriaLabel: 'Description',
 	popupMoreLabel: 'Read more',
 	precisionError: 'Coordinates for this point are only a guess!',
@@ -71,7 +71,6 @@ export const defaultMapMessages = {
 	searchResults: 'results',
 	showAll: 'Show All',
 	unsupportedMessage: "This map needs WebGL2, which this browser doesn't support.",
-	wikipediaAriaLabel: 'Wikipedia',
 } as const;
 
 declare global {

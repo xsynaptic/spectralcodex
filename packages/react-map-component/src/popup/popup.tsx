@@ -11,8 +11,13 @@ import { useMapLinkClick } from '#host/host-click.ts';
 import { getActiveAttribute } from '#lib/active-attribute.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { mapControlClassName } from '#lib/constants.ts';
-import { getGoogleMapsUrl } from '#lib/google-maps.ts';
-import { MapIconCopy, MapIconGoogle, MapIconWarning, MapIconWikipedia } from '#lib/icons.tsx';
+import {
+	MapIconClose,
+	MapIconCopy,
+	MapIconFrame,
+	MapIconMore,
+	MapIconWarning,
+} from '#lib/icons.tsx';
 import { useTrackMap } from '#lib/track-hook.ts';
 import {
 	getPopupImageSizes,
@@ -33,13 +38,9 @@ const MapPopupPrecision: FC<{ precision: number | undefined }> = function MapPop
 
 	return (
 		<div className="map-popup-precision">
-			<svg
-				className="map-popup-warning-icon"
-				viewBox="0 0 36 36"
-				xmlns="http://www.w3.org/2000/svg"
-			>
+			<MapIconFrame className="map-popup-warning-icon">
 				<MapIconWarning />
-			</svg>
+			</MapIconFrame>
 			<span className="map-popup-warning-text">
 				{precision === 2 ? messages.precisionWarning : messages.precisionError}
 			</span>
@@ -123,22 +124,26 @@ const MapPopupMoreLink: FC<{ title: string; url: string }> = function MapPopupMo
 	const handleVisit = useMapPopupVisit(url);
 
 	return (
-		<a className="map-popup-more" href={url} onClick={handleVisit}>
-			{messages.popupMoreLabel}
-			<span className="map-sr-only">: {title}</span>
+		<a
+			aria-label={`${messages.popupMoreLabel}: ${title}`}
+			className="map-popup-more"
+			href={url}
+			onClick={handleVisit}
+			title={messages.popupMoreLabel}
+		>
+			<MapIconFrame className="map-popup-more-icon">
+				<MapIconMore />
+			</MapIconFrame>
 		</a>
 	);
 };
 
 const MapPopupFooter: FC<{
-	googleMapsUrl: string | undefined;
 	popupCoordinates: LngLat;
 	title: string;
 	url: string | undefined;
-	wikipediaUrl: string | undefined;
-}> = function MapPopupFooter({ googleMapsUrl, popupCoordinates, title, url, wikipediaUrl }) {
+}> = function MapPopupFooter({ popupCoordinates, title, url }) {
 	const coordinatesString = `${String(popupCoordinates.lat)}, ${String(popupCoordinates.lng)}`;
-	const mapsUrl = googleMapsUrl ?? getGoogleMapsUrl(popupCoordinates);
 	const { messages } = useMapConfig();
 
 	return (
@@ -152,50 +157,11 @@ const MapPopupFooter: FC<{
 			>
 				<span className="map-popup-coord-text">{coordinatesString}</span>
 				<span className="map-sr-only">{messages.copyCoordinatesLabel}</span>
-				<svg
-					aria-hidden="true"
-					className="map-popup-copy-icon"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-				>
+				<MapIconFrame className="map-popup-copy-icon">
 					<MapIconCopy />
-				</svg>
+				</MapIconFrame>
 			</button>
-			<div className="map-popup-links">
-				{wikipediaUrl ? (
-					<a
-						aria-label={messages.wikipediaAriaLabel}
-						href={wikipediaUrl}
-						rel="noopener noreferrer"
-						target="_blank"
-					>
-						<svg
-							aria-hidden="true"
-							className="map-popup-link-icon map-popup-link-icon-wiki"
-							viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg"
-						>
-							<MapIconWikipedia />
-						</svg>
-					</a>
-				) : undefined}
-				<a
-					aria-label={messages.googleMapsAriaLabel}
-					href={mapsUrl}
-					rel="noopener noreferrer"
-					target="_blank"
-				>
-					<svg
-						aria-hidden="true"
-						className="map-popup-link-icon"
-						viewBox="0 0 256 367"
-						xmlns="http://www.w3.org/2000/svg"
-					>
-						<MapIconGoogle />
-					</svg>
-				</a>
-				{url ? <MapPopupMoreLink title={title} url={url} /> : undefined}
-			</div>
+			{url ? <MapPopupMoreLink title={title} url={url} /> : undefined}
 		</div>
 	);
 };
@@ -220,7 +186,6 @@ const MapPopupContent: FC<MapPopupContentProps> = function MapPopupContent({
 		titleMultilingualLang,
 		titleMultilingualValue,
 		url,
-		wikipediaUrl,
 	} = popupItem;
 
 	const headingProps = { title, titleMultilingualLang, titleMultilingualValue };
@@ -252,13 +217,7 @@ const MapPopupContent: FC<MapPopupContentProps> = function MapPopupContent({
 						tabIndex={0}
 					/>
 				) : undefined}
-				<MapPopupFooter
-					googleMapsUrl={popupItem.googleMapsUrl}
-					popupCoordinates={popupCoordinates}
-					title={title}
-					url={url}
-					wikipediaUrl={wikipediaUrl}
-				/>
+				<MapPopupFooter popupCoordinates={popupCoordinates} title={title} url={url} />
 			</div>
 		</>
 	);
@@ -290,6 +249,7 @@ const MapPopupFrame: FC<{
 	popupItem: MapPopupItemExtended;
 }> = function MapPopupFrame({ isLoading, isTarget, popupItem }) {
 	const isHidden = useMapStore(isPopupHidden);
+	const { messages } = useMapConfig();
 
 	const { isNarrow, maxWidthPx } = useMapPopupLayout();
 	const popupPlacement = getPopupPlacement(isNarrow, isTarget);
@@ -322,9 +282,9 @@ const MapPopupFrame: FC<{
 			longitude={popupItem.popupCoordinates.lng}
 			{...popupPlacement}
 			className={getPopupClassName(isNarrow, isHidden)}
+			closeButton={false}
 			closeOnClick={false}
 			maxWidth={`${String(maxWidthPx)}px`}
-			onClose={closePopup}
 			ref={popupRef}
 		>
 			<div className="map-popup-frame" ref={frameRef}>
@@ -340,6 +300,16 @@ const MapPopupFrame: FC<{
 						/>
 					)}
 				</div>
+				<button
+					aria-label={messages.popupCloseAriaLabel}
+					className="map-popup-close"
+					onClick={closePopup}
+					type="button"
+				>
+					<MapIconFrame className="map-popup-close-icon">
+						<MapIconClose />
+					</MapIconFrame>
+				</button>
 			</div>
 		</Popup>
 	);

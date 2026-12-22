@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { defaultMapMessages } from '@spectralcodex/react-map-component/constants';
+
 import { paths } from '#e2e/constants.ts';
 import { expectMapSettled } from '#e2e/map.ts';
 import { expect, test, visit } from '#e2e/test.ts';
@@ -94,7 +96,8 @@ const acts: Array<{ act: (page: Page) => Promise<unknown>; step: string }> = [
 	{ act: openRegionMap, step: 'Init' },
 	{ act: pickAPlace, step: 'YouPickAPlace' },
 	{
-		act: (page) => getIsland(page).locator('.maplibregl-popup-close-button').click(),
+		act: (page) =>
+			getIsland(page).getByRole('button', { name: defaultMapMessages.popupCloseAriaLabel }).click(),
 		step: 'YouClearTheSelection',
 	},
 	{ act: pickAPlace, step: 'YouPickAPlace' },

@@ -22,40 +22,8 @@ export const sourceFields = {
 	titleMultilingual: plain('v'),
 };
 
-const googleMapsHost = 'https://maps.app.goo.gl/';
-
-function shortenUrl(url: string | undefined, host?: string) {
-	if (!url) return;
-	if (host && url.startsWith(host)) return url.slice(host.length);
-
-	return url.replace('https://', '');
-}
-
-function expandUrl(value: string | undefined, host?: string) {
-	if (!value) return;
-	if (value.includes('://')) return value;
-	if (host && !value.includes('/')) return `${host}${value}`;
-
-	return `https://${value}`;
-}
-
-// Some URLs come back wrong after shortening (a path containing `://`, say), so those are stored in full
-function encodeUrl(url: string | undefined, host?: string) {
-	const shortened = shortenUrl(url, host);
-
-	return expandUrl(shortened, host) === url ? shortened : url;
-}
-
-function url<Key extends string>(key: Key, host?: string) {
-	return field(key, {
-		decode: (value: string | undefined) => expandUrl(value, host),
-		encode: (value: string | undefined) => encodeUrl(value, host),
-	});
-}
-
 export const popupFields = {
 	description: plain('d'),
-	googleMapsUrl: url('m', googleMapsHost),
 	id: plain('i'),
 	own: plain('z'),
 	ownTitle: plain('o'),
@@ -70,7 +38,6 @@ export const popupFields = {
 	title: plain('t'),
 	titleMultilingualLang: plain('a'),
 	titleMultilingualValue: plain('v'),
-	wikipediaUrl: url('w'),
 };
 
 export const geometryKey = 'g';

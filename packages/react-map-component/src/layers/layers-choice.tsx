@@ -1,5 +1,7 @@
 import type { FC, ReactNode } from 'react';
 
+import { MapIconFrame } from '#lib/icons.tsx';
+
 export const LayerChoice: FC<{
 	icon?: ReactNode;
 	isPartial?: boolean;
@@ -18,13 +20,7 @@ export const LayerChoice: FC<{
 			title={icon ? label : tooltip}
 			type="button"
 		>
-			{icon ? (
-				<svg aria-hidden="true" className="map-layer-choice-icon" viewBox="0 0 24 24">
-					{icon}
-				</svg>
-			) : (
-				label
-			)}
+			{icon ? <MapIconFrame className="map-layer-choice-icon">{icon}</MapIconFrame> : label}
 		</button>
 	);
 };

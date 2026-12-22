@@ -12,13 +12,24 @@
 	color: var(--map-text);
 	background-color: var(--map-surface);
 	border-radius: var(--map-radius-sm);
-	box-shadow: var(--map-shadow-overlay);
+	box-shadow: var(--map-elevation);
 }
 
-.maplibregl-popup-close-button {
+.map-popup-close {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	width: 20px;
-	font-size: 1rem;
+	height: 20px;
+	padding: 0;
 	color: var(--map-text);
+	cursor: pointer;
+	background-color: transparent;
+	border: 0;
+	border-top-right-radius: var(--map-radius-sm);
 	border-bottom-left-radius: var(--map-radius-sm);
 	transition: background-color var(--map-duration-fast) var(--map-ease);
 
@@ -29,17 +40,21 @@
 	.map-popup-narrow & {
 		width: 25px;
 		height: 25px;
-		font-size: 1.125rem;
 	}
 }
 
 @media (hover: hover) {
-	.maplibregl-popup-close-button:hover {
+	.map-popup-close:hover {
 		background-color: var(--map-surface-hover);
 	}
 }
 
-.maplibregl-popup-content:has(.map-popup-image) .maplibregl-popup-close-button {
+.map-popup-close-icon {
+	width: var(--map-icon-size-xs);
+	height: var(--map-icon-size-xs);
+}
+
+.maplibregl-popup-content:has(.map-popup-image) .map-popup-close {
 	color: #fff;
 	mix-blend-mode: difference;
 }
@@ -159,7 +174,7 @@
 }
 
 .map-popup-warning-icon {
-	height: 20px;
+	height: var(--map-icon-size-sm);
 	color: var(--map-highlight);
 }
 
@@ -180,7 +195,7 @@
 }
 
 .map-popup-more {
-	font-style: italic;
+	display: flex;
 	color: var(--map-accent);
 	transition: color var(--map-duration) var(--map-ease);
 
@@ -195,8 +210,14 @@
 	}
 }
 
+.map-popup-more-icon {
+	width: var(--map-icon-size-sm);
+	height: var(--map-icon-size-sm);
+}
+
 .map-popup-footer {
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
 	margin-top: 0.5rem;
 	font-size: 0.75rem;
@@ -228,7 +249,7 @@
 }
 
 .map-popup-copy-icon {
-	height: 14px;
+	height: var(--map-icon-size-xs);
 	color: var(--map-text-muted);
 	transition: color var(--map-duration) var(--map-ease);
 }
@@ -243,32 +264,7 @@
 	}
 }
 
-.map-popup-links {
-	display: flex;
-	gap: 0.5rem;
-	align-items: center;
-	user-select: none;
-}
-
-.map-popup-link-icon {
-	height: 20px;
-}
-
-.map-popup-link-icon-wiki {
-	color: var(--map-text-muted);
-}
-
-@container map (width >= 768px) {
-	.map-popup-warning-icon {
-		height: 16px;
-	}
-
-	.map-popup-link-icon {
-		height: 16px;
-	}
-}
-
-[data-map-root] .maplibregl-popup-close-button:focus-visible {
+[data-map-root] .map-popup-close:focus-visible {
 	outline-offset: -2px;
 }
 

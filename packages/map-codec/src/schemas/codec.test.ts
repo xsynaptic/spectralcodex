@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { MapDirectoryColumns, MapPopupItem, MapSourceItem } from '#schemas/codec.ts';
 
 import { decodeMapDirectory, decodeMapPopupData } from '#codec-decode.ts';
-import { mapPopupKeys, mapSourceKeys } from '#codec-tables.ts';
+import { mapSourceKeys } from '#codec-tables.ts';
 import { LocationStatusNumericMapping } from '#map-codes.ts';
 import { getMapRowUrl } from '#map-ids.ts';
 import {
@@ -121,15 +121,9 @@ const directoryRowsArbitrary = fc
 		}),
 	);
 
-const googleMapsUrlArbitrary = fc.oneof(
-	fc.stringMatching(/^[A-Za-z0-9/]{1,17}$/).map((token) => `https://maps.app.goo.gl/${token}`),
-	fc.webUrl(),
-);
-
 const popupItemArbitrary: fc.Arbitrary<MapPopupItem> = fc.record(
 	{
 		description: textArbitrary,
-		googleMapsUrl: googleMapsUrlArbitrary,
 		id: fc.stringMatching(/^[a-z0-9]+(?:-[a-z0-9]+){0,2}(?::\d{1,2})?$/),
 		own: fc.nat({ max: 5 }),
 		ownTitle: textArbitrary,
@@ -148,7 +142,6 @@ const popupItemArbitrary: fc.Arbitrary<MapPopupItem> = fc.record(
 		title: textArbitrary,
 		titleMultilingualLang: fc.constantFrom('zh', 'ja', 'th', 'vi'),
 		titleMultilingualValue: textArbitrary,
-		wikipediaUrl: fc.webUrl(),
 	},
 	{ noNullPrototype: true, requiredKeys: ['id', 'title'] },
 );
@@ -252,41 +245,6 @@ describe('round trips', () => {
 			).toThrow('relative to the image base URL');
 		}
 	});
-
-	test('links ride without their scheme, and a Google Maps short link without its host', () => {
-		const encoded = z.encode(MapPopupItemSchema, {
-			googleMapsUrl: 'https://maps.app.goo.gl/abc',
-			id: 'a',
-			title: 'A',
-			wikipediaUrl: 'https://en.wikipedia.org/wiki/A',
-		});
-
-		expect(encoded[mapPopupKeys.googleMapsUrl]).toBe('abc');
-		expect(encoded[mapPopupKeys.wikipediaUrl]).toBe('en.wikipedia.org/wiki/A');
-		expect(
-			z.encode(MapPopupItemSchema, {
-				googleMapsUrl: 'https://www.google.com/maps/place/x',
-				id: 'b',
-				title: 'B',
-			})[mapPopupKeys.googleMapsUrl],
-		).toBe('www.google.com/maps/place/x');
-	});
-
-	test.each([
-		{ field: 'googleMapsUrl', url: 'https://maps.app.goo.gl/a/b' },
-		{ field: 'googleMapsUrl', url: 'https://www.google.com' },
-		{ field: 'googleMapsUrl', url: 'https://a.aa/://' },
-		{ field: 'wikipediaUrl', url: 'https://a.aa/://' },
-	] as const)(
-		'$field rides whole when its short form would expand elsewhere: $url',
-		({ field, url }) => {
-			const item = { [field]: url, id: 'a', title: 'A' };
-			const encoded = z.encode(MapPopupItemSchema, item);
-
-			expect(encoded[mapPopupKeys[field]]).toBe(url);
-			expect(MapPopupItemSchema.parse(encoded)).toStrictEqual(item);
-		},
-	);
 });
 
 function sourceItemOf(id: string, title: string): MapSourceItem {

@@ -95,7 +95,7 @@
 }
 
 .map-filter-star {
-	width: 16px;
+	width: var(--map-icon-size-sm);
 	color: var(--map-text-faint);
 	cursor: pointer;
 	transition: color var(--map-duration) var(--map-ease);

@@ -5,8 +5,10 @@
 @import './context-menu.css';
 @import './control-panel.css';
 @import './filter-menu.css';
+@import './layers.css';
 @import './targets.css';
 @import './labels.css';
 @import './controls.css';
+@import './icons.css';
 @import './scope-bar.css';
 @import './utilities.css';

@@ -42,5 +42,5 @@
 }
 
 .map-ctrl-metrics-loading .map-loading-animation {
-	width: 15px;
+	width: var(--map-icon-size-xs);
 }

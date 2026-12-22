@@ -15,7 +15,6 @@ import { createLocationNearbyFunction } from '#lib/collections/locations/locatio
 import { getPostsCollection } from '#lib/collections/posts/posts-data.ts';
 import { getImageFeaturedId } from '#lib/image/image-featured.ts';
 import { createImagePathFunction } from '#lib/image/image-url.ts';
-import { getMatchingLinkUrl } from '#lib/schemas/resources.ts';
 import {
 	createCollectionData,
 	createCollectionLookupByIds,
@@ -96,11 +95,9 @@ export const getLocationsCollection = createCollectionData({
 				...data,
 				...getLocationPosts(entry),
 				_descriptionHtml: getDescriptionRendered({ body: entry.body, data, id: entry.id })?.html,
-				_googleMapsUrl: getMatchingLinkUrl('maps.app.goo.gl', data.links),
 				_imageThumbnail: getEntryThumbnail(data, getThumbnail),
 				_nearby: getLocationNearby(entry),
 				_url: getContentPath('locations', getPublicId(entry)),
-				_wikipediaUrl: getMatchingLinkUrl('wikipedia.org', data.links),
 				geometry: getGeometryWithThumbnails(data.geometry, getThumbnail),
 			};
 		};

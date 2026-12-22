@@ -6,7 +6,6 @@ import { getPopupImageSrc, getTargetPopupItem } from '#popup/popup-factory.ts';
 describe('getTargetPopupItem', () => {
 	const item = {
 		description: 'desc',
-		googleMapsUrl: 'abc',
 		id: 'a',
 		popupImageSources: [{ path: 'a-350x233.webp', width: 350 }],
 		precision: 2,
@@ -14,13 +13,11 @@ describe('getTargetPopupItem', () => {
 		titleMultilingualLang: 'zh',
 		titleMultilingualValue: '寺',
 		url: '/location/',
-		wikipediaUrl: 'en.wikipedia.org/wiki/A',
 	};
 
-	test('a Point that sets nothing itself keeps its titles and its Google Maps link only', () => {
+	test('a Point that sets nothing itself keeps only its titles', () => {
 		expect(getTargetPopupItem(item)).toEqual({
 			description: undefined,
-			googleMapsUrl: 'abc',
 			id: 'a',
 			popupImageSources: undefined,
 			precision: undefined,
@@ -28,22 +25,17 @@ describe('getTargetPopupItem', () => {
 			titleMultilingualLang: 'zh',
 			titleMultilingualValue: '寺',
 			url: undefined,
-			wikipediaUrl: undefined,
 		});
 	});
 
 	test('each field comes back with its own bit, and the page link never does', () => {
-		const own =
-			MapPopupOwnField.Description |
-			MapPopupOwnField.Image |
-			MapPopupOwnField.Precision |
-			MapPopupOwnField.Wikipedia;
+		const own = MapPopupOwnField.Description | MapPopupOwnField.Image | MapPopupOwnField.Precision;
 
 		expect(getTargetPopupItem({ ...item, own })).toEqual({ ...item, own, url: undefined });
 		expect(getTargetPopupItem({ ...item, own: MapPopupOwnField.Precision })).toMatchObject({
 			description: undefined,
+			popupImageSources: undefined,
 			precision: 2,
-			wikipediaUrl: undefined,
 		});
 	});
 

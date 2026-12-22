@@ -12,26 +12,12 @@ import { ControlPanel } from '#controls/controls-panel.tsx';
 import { DataLayerSection, DataLayerSource, useDataLayerPanel } from '#layers/layers-data.tsx';
 import { RasterSection, RasterSource, useRasterPanel } from '#layers/layers-raster.tsx';
 import { useMapConfig } from '#lib/config.tsx';
-
-import '../../styles/layers.css';
+import { MapIconLayers } from '#lib/icons.tsx';
 
 const labels = {
-	button: 'Map layers',
-	buttonOn: 'Map layers, showing',
+	button: 'Layers',
+	buttonOn: 'Layers, showing',
 } as const;
-
-const LayersIcon: FC = function LayersIcon() {
-	return (
-		<path
-			d="M4 5h16v14H4zM4 16l4.5-5l3.5 4l2.5-2.5L20 17M15.5 9h.01"
-			fill="none"
-			stroke="currentColor"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			strokeWidth="2"
-		/>
-	);
-};
 
 const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosition }> =
 	function LayersControlContent({ layers: { dataLayers, rasterUrl }, position }) {
@@ -52,7 +38,7 @@ const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosi
 						aria-controls={panelId}
 						aria-expanded={isOpen}
 						className="map-ctrl-layers"
-						icon={<LayersIcon />}
+						icon={<MapIconLayers />}
 						isIndicatorActive={isAnyOn}
 						label={isAnyOn ? labels.buttonOn : labels.button}
 						onClick={(event) => {

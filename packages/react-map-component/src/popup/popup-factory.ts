@@ -41,7 +41,6 @@ export function getTargetPopupItem<
 		precision: own & MapPopupOwnField.Precision ? item.precision : undefined,
 		...getOwnTitleItem(item),
 		url: undefined,
-		wikipediaUrl: own & MapPopupOwnField.Wikipedia ? item.wikipediaUrl : undefined,
 	};
 }
 

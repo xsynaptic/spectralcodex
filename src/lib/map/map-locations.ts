@@ -296,24 +296,8 @@ function getGeometryFeatureProperties(
 		description: geometry.description ?? entry.data._descriptionHtml,
 		precision: geometry.precision ?? entry.data.precision,
 		status: geometry.status ?? entry.data.status,
-		...getGeometryLinkProperties(entry, geometry, isMultiPoint),
 		...(popupImageSources === null ? {} : { popupImageSources }),
 		...(isMultiPoint ? getOwnProperties(geometry) : {}),
-	};
-}
-
-function getGeometryLinkProperties(
-	entry: ComputedEntry<'locations'>,
-	geometry: LocationPoint,
-	isMultiPoint: boolean,
-) {
-	const googleMapsUrl = isMultiPoint
-		? geometry.googleMapsUrl
-		: (geometry.googleMapsUrl ?? entry.data._googleMapsUrl);
-
-	return {
-		googleMapsUrl,
-		wikipediaUrl: geometry.wikipediaUrl ?? entry.data._wikipediaUrl,
 	};
 }
 
@@ -321,7 +305,6 @@ function getOwnProperties(geometry: LocationPoint) {
 	const own =
 		(geometry.description ? MapPopupOwnField.Description : 0) |
 		(geometry._imageThumbnail ? MapPopupOwnField.Image : 0) |
-		(geometry.wikipediaUrl ? MapPopupOwnField.Wikipedia : 0) |
 		(geometry.precision === undefined ? 0 : MapPopupOwnField.Precision);
 
 	return own === 0 ? {} : { own };

@@ -37,6 +37,7 @@
 .maplibregl-compact {
 	color: var(--map-text);
 	background-color: var(--map-surface);
+	box-shadow: var(--map-elevation);
 
 	& a {
 		color: inherit;
@@ -80,14 +81,10 @@
 }
 
 @media not (forced-colors: active) {
-	[data-map-mode='dark'] .maplibregl-ctrl-icon,
-	[data-map-mode='dark'] .maplibregl-ctrl-attrib-button {
-		filter: invert(1) hue-rotate(180deg);
-	}
-
 	/* The filter inverts the button's own fill too, so it resolves roles as light */
 	[data-map-mode='dark'] .maplibregl-ctrl-attrib-button {
 		color-scheme: light;
+		filter: invert(1) hue-rotate(180deg);
 	}
 }
 
@@ -129,8 +126,8 @@
 }
 
 .map-ctrl-icon {
-	width: 20px;
-	height: 20px;
+	width: var(--map-icon-size);
+	height: var(--map-icon-size);
 	color: var(--map-icon);
 }
 

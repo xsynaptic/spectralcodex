@@ -11,24 +11,6 @@ const LinkItemSchema = z.object({
 // Link schema; with URLs and predefined titles for commonly referenced sites
 export const LinkSchema = z.union([LinkItemSchema, z.url()]);
 
-// A helper utility to find the first matching link by URL fragment
-export function getMatchingLinkUrl(
-	match: string,
-	links: Array<z.infer<typeof LinkSchema>> | undefined,
-) {
-	if (!links) return;
-
-	for (const link of links) {
-		if (typeof link === 'string' && link.includes(match)) {
-			return link;
-		}
-		if (typeof link === 'object' && link.url.includes(match)) {
-			return link.url;
-		}
-	}
-	return;
-}
-
 const nameMultilingualSchema = createMultilingualSchemas('name');
 
 const publisherMultilingualSchema = createMultilingualSchemas('publisher');

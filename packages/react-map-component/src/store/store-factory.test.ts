@@ -57,7 +57,7 @@ describe('createMapStore', () => {
 		expect(store.getState().surface).toEqual({ kind: 'overlay', overlay: 'search' });
 	});
 
-	test('any click dismisses the open overlay before its outcome applies', () => {
+	test('any click dismisses the filter menu or search before its outcome applies', () => {
 		const store = createMapStore();
 		const { applyClick, setOverlay } = store.getState().actions;
 
@@ -67,6 +67,33 @@ describe('createMapStore', () => {
 
 		setOverlay('search', true);
 		applyClick({ center: [0, 0], clusterId: 1, kind: 'expand-cluster' });
+		expect(store.getState().surface).toEqual({ kind: 'none' });
+	});
+
+	test('the layers panel survives empty and cluster clicks, but a Point, a page or a Pin closes it', () => {
+		const store = createMapStore();
+		const { applyClick, setOverlay } = store.getState().actions;
+		const layersOpen = { kind: 'overlay', overlay: 'layers' } as const;
+
+		setOverlay('layers', true);
+		applyClick({ kind: 'clear' });
+		applyClick({ kind: 'none' });
+		applyClick({ center: [0, 0], clusterId: 1, kind: 'expand-cluster' });
+		expect(store.getState().surface).toEqual(layersOpen);
+
+		applyClick(popupOf('location-1'));
+		expect(store.getState().surface).toEqual({
+			isVisible: true,
+			kind: 'popup',
+			pointId: 'location-1',
+		});
+
+		setOverlay('layers', true);
+		applyClick({ isScopeRestored: false, kind: 'open', url: '/other/' });
+		expect(store.getState().surface).toEqual({ kind: 'none' });
+
+		setOverlay('layers', true);
+		applyClick({ center: [0, 0], kind: 'pin' });
 		expect(store.getState().surface).toEqual({ kind: 'none' });
 	});
 
@@ -281,13 +308,18 @@ describe('surface rules over any sequence of steps', () => {
 		expect(before).toEqual(after);
 	}
 
-	function expectClicksToDismiss(after: MapSurface, next: Step) {
+	function expectClicksToDismiss(before: MapSurface, after: MapSurface, next: Step) {
 		if (next.kind !== 'click') return;
 
-		expect(after).toEqual({ kind: 'none' });
+		const isLayersKept =
+			getIdentity(before) === 'overlay layers' &&
+			next.outcome.kind !== 'open' &&
+			next.outcome.kind !== 'pin';
+
+		expect(after).toEqual(isLayersKept ? before : { kind: 'none' });
 	}
 
-	test('surfaces open only through their openers, hide only when told, and every other click dismisses', () => {
+	test('surfaces open only through their openers, hide only when told, and every other click dismisses all but the layers panel', () => {
 		fc.assert(
 			fc.property(fc.array(step, { maxLength: 24 }), (steps) => {
 				const store = createMapStore();
@@ -302,7 +334,7 @@ describe('surface rules over any sequence of steps', () => {
 					expectOpenedOnlyByItsOpener(before, after, next);
 					expectVisibilityKeepsTheSurface(before, after, next);
 					expectHiddenOnlyByHide(before, after, next);
-					expectClicksToDismiss(after, next);
+					expectClicksToDismiss(before, after, next);
 				}
 			}),
 			{ numRuns: 500 },

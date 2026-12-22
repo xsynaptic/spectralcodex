@@ -92,6 +92,14 @@ interface MapStoreOptions {
 	savedScope?: MapScopeState | undefined;
 }
 
+function getClickSurface(surface: MapSurface, outcome: MapClickOutcome): MapSurface {
+	if (outcome.kind === 'popup') return { isVisible: true, kind: 'popup', pointId: outcome.pointId };
+
+	if (outcome.kind === 'open' || outcome.kind === 'pin') return noSurface;
+
+	return isOverlayOpen({ surface }, 'layers') ? surface : noSurface;
+}
+
 export function createMapStore({
 	page = noPage,
 	savedFilter = defaultMapFilter,
@@ -113,10 +121,7 @@ export function createMapStore({
 		actions: {
 			applyClick: (outcome) => {
 				set({
-					surface:
-						outcome.kind === 'popup'
-							? { isVisible: true, kind: 'popup', pointId: outcome.pointId }
-							: noSurface,
+					surface: getClickSurface(get().surface, outcome),
 					...(outcome.kind === 'expand-cluster' || outcome.kind === 'none'
 						? {}
 						: {
