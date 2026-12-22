@@ -89,6 +89,7 @@
 		"@types/react-dom": "^19.3.0",
 		"@xsynaptic/analytics": "^0.1.1",
 		"@xsynaptic/astro-build-logger": "^1.2.0",
+		"@xsynaptic/astro-font-devtools": "^1.1.1",
 		"@xsynaptic/astro-image-loader": "^1.4.1",
 		"@xsynaptic/astro-image-pipeline": "^0.17.0",
 		"@xsynaptic/astro-pagefind": "^0.3.0",

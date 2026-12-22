@@ -288,6 +288,9 @@ importers:
       '@xsynaptic/astro-build-logger':
         specifier: ^1.2.0
         version: 1.2.0(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@xsynaptic/astro-font-devtools':
+        specifier: ^1.1.1
+        version: 1.1.1(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@xsynaptic/astro-image-loader':
         specifier: ^1.4.1
         version: 1.4.1(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)
@@ -3158,6 +3161,12 @@ packages:
     resolution: {integrity: sha512-43hHdzMIrUwmQEqc4EZeWVmJ8mtO8+2XZI9DEhQvsMmlBXB/xR/Ne6ZEwOh5FzOqWtXMo7PEynoB92btC7BgiQ==}
     peerDependencies:
       astro: ^6.0.0 || ^7.0.0
+
+  '@xsynaptic/astro-font-devtools@1.1.1':
+    resolution: {integrity: sha512-Sq3gdq2Tlmjq+QIBRajWFKdqTvrd9fG6Oa85Zxc1Qqj3OwLoh/K4yRdrNVFU/iBJIy/e9Y9AZc3vhtJhv6Wq/A==}
+    engines: {node: '>=24.0.0'}
+    peerDependencies:
+      astro: ^6.3.8 || ^7.0.0
 
   '@xsynaptic/astro-image-loader@1.4.1':
     resolution: {integrity: sha512-9/qxxTBaBsbmJ6Egp8s7ULGK3yXCb4ingjcDp0KMFOPs+ztnJ1I4U2rwCYkwBqk4IPH2fNf17dvNW/M2oe+LDw==}
@@ -9272,6 +9281,12 @@ snapshots:
   '@xsynaptic/astro-build-logger@1.2.0(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       astro: 7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      zod: 4.6.7
+
+  '@xsynaptic/astro-font-devtools@1.1.1(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      unifont: 1.1.0
       zod: 4.6.7
 
   '@xsynaptic/astro-image-loader@1.4.1(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)':

@@ -15,6 +15,7 @@ import {
 import { siteBasePath } from '@spectralcodex/shared/routing';
 import tailwindcss from '@tailwindcss/vite';
 import buildLogger from '@xsynaptic/astro-build-logger';
+import fontDevtools from '@xsynaptic/astro-font-devtools';
 import imagePipeline from '@xsynaptic/astro-image-pipeline';
 import pagefind from '@xsynaptic/astro-pagefind';
 import { sitemapLastmod } from '@xsynaptic/astro-sitemap-lastmod';
@@ -209,6 +210,10 @@ export default defineConfig({
 			zstd: false,
 		}),
 		buildLogger(),
+		fontDevtools({
+			providers: ['google', 'fontsource'],
+			targets: ['--font-display', '--font-sans', '--font-serif'],
+		}),
 		devDataLayers({ cachePath: customCachePath }),
 		devInventory(),
 		devRasterLayers({ cachePath: customCachePath }),
