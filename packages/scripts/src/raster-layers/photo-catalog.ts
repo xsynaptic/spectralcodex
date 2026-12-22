@@ -39,8 +39,8 @@ function getBounds(layer: string): Bounds {
 	const corners = ['ows:LowerCorner', 'ows:UpperCorner'].map((tag) =>
 		getText(layer, tag).split(' ').map(Number),
 	);
-	const longitudes = corners.map(([longitude]) => longitude ?? NaN);
-	const latitudes = corners.map(([, latitude]) => latitude ?? NaN);
+	const longitudes = corners.map(([longitude = NaN]) => longitude);
+	const latitudes = corners.map(([, latitude = NaN]) => latitude);
 
 	return [
 		Math.min(...longitudes),

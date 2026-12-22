@@ -22,8 +22,8 @@ export function validateRegionsParents(entries: Array<ContentEntry>) {
 	return toValidationResult(
 		issues.map((issue) => ({ message: formatIssue(issue) })),
 		{
-			fail: `Found ${issues.length.toString()} region(s) with an invalid parent`,
-			pass: `${entries.length.toString()} region parents valid`,
+			fail: `Found ${String(issues.length)} region(s) with an invalid parent`,
+			pass: `${String(entries.length)} region parents valid`,
 		},
 	);
 }

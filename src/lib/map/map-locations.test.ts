@@ -154,7 +154,6 @@ describe('getLocationFeatures properties', () => {
 					makePoint(121.5, 25),
 					makePoint(121.51, 25.01, { description: 'Point description' }),
 					makePoint(121.52, 25.02, { _imageThumbnail: [{ path: 'own-350x233.webp', width: 350 }] }),
-					// eslint-disable-next-line unicorn/no-null -- null deliberately overrides imageFeatured to render no thumbnail
 					makePoint(121.53, 25.03, { _imageThumbnail: null }),
 					makePoint(121.54, 25.04, { precision: 4 }),
 					makePoint(121.55, 25.05, { description: 'Point description', precision: 3 }),

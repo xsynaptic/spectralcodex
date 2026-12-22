@@ -12,9 +12,6 @@ export default {
 				'src/lib/atlas/atlas-directive.ts', // Client directive entrypoint; registered by path, not imported
 				'deploy/cache-warmer/cache-warm.ts', // Docker container entrypoint, not imported
 			],
-			ignoreDependencies: [
-				'eslint-plugin-jsx-a11y', // peer of eslint-plugin-astro's flat/jsx-a11y-strict config; referenced by string, not import
-			],
 		},
 		'packages/content': {
 			entry: ['.mdxlintrc.mjs', 'global.d.ts'],

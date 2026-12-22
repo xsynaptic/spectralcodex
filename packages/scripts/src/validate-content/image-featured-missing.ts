@@ -16,7 +16,7 @@ export function validateImageFeaturedMissing(entries: Array<ContentEntry>) {
 	return toValidationResult(
 		files.map((file) => ({ location: file, message: 'body has images but no imageFeatured' })),
 		{
-			fail: `Found ${files.length.toString()} entries with body images but no imageFeatured`,
+			fail: `Found ${String(files.length)} entries with body images but no imageFeatured`,
 			pass: 'Entries with body images all set imageFeatured',
 		},
 	);

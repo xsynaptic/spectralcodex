@@ -94,18 +94,18 @@ export function validateImageAspectRatios(
 ) {
 	const { checkedCount, exemptCount, flagged, tally } = collectAspectRatioIssues(entries);
 
-	const exemptNote = exemptCount > 0 ? ` (${exemptCount.toString()} exempt)` : '';
+	const exemptNote = exemptCount > 0 ? ` (${String(exemptCount)} exempt)` : '';
 
 	return {
 		...toValidationResult(
 			flagged.map((item) => ({
 				message:
-					`${item.id}: ${item.width.toString()}×${item.height.toString()} ` +
+					`${item.id}: ${String(item.width)}×${String(item.height)} ` +
 					`(ratio ${item.ratio.toFixed(3)}, nearest ${item.nearest} off by ${item.delta.toFixed(3)})`,
 			})),
 			{
-				fail: `Found ${flagged.length.toString()} of ${checkedCount.toString()} image(s) with non-standard aspect ratios${exemptNote}`,
-				pass: `${checkedCount.toString()} image aspect ratios valid${exemptNote}`,
+				fail: `Found ${String(flagged.length)} of ${String(checkedCount)} image(s) with non-standard aspect ratios${exemptNote}`,
+				pass: `${String(checkedCount)} image aspect ratios valid${exemptNote}`,
 			},
 		),
 		notes: showStats ? formatRatioTally(tally) : [],

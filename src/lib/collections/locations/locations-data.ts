@@ -59,7 +59,6 @@ function getEntryThumbnail(
 }
 
 function getPointThumbnail(point: LocationPoint, getThumbnail: GetThumbnailFunction) {
-	// eslint-disable-next-line unicorn/no-null -- overrides the entry `imageFeatured` to render no thumbnail
 	if (point.imageFeatured === null) return null;
 
 	return point.imageFeatured ? getThumbnail(point.imageFeatured) : undefined;

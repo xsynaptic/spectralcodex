@@ -139,7 +139,7 @@ export function getFallbackImageId({
 function getFallbackKey({
 	category,
 	collection,
-	regions,
+	regions = [],
 	themes,
 }: {
 	category: string | undefined;
@@ -153,7 +153,7 @@ function getFallbackKey({
 
 	if (themeKey) return themeKey;
 
-	const [regionAncestor, regionParent] = regions ?? [];
+	const [regionAncestor, regionParent] = regions;
 
 	if (regionAncestor === 'taiwan') return getTaiwanRegionKey(regionParent);
 

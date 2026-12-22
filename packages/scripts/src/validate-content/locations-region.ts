@@ -47,8 +47,8 @@ export function validateLocationsRegions(entries: Array<ContentEntry>) {
 			message: issue.filename,
 		})),
 		{
-			fail: `Found ${issues.length.toString()} region mismatch(es)`,
-			pass: `${entries.length.toString()} location regions valid`,
+			fail: `Found ${String(issues.length)} region mismatch(es)`,
+			pass: `${String(entries.length)} location regions valid`,
 		},
 	);
 }

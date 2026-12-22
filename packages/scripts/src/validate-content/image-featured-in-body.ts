@@ -27,7 +27,7 @@ export function validateImageFeaturedInBody(entries: Array<ContentEntry>) {
 			message: `featured image(s) not in body: ${missingIds.join(', ')}`,
 		})),
 		{
-			fail: `Found ${orphans.length.toString()} entries with featured images missing from body content`,
+			fail: `Found ${String(orphans.length)} entries with featured images missing from body content`,
 			pass: 'Featured images present in body content',
 		},
 	);

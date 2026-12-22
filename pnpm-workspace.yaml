@@ -14,8 +14,6 @@ minimumReleaseAgeExclude:
 overrides:
   '@emnapi/core': '^1.11.3'
   '@emnapi/runtime': '^1.11.3'
-  # TypeScript 7 native binaries for fallow's type-aware mode, which this project does not use
-  'fallow-type-aware:optional': '-'
   # eslint-plugin-jsx-a11y@6.10.2 caps its eslint peer at ^9 but uses no APIs
   # removed in ESLint 10. Safe to run on 10 until upstream widens the range.
   'eslint-plugin-jsx-a11y>eslint:peer': '^9 || ^10'
@@ -28,7 +26,6 @@ allowBuilds:
   onnxruntime-node: true
   protobufjs: true
   sharp: true
-  sqlite3: true
   usearch: true
 
 permissions:

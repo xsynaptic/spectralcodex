@@ -48,7 +48,7 @@ export async function validateLocationsCoordinates(
 			issues: [],
 			notes,
 			status: 'pass',
-			summary: `${checkedCount.toString()} valid location coordinates (${missingGeometryCount.toString()} skipped)`,
+			summary: `${String(checkedCount)} valid location coordinates (${String(missingGeometryCount)} skipped)`,
 		} satisfies ValidationResult;
 	}
 
@@ -63,7 +63,7 @@ export async function validateLocationsCoordinates(
 				? [...notes, `Regions missing Division geometry: ${sortedMissingRegions.join(', ')}`]
 				: notes,
 		status: 'fail',
-		summary: `Found ${mismatchCount.toString()} coordinate mismatch(es)`,
+		summary: `Found ${String(mismatchCount)} coordinate mismatch(es)`,
 	} satisfies ValidationResult;
 }
 

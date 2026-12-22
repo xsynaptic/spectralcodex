@@ -16,7 +16,7 @@ export function validateFrontmatterLinks(
 	return toValidationResult(
 		issues.map(({ location, url }) => ({ location, message: `unmatched link "${url}"` })),
 		{
-			fail: `Found ${issues.length.toString()} unmatched frontmatter link(s)`,
+			fail: `Found ${String(issues.length)} unmatched frontmatter link(s)`,
 			pass: 'All shortform frontmatter links match existing resources',
 		},
 	);

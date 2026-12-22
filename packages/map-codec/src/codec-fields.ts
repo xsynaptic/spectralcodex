@@ -41,7 +41,7 @@ export function plain<Key extends string>(key: Key) {
 
 export function withFallback<Key extends string, Value>(key: Key, fallback: Value) {
 	return field(key, {
-		decode: (value: undefined | Value) => value ?? fallback,
+		decode: (value: Value = fallback) => value,
 		encode: (value: Value) => (value === fallback ? undefined : value),
 	});
 }

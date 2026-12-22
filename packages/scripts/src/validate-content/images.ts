@@ -37,8 +37,8 @@ export async function validateImageReferences(entries: Array<ContentEntry>, medi
 			})),
 		],
 		{
-			fail: `Found ${missing.length.toString()} missing image reference(s) and ${collisions.length.toString()} shared stem(s)`,
-			pass: `${mediaFiles.size.toString()} image references valid`,
+			fail: `Found ${String(missing.length)} missing image reference(s) and ${String(collisions.length)} shared stem(s)`,
+			pass: `${String(mediaFiles.size)} image references valid`,
 		},
 	);
 }

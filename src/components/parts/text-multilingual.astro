@@ -14,7 +14,7 @@ type Props<Tag extends HTMLTag = HTMLTag> = Polymorphic<{
 }>;
 
 const {
-	additional,
+	additional = [],
 	as: Tag = 'span',
 	class: className,
 	content,
@@ -22,7 +22,7 @@ const {
 	...props
 } = Astro.props;
 
-const segments = content && !parenthesis ? [content, ...(additional ?? [])] : [];
+const segments = content && !parenthesis ? [content, ...additional] : [];
 ---
 
 {content && parenthesis ? (

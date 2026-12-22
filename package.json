@@ -96,7 +96,7 @@
 		"@xsynaptic/astro-scripts": "^0.18.0",
 		"@xsynaptic/astro-sitemap-lastmod": "^0.3.1",
 		"@xsynaptic/astro-syndication": "^0.3.0",
-		"@xsynaptic/eslint-config": "^6.10.1",
+		"@xsynaptic/eslint-config": "^6.11.0",
 		"@xsynaptic/mdxlint-config": "^2.0.0",
 		"@xsynaptic/satteri-auto-import": "^0.2.2",
 		"@xsynaptic/satteri-img-group": "^2.0.2",

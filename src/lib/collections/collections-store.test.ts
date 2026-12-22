@@ -27,7 +27,6 @@ function makeStore() {
 			makeEntry('locations', 'bunker', {
 				description: 'Authored description',
 				geometry: [
-					// eslint-disable-next-line unicorn/no-null -- null deliberately overrides imageFeatured to render no thumbnail
 					{ coordinates: [121.51, 25.04], imageFeatured: null },
 					{ coordinates: [121.52, 25.05], imageFeatured: 'image-temple' },
 				],

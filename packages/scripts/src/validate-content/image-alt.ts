@@ -14,13 +14,13 @@ export function validateImageAltTitles(imageEntries: Array<ContentEntry>) {
 		return {
 			issues,
 			status: 'pass',
-			summary: `${imageEntries.length.toString()} images carry an EXIF title`,
+			summary: `${String(imageEntries.length)} images carry an EXIF title`,
 		} satisfies ValidationResult;
 	}
 
 	return {
 		issues,
 		status: 'warn',
-		summary: `Found ${issues.length.toString()} of ${imageEntries.length.toString()} image(s) with an empty EXIF title`,
+		summary: `Found ${String(issues.length)} of ${String(imageEntries.length)} image(s) with an empty EXIF title`,
 	} satisfies ValidationResult;
 }

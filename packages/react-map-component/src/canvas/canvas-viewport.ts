@@ -22,21 +22,21 @@ interface SavedViewport {
 
 export function getInitialViewState({
 	bounds,
-	center,
+	center = [0, 0],
 	mapId,
 	maxBounds,
-	zoom,
+	zoom = defaultZoom,
 }: InitialViewStateOptions): NonNullable<MapInitialViewState> {
 	const maxBoundsOption = maxBounds ? { maxBounds } : {};
 	const saved = readSavedViewport(mapId);
 
 	if (saved) return { ...maxBoundsOption, ...saved };
 
-	const viewState = { ...maxBoundsOption, fitBoundsOptions, zoom: zoom ?? defaultZoom };
+	const viewState = { ...maxBoundsOption, fitBoundsOptions, zoom };
 
 	if (bounds) return { ...viewState, bounds };
 
-	const [longitude, latitude] = center ?? [0, 0];
+	const [longitude, latitude] = center;
 
 	return { ...viewState, latitude, longitude };
 }

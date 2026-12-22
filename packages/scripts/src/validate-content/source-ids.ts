@@ -38,7 +38,7 @@ export function validateSourceIds(
 	return toValidationResult(
 		issues.map(({ id, location }) => ({ message: `${location}: unknown source ID "${id}"` })),
 		{
-			fail: `Found ${issues.length.toString()} broken source ID(s)`,
+			fail: `Found ${String(issues.length)} broken source ID(s)`,
 			pass: 'Source IDs valid',
 		},
 	);

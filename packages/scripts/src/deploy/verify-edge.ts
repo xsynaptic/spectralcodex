@@ -34,7 +34,7 @@ async function runEdgeProbes(
 	config: DeployConfig,
 	shouldSampleImages: boolean,
 ) {
-	const token = Date.now().toString();
+	const token = String(Date.now());
 	const documentProbe = getDocumentProbe({ config, token });
 	const documentResponse = await request(documentProbe);
 	const documentFailure = labelFailure(

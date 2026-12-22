@@ -32,7 +32,7 @@ export function validateImageFeaturedLinks(
 			message: `unmatched imageFeatured link "${link}"`,
 		})),
 		{
-			fail: `Found ${unmatchedLinks.length.toString()} unmatched imageFeatured link(s)`,
+			fail: `Found ${String(unmatchedLinks.length)} unmatched imageFeatured link(s)`,
 			pass: 'Featured image links resolve to existing content',
 		},
 	);

@@ -39,9 +39,6 @@ deploy/caddy/spectralcodex-redirects-generated.conf
 # certificates
 deploy/certs/
 
-# public generated files
-public/icons/
-
 # content and media
 /packages/content
 

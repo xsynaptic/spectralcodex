@@ -8,7 +8,7 @@ import { createQueryResourcesEntryFunction } from '#lib/collections/resources/re
 export const getStaticPaths = (async ({ paginate }) => {
 	const { entries } = await getResourcesCollection();
 
-	const entriesPublic = entries.filter((entry) => !!entry.data.showPage);
+	const entriesPublic = entries.filter((entry) => entry.data.showPage);
 
 	const queryResourcesEntry = await createQueryResourcesEntryFunction();
 

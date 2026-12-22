@@ -27,7 +27,7 @@ export function validateSeriesItems(
 	}
 
 	return toValidationResult(issues, {
-		fail: `Found ${issues.length.toString()} unknown series item(s)`,
+		fail: `Found ${String(issues.length)} unknown series item(s)`,
 		pass: 'Series items valid',
 	});
 }

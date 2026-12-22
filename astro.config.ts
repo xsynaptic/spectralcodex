@@ -263,7 +263,7 @@ export default defineConfig({
 			},
 		},
 		define: {
-			'import.meta.env.BUILD_VERSION': JSON.stringify(Date.now().toString()),
+			'import.meta.env.BUILD_VERSION': JSON.stringify(String(Date.now())),
 		},
 		optimizeDeps: {
 			include: ['@turf/centroid', '@turf/distance', '@turf/helpers'],
