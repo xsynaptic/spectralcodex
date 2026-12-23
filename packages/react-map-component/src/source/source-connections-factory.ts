@@ -2,6 +2,8 @@ import type { MapSourceItem } from '@spectralcodex/map-codec';
 import type { FeatureCollection, LineString } from 'geojson';
 
 import { getMapRowById, getMapRowUrl } from '@spectralcodex/map-codec';
+import { LngLat } from 'maplibre-gl';
+import * as R from 'remeda';
 
 import type { ClusterPosition, PositionedPoint } from '#lib/clusters-factory.ts';
 
@@ -20,29 +22,17 @@ function getPairKey(firstId: string, secondId: string) {
 	return [firstId, secondId].sort((first, second) => first.localeCompare(second)).join(' ');
 }
 
-function getDistance(from: PositionedPoint, to: PositionedPoint) {
-	const [fromLongitude, fromLatitude] = from.coordinates;
-	const [toLongitude, toLatitude] = to.coordinates;
-	const longitudeScale = Math.cos((fromLatitude * Math.PI) / 180);
-
-	return Math.hypot((toLongitude - fromLongitude) * longitudeScale, toLatitude - fromLatitude);
+function getDistance({ from, to }: Pick<Connection, 'from' | 'to'>) {
+	return new LngLat(...from.coordinates).distanceTo(new LngLat(...to.coordinates));
 }
 
 function findNearestPair(
 	joined: ReadonlyArray<PositionedPoint>,
 	remaining: ReadonlyArray<PositionedPoint>,
 ) {
-	let nearest: undefined | { distance: number; from: PositionedPoint; to: PositionedPoint };
+	const pairs = joined.flatMap((from) => remaining.map((to) => ({ from, to })));
 
-	for (const from of joined) {
-		for (const to of remaining) {
-			const distance = getDistance(from, to);
-
-			if (!nearest || distance < nearest.distance) nearest = { distance, from, to };
-		}
-	}
-
-	return nearest;
+	return R.firstBy(pairs, getDistance);
 }
 
 // Prim's shortest tree; a star or a full web gets messy on Locations with many Points
@@ -106,26 +96,17 @@ export function getConnections(
 
 	if (!main) return [];
 
-	const connectionByPair = new Map<string, Connection>();
-
-	for (const connection of [...getPointConnections(points), ...getLinkConnections(rows, main)]) {
-		const key = getPairKey(connection.from.id, connection.to.id);
-
-		if (!connectionByPair.has(key)) connectionByPair.set(key, connection);
-	}
-
-	return [...connectionByPair.values()];
+	return R.uniqueBy(
+		[...getPointConnections(points), ...getLinkConnections(rows, main)],
+		({ from, to }) => getPairKey(from.id, to.id),
+	);
 }
 
 export function getConnectionPoints(connections: ReadonlyArray<Connection>) {
-	const pointById = new Map<string, PositionedPoint>();
-
-	for (const { from, to } of connections) {
-		pointById.set(from.id, from);
-		pointById.set(to.id, to);
-	}
-
-	return [...pointById.values()];
+	return R.uniqueBy(
+		connections.flatMap(({ from, to }) => [from, to]),
+		({ id }) => id,
+	);
 }
 
 function getDrawnEnd(point: PositionedPoint, cluster: ClusterPosition | undefined) {
