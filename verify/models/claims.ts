@@ -65,6 +65,11 @@ export const claims = {
 				replace: 'SavedScope',
 				rule: 'LocationKeepsOrClearsTheScope',
 			},
+			{
+				mutant: 'SleepingMapMissesThePages',
+				replace: 'MissView',
+				rule: 'LocationKeepsOrClearsTheScope',
+			},
 		],
 		properties: [],
 	},

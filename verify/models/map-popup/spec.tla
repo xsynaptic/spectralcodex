@@ -2,9 +2,10 @@
 \* One map, one popup; MapLibre's camera as its movement scheduler runs it
 \* Models packages/react-map-component/src/host/host-click.ts
 \* Models packages/react-map-component/src/store/store-factory.ts
+\* Models packages/react-map-component/src/host/host-inset.ts
 \* Models packages/react-map-component/src/targets/targets.tsx
 \* Models packages/react-map-component/src/canvas/canvas-events.ts
-\* Engine maplibre-gl 6.20 src/ui/camera_movement_scheduler.ts and src/ui/handler_manager.ts
+\* Engine maplibre-gl 6.23 src/ui/camera_movement_scheduler.ts and src/ui/handler_manager.ts
 EXTENDS Naturals
 
 VARIABLES cam, gesture, reduced
@@ -59,7 +60,7 @@ YouClearTheSelection ==
     /\ cam' = [cam EXCEPT !.popup = "none"]
     /\ UNCHANGED <<gesture, reduced>>
 
-\* fitView, expandCluster or easeToPin; a fit already in view or the first fit has a duration of 0
+\* fitView, expandCluster, easeToPin or applyHostInset's jump, which ends within its call as a duration of 0 does; a fit already in view or the first fit has a duration of 0
 TheMapMovesItself ==
     /\ \E isInstant \in BOOLEAN: cam' = EaseTo(cam, isInstant \/ reduced)
     /\ UNCHANGED <<gesture, reduced>>

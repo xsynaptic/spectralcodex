@@ -57,6 +57,7 @@ export interface MapHost {
 	isHosted: boolean;
 	open: (url: string) => void;
 	prefetch: (url: string) => void;
+	readMissedViews: () => Array<MapView>;
 	readView: () => MapStoreView;
 	send: (name: MapHostControlName) => void;
 }

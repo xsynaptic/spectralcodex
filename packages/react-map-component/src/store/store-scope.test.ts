@@ -258,6 +258,10 @@ describe('the Scope over any walk through the Atlas', () => {
 		fc.record({ kind: fc.constant('name') }),
 		fc.record({ kind: fc.constant('switch') }),
 		fc.record({ kind: fc.constant('reload') }),
+		fc.record({
+			kind: fc.constant('sleep'),
+			pages: fc.array(fc.constantFrom(...pageNames), { maxLength: 4, minLength: 1 }),
+		}),
 		fc.record({ kind: fc.constant('resync') }),
 	);
 
@@ -274,6 +278,7 @@ describe('the Scope over any walk through the Atlas', () => {
 		kept: number;
 		reloaded: number;
 		restored: number;
+		slept: number;
 	}
 
 	function createWalk(start: PageName, reached: Reached) {
@@ -368,10 +373,24 @@ describe('the Scope over any walk through the Atlas', () => {
 			want = { ...want, isScopeEnabled: !want.isScopeEnabled };
 		}
 
-		function reload() {
+		// A full load with the Atlas closed; the map misses these pages and wakes on the last one
+		function sleep(names: Array<PageName>) {
+			for (const name of names) {
+				const after = arrive(want, name);
+
+				if (after.scope !== want.scope) reached.slept += 1;
+				current = name;
+				want = after;
+			}
+
+			reload(names.map((name) => viewByPage[name]));
+		}
+
+		function reload(missedViews: Array<MapView> = []) {
 			const { isScopeEnabled, pendingTargetIds, scope } = store.getState();
 
 			store = createMapStore({
+				missedViews,
 				page: getPage(current),
 				savedScope: { isScopeEnabled, pendingTargetIds, scope },
 			});
@@ -406,6 +425,10 @@ describe('the Scope over any walk through the Atlas', () => {
 					sync(current);
 					break;
 				}
+				case 'sleep': {
+					sleep(next.pages);
+					break;
+				}
 				case 'switch': {
 					toggle();
 					break;
@@ -438,6 +461,7 @@ describe('the Scope over any walk through the Atlas', () => {
 			kept: 0,
 			reloaded: 0,
 			restored: 0,
+			slept: 0,
 		};
 
 		fc.assert(

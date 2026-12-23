@@ -7,6 +7,7 @@ import type { MapStoreView } from '#lib/types.ts';
 import type { MapDataStore } from '#store/store-factory.ts';
 
 import { useMapConfig } from '#lib/config.tsx';
+import { clearMissedViews } from '#lib/missed-views.ts';
 import { usePageHide } from '#lib/page-hide.ts';
 import { createMapStore } from '#store/store-factory.ts';
 import { savedFilter } from '#store/store-saved-filter.ts';
@@ -15,9 +16,10 @@ import { readSavedScope, writeSavedScope } from '#store/store-saved-scope.ts';
 const MapStoreContext = createContext<ReturnType<typeof createMapStore> | undefined>(undefined);
 
 export function MapStoreProvider({ children, page }: { children: ReactNode; page: MapStoreView }) {
-	const { mapId, scopeVersion } = useMapConfig();
+	const { host, mapId, scopeVersion } = useMapConfig();
 	const [mapStore] = useState(() =>
 		createMapStore({
+			missedViews: host.readMissedViews(),
 			page,
 			savedFilter: savedFilter.read(mapId),
 			savedScope: readSavedScope({ mapId, scopeVersion }),
@@ -29,6 +31,7 @@ export function MapStoreProvider({ children, page }: { children: ReactNode; page
 
 		savedFilter.write(mapId, state.filter);
 		writeSavedScope({ mapId, scopeVersion }, state);
+		clearMissedViews({ mapId, scopeVersion });
 	});
 
 	useEffect(

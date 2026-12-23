@@ -9,6 +9,7 @@ import {
 	mapPrefetchEventName,
 	mapViewAttribute,
 } from '#lib/constants.ts';
+import { readMissedViewKeys } from '#lib/missed-views.ts';
 
 function send(name: MapHostControlName) {
 	document.dispatchEvent(new CustomEvent(mapControlEventName, { detail: { name } }));
@@ -18,6 +19,8 @@ export function createMapHost({
 	controls = [],
 	host,
 	isDev,
+	mapId,
+	scopeVersion,
 	targetIds,
 }: MapComponentProps): MapHost {
 	if (!host) {
@@ -29,6 +32,7 @@ export function createMapHost({
 			isHosted: false,
 			open: R.doNothing(),
 			prefetch: R.doNothing(),
+			readMissedViews: () => [],
 			readView: () => view,
 			send,
 		};
@@ -44,6 +48,8 @@ export function createMapHost({
 		prefetch: (url) => {
 			document.dispatchEvent(new CustomEvent(mapPrefetchEventName, { detail: { url } }));
 		},
+		readMissedViews: () =>
+			readMissedViewKeys({ mapId, scopeVersion }).map((viewKey) => parseMapView(viewKey, isDev)),
 		readView: () => {
 			const viewKey =
 				typeof document === 'undefined'

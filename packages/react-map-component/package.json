@@ -6,6 +6,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./constants": "./src/lib/constants.ts",
+		"./missed-views": "./src/lib/missed-views.ts",
 		"./track": "./src/lib/track.ts",
 		"./styles/map-component.css": "./styles/map-component.css"
 	},

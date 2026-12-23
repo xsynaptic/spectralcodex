@@ -32,7 +32,13 @@ const devLayersProps = import.meta.env.DEV
 		}
 	: {};
 
-const directiveOptions: AtlasDirectiveOptions = { css: mapCssUrl };
+const directiveOptions: AtlasDirectiveOptions = {
+	css: mapCssUrl,
+	missedViewsKey: {
+		mapId: mapComponentProps?.mapId,
+		scopeVersion: mapComponentProps?.scopeVersion,
+	},
+};
 
 // Local to the map's own stacking context; the React component needs a number, not a class
 const zIndex = 10;

@@ -3,7 +3,7 @@ import type { MapSourceItem } from '@spectralcodex/map-codec';
 import { createStore } from 'zustand';
 
 import type { MapFilter } from '#data/data-filter.ts';
-import type { MapClickOutcome, MapHoverCluster, MapStoreView } from '#lib/types.ts';
+import type { MapClickOutcome, MapHoverCluster, MapStoreView, MapView } from '#lib/types.ts';
 import type { MapScopeState } from '#store/store-scope.ts';
 
 import { defaultMapFilter } from '#data/data-filter.ts';
@@ -87,6 +87,7 @@ const noPage: MapStoreView = { view: {}, viewKey: undefined };
 const noScope: MapScopeState = { isScopeEnabled: true, pendingTargetIds: [], scope: undefined };
 
 interface MapStoreOptions {
+	missedViews?: ReadonlyArray<MapView>;
 	page?: MapStoreView;
 	savedFilter?: MapFilter | undefined;
 	savedScope?: MapScopeState | undefined;
@@ -101,10 +102,17 @@ function getClickSurface(surface: MapSurface, outcome: MapClickOutcome): MapSurf
 }
 
 export function createMapStore({
+	missedViews = [],
 	page = noPage,
 	savedFilter = defaultMapFilter,
 	savedScope = noScope,
 }: MapStoreOptions = {}) {
+	let scopeState = savedScope;
+
+	for (const view of [...missedViews, page.view]) {
+		scopeState = reduceMapScope(scopeState, { view, viewKey: undefined }, undefined);
+	}
+
 	const state: MapDataState = {
 		filter: savedFilter,
 		hoveredCluster: undefined,
@@ -113,7 +121,7 @@ export function createMapStore({
 		pin: undefined,
 		surface: noSurface,
 		...page,
-		...reduceMapScope(savedScope, page, undefined),
+		...scopeState,
 	};
 
 	return createStore<MapDataStore>()((set, get) => ({

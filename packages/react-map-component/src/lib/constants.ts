@@ -3,6 +3,7 @@ import type { MapHostControlName, MapSearchEndDetail, MapTrackDetail } from '#li
 export const fetchTimeoutMs = 10_000;
 export const mapDataLayerStorageKeyPrefix = 'scx-map-data-layer:';
 export const mapFilterStorageKeyPrefix = 'scx-map-filter:';
+export const mapMissedViewsStorageKeyPrefix = 'scx-map-missed-views:';
 export const mapRasterStorageKeyPrefix = 'scx-map-raster:';
 export const mapScopeStorageKeyPrefix = 'scx-map-scope:';
 export const mapViewportStorageKeyPrefix = 'scx-map-viewport:';

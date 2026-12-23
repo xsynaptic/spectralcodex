@@ -34,4 +34,7 @@ ReloadForgetsTheScope(st) == [st EXCEPT !.scope = "none", !.enabled = TRUE, !.pe
 \* writeSavedScope without pendingTargetIds
 ReloadForgetsThePending(st) == [st EXCEPT !.pending = {}]
 
+\* The map before missed-views.ts, which woke with the Scope it was saved with
+SleepingMapMissesThePages(st, p) == st
+
 ====

@@ -1,5 +1,8 @@
+import type { MissedViewsKey } from '@spectralcodex/react-map-component/missed-views';
 import type { ClientDirective } from 'astro';
 
+import { mapSyncEventName, mapViewAttribute } from '@spectralcodex/react-map-component/constants';
+import { addMissedView } from '@spectralcodex/react-map-component/missed-views';
 import { trackMap } from '@spectralcodex/react-map-component/track';
 
 import { atlasFlagAttribute, atlasPageAttribute } from '#lib/atlas/atlas-constants.ts';
@@ -8,19 +11,21 @@ import { isAtlasMapShown, readAtlasFlags } from '#lib/atlas/atlas-layout-factory
 // Serialized into the `client:atlas` value; a directive takes one string
 export interface AtlasDirectiveOptions {
 	css: string;
+	missedViewsKey: MissedViewsKey;
 }
 
 // Astro reruns a directive whenever a persisted island reconnects, which happens on every swap
 const startedIslands = new WeakSet<HTMLElement>();
 
 // Keeps MapLibre from loading before the mode is on, or under a hidden shell
+// Astro bundles directives once at startup, so restart the dev server after changing this file or its imports
 const atlasDirective: ClientDirective = (load, options, element) => {
 	if (startedIslands.has(element)) return;
 
 	startedIslands.add(element);
 
 	const root = document.documentElement;
-	const { css } = JSON.parse(options.value) as AtlasDirectiveOptions;
+	const { css, missedViewsKey } = JSON.parse(options.value) as AtlasDirectiveOptions;
 
 	function loadStylesheet() {
 		return new Promise<void>((resolve) => {
@@ -39,11 +44,19 @@ const atlasDirective: ClientDirective = (load, options, element) => {
 		});
 	}
 
+	function recordView() {
+		const viewKey = root.getAttribute(mapViewAttribute);
+
+		if (viewKey) addMissedView(missedViewsKey, viewKey);
+	}
+
 	async function hydrate() {
 		try {
 			const [hydrateIsland] = await Promise.all([load(), loadStylesheet()]);
 
 			await hydrateIsland();
+
+			document.removeEventListener(mapSyncEventName, recordView);
 		} catch (error) {
 			trackMap({ data: { kind: 'hydrate' }, name: 'map-error' });
 
@@ -64,6 +77,9 @@ const atlasDirective: ClientDirective = (load, options, element) => {
 		attributeFilter: [atlasFlagAttribute, atlasPageAttribute],
 		attributes: true,
 	});
+
+	recordView();
+	document.addEventListener(mapSyncEventName, recordView);
 
 	hydrateWhenVisible();
 };
