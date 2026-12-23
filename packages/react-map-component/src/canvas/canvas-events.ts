@@ -10,7 +10,7 @@ import type { MapCanvasClickInput, MapHoverInput } from '#canvas/canvas-events-f
 import type { MapHoverCluster } from '#lib/types.ts';
 
 import { decideHoverIntent, getCanvasClickHit } from '#canvas/canvas-events-factory.ts';
-import { readSavedViewport, writeSavedViewport } from '#canvas/canvas-viewport.ts';
+import { savedViewport } from '#canvas/canvas-viewport.ts';
 import { useMapRows } from '#data/data-query.ts';
 import { useMapClick } from '#host/host-click.ts';
 import { useMapConfig } from '#lib/config.tsx';
@@ -164,12 +164,10 @@ export function useMapCanvasEvents(onUnsupported: () => void) {
 
 function useMoveEndHandler() {
 	const { mapId } = useMapConfig();
-	const [restoredViewport] = useState(() => readSavedViewport(mapId));
+	const [restoredViewport] = useState(() => savedViewport.read(mapId));
 	const lastViewportRef = useRef(restoredViewport);
 
 	function onMoveEnd(event: ViewStateChangeEvent) {
-		if (!mapId) return;
-
 		const viewport = {
 			latitude: event.viewState.latitude,
 			longitude: event.viewState.longitude,
@@ -177,11 +175,11 @@ function useMoveEndHandler() {
 		};
 
 		lastViewportRef.current = viewport;
-		writeSavedViewport(mapId, viewport);
+		savedViewport.write(mapId, viewport);
 	}
 
 	function refreshSavedViewport() {
-		if (mapId && lastViewportRef.current) writeSavedViewport(mapId, lastViewportRef.current);
+		if (lastViewportRef.current) savedViewport.write(mapId, lastViewportRef.current);
 	}
 
 	usePageHide(refreshSavedViewport);

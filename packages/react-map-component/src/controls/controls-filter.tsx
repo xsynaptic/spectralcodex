@@ -1,4 +1,4 @@
-import type { CSSProperties, FC, PropsWithChildren, RefObject } from 'react';
+import type { CSSProperties, FC, PropsWithChildren } from 'react';
 import type { ControlPosition } from 'react-map-gl/maplibre';
 
 import { getNumberFormat } from '@spectralcodex/shared/i18n';
@@ -6,10 +6,7 @@ import { memo, useId } from 'react';
 
 import type { MapFilterStatusOption } from '#data/data-filter.ts';
 
-import { ControlButton } from '#controls/controls-button.tsx';
-import { CustomControlPortal } from '#controls/controls-custom.tsx';
-import { useOverlay } from '#controls/controls-overlay.ts';
-import { ControlPanel } from '#controls/controls-panel.tsx';
+import { PanelControl } from '#controls/controls-panel.tsx';
 import { ControlTile } from '#controls/controls-tile.tsx';
 import { useMapCanvasData } from '#data/data-canvas.tsx';
 import {
@@ -248,65 +245,33 @@ const MapFilterHeader: FC = function MapFilterHeader() {
 	);
 };
 
-const MapFilterPanel: FC<{
-	id: string;
-	openerRef: RefObject<HTMLButtonElement | null>;
-	ref: RefObject<HTMLDivElement | null>;
-}> = function MapFilterPanel({ id, openerRef, ref }) {
+export const FilterControl: FC<{ position: ControlPosition }> = function FilterControl({
+	position,
+}) {
+	const isFilterActive = useMapStore((state) => hasActiveFilter(state.filter));
+	const isLoading = useIsMapLoading();
 	const { isObjectiveFilterEnabled, messages } = useMapConfig();
+	const trackMap = useTrackMap();
 
 	return (
-		<ControlPanel
+		<PanelControl
+			className={mapControlClassName.filter}
 			header={<MapFilterHeader />}
-			id={id}
-			openerRef={openerRef}
-			ref={ref}
+			icon={<MapIconFilters />}
+			isActive={isFilterActive}
+			isDisabled={isLoading}
+			label={isFilterActive ? messages.filterMenuActiveAriaLabel : messages.filterMenuAriaLabel}
+			onOpen={() => {
+				trackMap({ name: 'map-filter-open' });
+			}}
+			overlay="filter"
+			position={position}
 			title={messages.filterTitle}
 		>
 			<MapFilterStatusTiles />
 			<MapFilterRatingRow />
 			{isObjectiveFilterEnabled ? <MapFilterObjectiveRow /> : undefined}
 			{import.meta.env.DEV ? <MapFilterPrecisionRow /> : undefined}
-		</ControlPanel>
-	);
-};
-
-export const FilterControl: FC<{ position: ControlPosition }> = function FilterControl({
-	position,
-}) {
-	const isFilterActive = useMapStore((state) => hasActiveFilter(state.filter));
-	const isLoading = useIsMapLoading();
-	const { messages } = useMapConfig();
-	const trackMap = useTrackMap();
-	const panelId = useId();
-	const { close, isOpen, open, openerRef, overlayRef } = useOverlay('filter');
-
-	return (
-		<>
-			<CustomControlPortal position={position}>
-				<ControlButton
-					aria-controls={panelId}
-					aria-expanded={isOpen}
-					className={mapControlClassName.filter}
-					disabled={isLoading}
-					icon={<MapIconFilters />}
-					isIndicatorActive={isFilterActive}
-					label={isFilterActive ? messages.filterMenuActiveAriaLabel : messages.filterMenuAriaLabel}
-					onClick={(event) => {
-						if (isLoading) return;
-
-						if (isOpen) {
-							close(event.detail === 0 ? 'keyboard' : 'pointer');
-							return;
-						}
-
-						trackMap({ name: 'map-filter-open' });
-						open();
-					}}
-					ref={openerRef}
-				/>
-			</CustomControlPortal>
-			{isOpen ? <MapFilterPanel id={panelId} openerRef={openerRef} ref={overlayRef} /> : undefined}
-		</>
+		</PanelControl>
 	);
 };

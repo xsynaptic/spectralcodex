@@ -23,3 +23,7 @@ export function stubBlockedStorage() {
 		},
 	});
 }
+
+export function storeSavedFields(key: string, fields: object) {
+	sessionStorage.setItem(key, JSON.stringify({ ...fields, timestamp: Date.now() }));
+}

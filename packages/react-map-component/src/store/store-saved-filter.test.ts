@@ -5,9 +5,8 @@ import type { MapFilter } from '#data/data-filter.ts';
 
 import { defaultMapFilter } from '#data/data-filter.ts';
 import { mapFilterStorageKeyPrefix } from '#lib/constants.ts';
-import { writeSavedState } from '#lib/saved-state.ts';
-import { stubStorage } from '#lib/storage-test-utils.ts';
-import { readSavedFilter, writeSavedFilter } from '#store/store-saved-filter.ts';
+import { storeSavedFields, stubStorage } from '#lib/storage-test-utils.ts';
+import { savedFilter } from '#store/store-saved-filter.ts';
 
 const held: MapFilter = {
 	objective: 2,
@@ -17,9 +16,9 @@ const held: MapFilter = {
 };
 
 function readStored(filter: object) {
-	writeSavedState(`${mapFilterStorageKeyPrefix}atlas`, filter);
+	storeSavedFields(`${mapFilterStorageKeyPrefix}atlas`, filter);
 
-	return readSavedFilter('atlas');
+	return savedFilter.read('atlas');
 }
 
 beforeEach(() => {
@@ -30,12 +29,12 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe('readSavedFilter', () => {
+describe('savedFilter', () => {
 	test('returns the filter saved under the same map id only', () => {
-		writeSavedFilter('atlas', held);
+		savedFilter.write('atlas', held);
 
-		expect(readSavedFilter('atlas')).toEqual(held);
-		expect(readSavedFilter('objectives')).toBeUndefined();
+		expect(savedFilter.read('atlas')).toEqual(held);
+		expect(savedFilter.read('objectives')).toBeUndefined();
 	});
 
 	test('drops an unknown Status and keeps the rest', () => {

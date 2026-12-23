@@ -31,7 +31,7 @@ import { MapStoreProvider } from '#store/store.tsx';
 import { MapTargets } from '#targets/targets.tsx';
 
 // Features past the antimeridian only draw when world copies are on
-function isBeyondAntimeridian(bounds: MapComponentProps['bounds']) {
+function isBeyondAntimeridian(bounds: MapComponentProps['maxBounds']) {
 	if (!bounds) return false;
 
 	const lngLatBounds = LngLatBounds.convert(bounds);
@@ -102,23 +102,11 @@ const MapSettledMarker: FC = function MapSettledMarker() {
 };
 
 const MapCanvasContainer: FC = function MapCanvasContainer() {
-	const {
-		baseMapTheme,
-		bounds,
-		center,
-		hash = false,
-		isInteractive,
-		languages,
-		mapId,
-		maxBounds,
-		protomapsApiKey,
-		style,
-		zoom,
-	} = useMapConfig();
+	const { bounds, isInteractive, languages, mapId, maxBounds, protomapsApiKey, style } =
+		useMapConfig();
 	const [initialIsDarkMode] = useState(isDocumentDark);
 	const [initialStyleSpec] = useState(() => {
 		const basemapStyle = getBasemapStyle({
-			baseMapTheme,
 			isDarkMode: initialIsDarkMode,
 			languages,
 			protomapsApiKey,
@@ -135,9 +123,7 @@ const MapCanvasContainer: FC = function MapCanvasContainer() {
 		setIsUnsupported(true);
 	});
 
-	const [initialViewState] = useState(() =>
-		getInitialViewState({ bounds, center, mapId, maxBounds, zoom }),
-	);
+	const [initialViewState] = useState(() => getInitialViewState({ bounds, mapId, maxBounds }));
 
 	useHostViewSync();
 
@@ -147,7 +133,6 @@ const MapCanvasContainer: FC = function MapCanvasContainer() {
 		<ReactMapGlMap
 			attributionControl={false}
 			fadeDuration={100}
-			hash={hash}
 			initialViewState={initialViewState}
 			interactive={isInteractive}
 			interactiveLayerIds={[...mapInteractiveLayerIds]}

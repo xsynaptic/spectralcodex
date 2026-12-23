@@ -61,7 +61,7 @@ export const MapCanvasMode: FC<{ initialIsDarkMode: boolean }> = function MapCan
 	initialIsDarkMode,
 }) {
 	const { current: map } = useMap();
-	const { baseMapTheme, languages, protomapsApiKey } = useMapConfig();
+	const { languages, protomapsApiKey } = useMapConfig();
 	const isDarkMode = useIsDarkMode();
 	const appliedIsDarkMode = useRef(initialIsDarkMode);
 	const coverRef = useRef<HTMLCanvasElement>(undefined);
@@ -88,13 +88,13 @@ export const MapCanvasMode: FC<{ initialIsDarkMode: boolean }> = function MapCan
 
 		appliedIsDarkMode.current = isDarkMode;
 
-		if (protomapsApiKey) setBasemapMode(map.getMap(), { baseMapTheme, isDarkMode, languages });
+		if (protomapsApiKey) setBasemapMode(map.getMap(), { isDarkMode, languages });
 
 		if (!coverRef.current) return;
 
 		uncoverWhenLoaded(map.getMap(), coverRef.current);
 		coverRef.current = undefined;
-	}, [map, baseMapTheme, isDarkMode, languages, protomapsApiKey]);
+	}, [map, isDarkMode, languages, protomapsApiKey]);
 
 	return;
 };

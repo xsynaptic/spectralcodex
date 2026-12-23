@@ -1,19 +1,15 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
 import type { CSSProperties, FC } from 'react';
 
-import { useState } from 'react';
 import { Layer, Source } from 'react-map-gl/maplibre';
 
-import type { DataLayerChoices } from '#layers/layers-saved.ts';
 import type { MapDataLayer } from '#lib/types.ts';
 
 import { ControlTile } from '#controls/controls-tile.tsx';
-import { readSavedDataLayer, writeSavedDataLayer } from '#layers/layers-saved.ts';
+import { defaultDataLayerChoices, savedDataLayer, useSavedChoices } from '#layers/layers-saved.ts';
 import { LayersSection } from '#layers/layers-section.tsx';
 import { getCanvasPalette } from '#lib/canvas-palette.ts';
-import { useMapConfig } from '#lib/config.tsx';
 import { useIsDarkMode } from '#lib/dark-mode.ts';
-import { usePageHide } from '#lib/page-hide.ts';
 import { dataLayerSlotId, dataLayerUnderLabelsSlotId } from '#source/source-config.ts';
 
 const label = 'Data';
@@ -34,20 +30,13 @@ function getFillOpacity(layer: MapDataLayer, opacity: number): ExpressionSpecifi
 }
 
 export function useDataLayerPanel(layers: Array<MapDataLayer>) {
-	const { mapId } = useMapConfig();
-	const [choices, setChoices] = useState(() => readSavedDataLayer(mapId));
-
-	usePageHide(() => {
-		writeSavedDataLayer(mapId, choices);
-	});
+	const { choices, updateChoices } = useSavedChoices(savedDataLayer, defaultDataLayerChoices);
 
 	return {
 		choices,
 		layer: layers.find(({ id }) => id === choices.layerId) ?? layers[0],
 		layers,
-		updateChoices: (changes: Partial<DataLayerChoices>) => {
-			setChoices((current) => ({ ...current, ...changes }));
-		},
+		updateChoices,
 	};
 }
 

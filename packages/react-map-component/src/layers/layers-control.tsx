@@ -1,18 +1,15 @@
 import type { FC } from 'react';
 import type { ControlPosition } from 'react-map-gl/maplibre';
 
-import { useId } from 'react';
-
 import type { MapLayersOptions } from '#lib/types.ts';
 
-import { ControlButton } from '#controls/controls-button.tsx';
-import { CustomControlPortal } from '#controls/controls-custom.tsx';
-import { useOverlay } from '#controls/controls-overlay.ts';
-import { ControlPanel } from '#controls/controls-panel.tsx';
+import { PanelControl } from '#controls/controls-panel.tsx';
 import { DataLayerSection, DataLayerSource, useDataLayerPanel } from '#layers/layers-data.tsx';
 import { RasterSection, RasterSource, useRasterPanel } from '#layers/layers-raster.tsx';
 import { useMapConfig } from '#lib/config.tsx';
 import { MapIconLayers } from '#lib/icons.tsx';
+import { isOverlayOpen } from '#store/store-factory.ts';
+import { useMapStore } from '#store/store.tsx';
 
 const labels = {
 	button: 'Layers',
@@ -22,10 +19,7 @@ const labels = {
 
 const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosition }> =
 	function LayersControlContent({ layers: { dataLayers, rasterUrl }, position }) {
-		const panelId = useId();
-		const { close, isOpen, open, openerRef, overlayRef } = useOverlay('layers', {
-			isClosedFromOutside: false,
-		});
+		const isOpen = useMapStore((state) => isOverlayOpen(state, 'layers'));
 		const rasterPanel = useRasterPanel(rasterUrl, isOpen);
 		const dataLayerPanel = useDataLayerPanel(dataLayers);
 		const { layer: rasterLayer, tileUrl } = rasterPanel;
@@ -34,31 +28,19 @@ const LayersControlContent: FC<{ layers: MapLayersOptions; position: ControlPosi
 
 		return (
 			<>
-				<CustomControlPortal position={position}>
-					<ControlButton
-						aria-controls={panelId}
-						aria-expanded={isOpen}
-						className="map-ctrl-layers"
-						icon={<MapIconLayers />}
-						isIndicatorActive={isAnyOn}
-						label={isAnyOn ? labels.buttonOn : labels.button}
-						onClick={(event) => {
-							if (isOpen) {
-								close(event.detail === 0 ? 'keyboard' : 'pointer');
-								return;
-							}
-
-							open();
-						}}
-						ref={openerRef}
-					/>
-				</CustomControlPortal>
-				{isOpen ? (
-					<ControlPanel id={panelId} openerRef={openerRef} ref={overlayRef} title={labels.title}>
-						<RasterSection panel={rasterPanel} />
-						<DataLayerSection panel={dataLayerPanel} />
-					</ControlPanel>
-				) : undefined}
+				<PanelControl
+					className="map-ctrl-layers"
+					icon={<MapIconLayers />}
+					isActive={isAnyOn}
+					isClosedFromOutside={false}
+					label={isAnyOn ? labels.buttonOn : labels.button}
+					overlay="layers"
+					position={position}
+					title={labels.title}
+				>
+					<RasterSection panel={rasterPanel} />
+					<DataLayerSection panel={dataLayerPanel} />
+				</PanelControl>
 				{dataLayer ? (
 					<DataLayerSource
 						isAboveBasemapLabels={tileUrl !== undefined}

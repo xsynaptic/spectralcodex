@@ -74,7 +74,9 @@ export function useMapHoverPreload() {
 	const debouncedHoveredId = useDebouncedValue(hoveredId, mapHoverPreloadDelayMs);
 
 	const hoveredSourceItem = useMapRow(debouncedHoveredId);
-	const { data: hoverChunkData } = useMapChunk(hoveredSourceItem?.properties.chunkKey);
+	const { data: hoverChunkData } = useMapChunk(
+		host.isHosted ? undefined : hoveredSourceItem?.properties.chunkKey,
+	);
 
 	const preloadedRef = useRef<Set<string>>(new Set());
 

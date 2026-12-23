@@ -4,8 +4,6 @@ import { distance } from '@turf/distance';
 import { degreesToRadians, lengthToDegrees } from '@turf/helpers';
 import { geoBounds } from 'd3-geo';
 
-import { getRoundedLngLat } from '#lib/map/map-utils.ts';
-
 export interface MapBoundsOptions {
 	boundsBuffer?: number | undefined;
 	boundsBufferPercentage?: number | undefined;
@@ -39,14 +37,13 @@ export function getMapBounds(
 		limitsBufferPercentage = 100,
 		targetRows = [],
 	}: MapBoundsInput = {},
-): undefined | { bounds: MapBbox; center: [number, number]; maxBounds: MapBbox } {
+): undefined | { bounds: MapBbox; maxBounds: MapBbox } {
 	const frameRows = getFrameRows(rows, targetRows);
 	const limitNaturalBounds = getLimitNaturalBounds(limitBounds, targetRows);
 
 	if (!limitNaturalBounds || frameRows.length === 0) return;
 
-	const frameNaturalBounds = getNaturalBounds(frameRows);
-	const bounds = getBufferedBbox(frameNaturalBounds, {
+	const bounds = getBufferedBbox(getNaturalBounds(frameRows), {
 		bufferPercentage: boundsBufferPercentage,
 		explicitBuffer: boundsBuffer,
 		minBuffer: mapBoundsBufferMin,
@@ -57,7 +54,7 @@ export function getMapBounds(
 		minBuffer: mapLimitsBufferMin,
 	});
 
-	return { bounds, center: getBboxCenter(frameNaturalBounds), maxBounds };
+	return { bounds, maxBounds };
 }
 
 function getFrameRows(
@@ -125,12 +122,6 @@ function getBufferedBbox(
 	if (east - west >= 360) return [-180, south, 180, north];
 
 	return [west, south, east, north];
-}
-
-function getBboxCenter([west, south, east, north]: MapBbox): [number, number] {
-	const longitude = (((west + east) / 2 + 180) % 360) - 180;
-
-	return getRoundedLngLat([longitude, (south + north) / 2]);
 }
 
 export function getNaturalBounds(rows: ReadonlyArray<MapSourceItem>) {

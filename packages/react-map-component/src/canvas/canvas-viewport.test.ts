@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { getInitialViewState, writeSavedViewport } from '#canvas/canvas-viewport.ts';
+import { getInitialViewState, savedViewport } from '#canvas/canvas-viewport.ts';
 import { stubBlockedStorage, stubStorage } from '#lib/storage-test-utils.ts';
 
 const minuteMs = 60 * 1000;
@@ -22,7 +22,7 @@ afterEach(() => {
 describe('getInitialViewState', () => {
 	test('prefers a viewport saved under the same map id, and keeps the limits', () => {
 		stubStorage();
-		writeSavedViewport('atlas', viewport);
+		savedViewport.write('atlas', viewport);
 		vi.setSystemTime(savedAt + minuteMs);
 
 		expect(getInitialViewState({ bounds, mapId: 'atlas', maxBounds })).toEqual({
@@ -34,7 +34,7 @@ describe('getInitialViewState', () => {
 
 	test('keeps a saved viewport for two hours and no longer', () => {
 		stubStorage();
-		writeSavedViewport('atlas', viewport);
+		savedViewport.write('atlas', viewport);
 
 		vi.setSystemTime(savedAt + 120 * minuteMs);
 		expect(getInitialViewState({ bounds, mapId: 'atlas' })).toMatchObject(viewport);
@@ -46,7 +46,7 @@ describe('getInitialViewState', () => {
 	test('drops an entry that is not a saved viewport', () => {
 		const items = stubStorage();
 
-		writeSavedViewport('atlas', viewport);
+		savedViewport.write('atlas', viewport);
 
 		const [key = ''] = items.keys();
 
@@ -57,17 +57,13 @@ describe('getInitialViewState', () => {
 		}
 	});
 
-	test('ignores a write and falls back to bounds, then to the center, when storage throws', () => {
+	test('ignores a write and falls back to bounds when storage throws', () => {
 		stubBlockedStorage();
 
 		expect(() => {
-			writeSavedViewport('atlas', viewport);
+			savedViewport.write('atlas', viewport);
 		}).not.toThrow();
 		expect(getInitialViewState({ bounds, mapId: 'atlas' })).toMatchObject({ bounds });
-		expect(getInitialViewState({ center: [121, 23.5], mapId: 'atlas' })).toMatchObject({
-			latitude: 23.5,
-			longitude: 121,
-		});
 	});
 
 	test('reads nothing without a map id', () => {

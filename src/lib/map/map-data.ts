@@ -23,7 +23,7 @@ export async function createMapDataFunction() {
 	type MapDataOptions = MapBoundsOptions &
 		Omit<
 			MapComponentProps,
-			'bounds' | 'center' | 'mapFeaturesRule' | 'maxBounds' | 'payloadBase' | 'protomapsApiKey'
+			'bounds' | 'mapFeaturesRule' | 'maxBounds' | 'payloadBase' | 'protomapsApiKey'
 		> & {
 			dataset?: MapDatasetName | undefined;
 			limitBounds?: MapBbox | undefined;

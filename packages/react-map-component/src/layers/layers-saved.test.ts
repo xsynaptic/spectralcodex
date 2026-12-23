@@ -1,16 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { defaultMapFilter } from '#data/data-filter.ts';
-import {
-	readSavedDataLayer,
-	readSavedRasterLayer,
-	writeSavedDataLayer,
-	writeSavedRasterLayer,
-} from '#layers/layers-saved.ts';
+import { savedDataLayer, savedRasterLayer } from '#layers/layers-saved.ts';
 import { mapDataLayerStorageKeyPrefix, mapRasterStorageKeyPrefix } from '#lib/constants.ts';
-import { writeSavedState } from '#lib/saved-state.ts';
-import { stubStorage } from '#lib/storage-test-utils.ts';
-import { readSavedFilter, writeSavedFilter } from '#store/store-saved-filter.ts';
+import { storeSavedFields, stubStorage } from '#lib/storage-test-utils.ts';
+import { savedFilter } from '#store/store-saved-filter.ts';
 
 const raster = { isOn: true, layerId: 'aerial', opacity: 0.4, topId: 'photo-1', year: 1945 };
 const rasterOff = {
@@ -24,15 +18,15 @@ const dataLayer = { isOn: true, layerId: 'population', opacity: 0 };
 const dataLayerOff = { isOn: false, layerId: undefined, opacity: 1 };
 
 function readStoredRasterLayer(state: object) {
-	writeSavedState(`${mapRasterStorageKeyPrefix}atlas`, state);
+	storeSavedFields(`${mapRasterStorageKeyPrefix}atlas`, state);
 
-	return readSavedRasterLayer('atlas');
+	return savedRasterLayer.read('atlas');
 }
 
 function readStoredDataLayer(state: object) {
-	writeSavedState(`${mapDataLayerStorageKeyPrefix}atlas`, state);
+	storeSavedFields(`${mapDataLayerStorageKeyPrefix}atlas`, state);
 
-	return readSavedDataLayer('atlas');
+	return savedDataLayer.read('atlas');
 }
 
 beforeEach(() => {
@@ -46,21 +40,21 @@ afterEach(() => {
 test('the filter and both layers are saved apart', () => {
 	const filter = { ...defaultMapFilter, rating: 3 };
 
-	writeSavedRasterLayer('atlas', raster);
-	writeSavedDataLayer('atlas', dataLayer);
-	writeSavedFilter('atlas', filter);
+	savedRasterLayer.write('atlas', raster);
+	savedDataLayer.write('atlas', dataLayer);
+	savedFilter.write('atlas', filter);
 
-	expect(readSavedRasterLayer('atlas')).toEqual(raster);
-	expect(readSavedDataLayer('atlas')).toEqual(dataLayer);
-	expect(readSavedFilter('atlas')).toEqual(filter);
+	expect(savedRasterLayer.read('atlas')).toEqual(raster);
+	expect(savedDataLayer.read('atlas')).toEqual(dataLayer);
+	expect(savedFilter.read('atlas')).toEqual(filter);
 });
 
-describe('readSavedRasterLayer', () => {
+describe('savedRasterLayer', () => {
 	test('returns every choice saved under the same map id only', () => {
-		writeSavedRasterLayer('atlas', raster);
+		savedRasterLayer.write('atlas', raster);
 
-		expect(readSavedRasterLayer('atlas')).toEqual(raster);
-		expect(readSavedRasterLayer('objectives')).toEqual(rasterOff);
+		expect(savedRasterLayer.read('atlas')).toEqual(raster);
+		expect(savedRasterLayer.read('objectives')).toBeUndefined();
 	});
 
 	test('stays off when every value has the wrong type', () => {
@@ -75,12 +69,12 @@ describe('readSavedRasterLayer', () => {
 	});
 });
 
-describe('readSavedDataLayer', () => {
+describe('savedDataLayer', () => {
 	test('returns every choice saved under the same map id only', () => {
-		writeSavedDataLayer('atlas', dataLayer);
+		savedDataLayer.write('atlas', dataLayer);
 
-		expect(readSavedDataLayer('atlas')).toEqual(dataLayer);
-		expect(readSavedDataLayer('objectives')).toEqual(dataLayerOff);
+		expect(savedDataLayer.read('atlas')).toEqual(dataLayer);
+		expect(savedDataLayer.read('objectives')).toBeUndefined();
 	});
 
 	test('stays off when every value has the wrong type', () => {

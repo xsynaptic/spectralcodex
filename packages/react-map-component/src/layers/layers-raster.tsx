@@ -7,15 +7,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#layers/layers-raster-query.ts';
-import type { RasterChoices } from '#layers/layers-saved.ts';
 
 import { ControlTile } from '#controls/controls-tile.tsx';
 import { getMinMapZoom, getRasterView } from '#layers/layers-raster-factory.ts';
 import { useRasterLayers } from '#layers/layers-raster-query.ts';
-import { readSavedRasterLayer, writeSavedRasterLayer } from '#layers/layers-saved.ts';
+import { defaultRasterChoices, savedRasterLayer, useSavedChoices } from '#layers/layers-saved.ts';
 import { LayersSection } from '#layers/layers-section.tsx';
-import { useMapConfig } from '#lib/config.tsx';
-import { usePageHide } from '#lib/page-hide.ts';
 import { rasterSlotId } from '#source/source-config.ts';
 
 const labels = {
@@ -51,21 +48,14 @@ function useSettledView() {
 }
 
 export function useRasterPanel(url: string, isOpen: boolean) {
-	const { mapId } = useMapConfig();
-	const [choices, setChoices] = useState(() => readSavedRasterLayer(mapId));
+	const { choices, updateChoices } = useSavedChoices(savedRasterLayer, defaultRasterChoices);
 	const { bounds, zoom } = useSettledView();
 	const layers = useRasterLayers(url, { bounds, isEnabled: isOpen || choices.isOn });
-
-	usePageHide(() => {
-		writeSavedRasterLayer(mapId, choices);
-	});
 
 	return {
 		choices,
 		layers: layers.data ?? [],
-		updateChoices: (changes: Partial<RasterChoices>) => {
-			setChoices((current) => ({ ...current, ...changes }));
-		},
+		updateChoices,
 		...getRasterView({ choices, layers, zoom }),
 	};
 }

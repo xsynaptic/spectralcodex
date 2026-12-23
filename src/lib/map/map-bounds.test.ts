@@ -45,7 +45,6 @@ describe('getMapBounds', () => {
 		});
 
 		expect(result).toBeDefined();
-		expect(result!.center).toEqual([150, 50]);
 		expectWithinBounds(result!.maxBounds, 150, 50);
 		expect(result!.maxBounds[0]).toBeGreaterThan(10);
 	});
@@ -54,7 +53,6 @@ describe('getMapBounds', () => {
 		const result = getMapBounds([makePoint('temple', [121.5, 25])]);
 
 		expect(result).toBeDefined();
-		expect(result!.center).toEqual([121.5, 25]);
 
 		expectWithinBounds(result!.bounds, 121.5, 25);
 
@@ -83,11 +81,9 @@ describe('getMapBounds', () => {
 		expect(result!.maxBounds[1]).toBeLessThan(result!.bounds[1]);
 		expect(result!.maxBounds[2]).toBeGreaterThan(result!.bounds[2]);
 		expect(result!.maxBounds[3]).toBeGreaterThan(result!.bounds[3]);
-
-		expect(result!.center).toEqual([121.5, 24.5]);
 	});
 
-	test('outliers are excluded from center, bounds, and limits', () => {
+	test('outliers are excluded from bounds and limits', () => {
 		const result = getMapBounds([
 			makePoint('a', [121, 24]),
 			makePoint('b', [121.1, 24.1]),
@@ -103,12 +99,11 @@ describe('getMapBounds', () => {
 		expect(result!.maxBounds[3]).toBeLessThan(50);
 	});
 
-	test('the Target is framed and centered while the pan limit spans every row', () => {
+	test('the Target is framed while the pan limit spans every row', () => {
 		const target = makePoint('b', [122, 25]);
 		const result = getMapBounds([makePoint('a', [121, 24]), target], { targetRows: [target] });
 
 		expect(result).toBeDefined();
-		expect(result!.center).toEqual([122, 25]);
 		expectWithinBounds(result!.bounds, 122, 25);
 		expect(result!.bounds[0]).toBeGreaterThan(121);
 		expectWithinBounds(result!.maxBounds, 121, 24);
@@ -122,7 +117,6 @@ describe('getMapBounds', () => {
 		expectWithinBounds(result!.bounds, 121, 24);
 		expectWithinBounds(result!.bounds, 121.2, 24.2);
 		expect(result!.bounds[0]).toBeGreaterThan(120);
-		expect(result!.center).toEqual([121.1, 24.1]);
 	});
 
 	test('a limit box narrower than the shown rows gives a narrower pan limit', () => {
@@ -154,7 +148,6 @@ describe('getMapBounds', () => {
 		});
 
 		expect(result).toBeDefined();
-		expect(result!.center).toEqual([118.3, 24.4]);
 		expectWithinBounds(result!.maxBounds, 118.3, 24.4);
 		expectWithinBounds(result!.maxBounds, 121.5, 25);
 	});
@@ -175,7 +168,6 @@ describe('getMapBounds at world scale', () => {
 		expect(result!.bounds[0]).toBeLessThan(175);
 		expect(result!.bounds[2]).toBeGreaterThan(195);
 		expect(result!.bounds[2] - result!.bounds[0]).toBeLessThan(60);
-		expect(result!.center).toEqual([-175, -12.5]);
 	});
 
 	test('a Target across the antimeridian from the limit joins it across the Pacific', () => {

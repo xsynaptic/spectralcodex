@@ -1,4 +1,3 @@
-import type { Flavor } from '@protomaps/basemaps';
 import type { MapFeaturesRule, MapPayloadBase, MapScope, MapView } from '@spectralcodex/map-codec';
 import type { DataLayer } from '@spectralcodex/shared/data-layers';
 import type { Feature, Point } from 'geojson';
@@ -8,13 +7,9 @@ import type { MapProps } from 'react-map-gl/maplibre';
 
 import type { defaultMapMessages } from '#lib/constants.ts';
 
-export interface MapComponentProps extends Partial<
-	Pick<MapOptions, 'hash' | 'interactive' | 'zoom'>
-> {
+export interface MapComponentProps extends Partial<Pick<MapOptions, 'interactive'>> {
 	apiDivisionUrl?: string | undefined;
-	baseMapTheme?: Flavor | undefined;
-	bounds?: MapScope['bounds'] | undefined;
-	center?: [number, number];
+	bounds: NonNullable<MapScope['bounds']>;
 	controls?: ReadonlyArray<MapHostControlName> | undefined;
 	host?: MapHostOptions | undefined;
 	imageBaseUrl?: string | undefined;

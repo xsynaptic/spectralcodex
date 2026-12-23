@@ -13,7 +13,7 @@ import type { MapComponentProps } from '#lib/types.ts';
 
 const basemapSourceId = 'protomaps';
 
-interface BasemapModeOptions extends Pick<MapComponentProps, 'baseMapTheme'> {
+interface BasemapModeOptions {
 	isDarkMode: boolean;
 	languages: ReadonlyArray<string>;
 }
@@ -36,8 +36,8 @@ export function getBasemapLayers(flavor: Flavor, language: string): Array<LayerS
 	});
 }
 
-function getModeLayers({ baseMapTheme, isDarkMode, languages }: BasemapModeOptions) {
-	const flavor = baseMapTheme ?? namedFlavor(isDarkMode ? 'dark' : 'light');
+function getModeLayers({ isDarkMode, languages }: BasemapModeOptions) {
+	const flavor = namedFlavor(isDarkMode ? 'dark' : 'light');
 
 	return getBasemapLayers(flavor, languages.at(0) ?? 'en');
 }
