@@ -1,16 +1,21 @@
 services:
   tlc:
-    image: tla2tools:1.7.4
+    image: tla2tools:2026.12.24.010009
     build:
       dockerfile_inline: |
-        FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS fetch
-        RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
-          && curl -sSfL -o /tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar \
-          && echo '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  /tla2tools.jar' | sha256sum -c -
+        FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
+        RUN apt-get update && apt-get install -y --no-install-recommends ant ca-certificates default-jdk-headless git
+        RUN git init -q /src && cd /src \
+          && git remote add origin https://github.com/tlaplus/tlaplus.git \
+          && git sparse-checkout set tlatools/org.lamport.tlatools \
+          && git fetch -q --depth 1 --filter=blob:none origin 865079098ff49444e6e0b814adf9f88699db9d61 \
+          && git checkout -q FETCH_HEAD
+        RUN cd /src/tlatools/org.lamport.tlatools \
+          && ant -q -f customBuild.xml -Dgit.shortRevision=$$(git rev-parse --short HEAD) compile compile-test dist
 
-        FROM gcr.io/distroless/java21-debian13@sha256:e5ddc8b22604bf842e43e0e3cc6694da4c3440714749121f024e2ee1d1808539
-        COPY --from=fetch /tla2tools.jar /opt/tla2tools.jar
-        ENTRYPOINT ["java", "-XX:+UseParallelGC", "-cp", "/opt/tla2tools.jar", "tlc2.TLC"]
+        FROM gcr.io/distroless/java21-debian13@sha256:29750d2a367acdc928604e0e188e7ca8025ee29b0e6d19eae15a72e4e43dc8fe
+        COPY --from=build /src/tlatools/org.lamport.tlatools/dist/tla2tools.jar /opt/tla2tools.jar
+        ENTRYPOINT ["java", "-XX:+UseParallelGC", "-DTLA-Library=/models", "-cp", "/opt/tla2tools.jar", "tlc2.TLC"]
     working_dir: /models
     volumes:
       - .:/models:ro

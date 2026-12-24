@@ -152,6 +152,32 @@ test.describe('the share dialog', { tag: '@engines' }, () => {
 		await expect(dialog.locator('[data-share-kit-destination]:not(:has(svg))')).toHaveCount(0);
 	});
 
+	test('the stylesheet loads on trigger intent, and the dialog waits for it', async ({
+		page,
+		site,
+	}) => {
+		const stylesheetHold = Promise.withResolvers<undefined>();
+		let requestCount = 0;
+
+		await page.route(/\/share-dialog[^/]*\.css$/, async (route) => {
+			requestCount += 1;
+			await stylesheetHold.promise;
+			await route.continue();
+		});
+		await visit(page, site.postDetail);
+		await expect(getTrigger(page)).toBeEnabled();
+		expect(requestCount).toBe(0);
+
+		await getTrigger(page).click();
+		await expect.poll(() => requestCount).toBe(1);
+		await expect(getDialog(page)).toHaveCount(0);
+
+		stylesheetHold.resolve(undefined);
+		await expect(getDialog(page)).toBeVisible();
+		await expect(getDialog(page)).toHaveCSS('display', 'flex');
+		expect(requestCount).toBe(1);
+	});
+
 	test('X opens its composer with the tagged Entry link', async ({ context, page, site }) => {
 		await context.route('https://x.com/**', (route) => route.fulfill({ body: 'composer' }));
 

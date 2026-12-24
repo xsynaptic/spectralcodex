@@ -1,6 +1,12 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type { MapDirectoryColumns } from '@spectralcodex/map-codec';
 
-import { defaultMapMessages } from '@spectralcodex/react-map-component/constants';
+import { decodeMapDirectory } from '@spectralcodex/map-codec';
+import {
+	defaultMapMessages,
+	mapPopupEasePaddingPx,
+	mapViewportStorageKeyPrefix,
+} from '@spectralcodex/react-map-component/constants';
 
 import { paths } from '#e2e/constants.ts';
 import { expectMapSettled } from '#e2e/map.ts';
@@ -9,8 +15,15 @@ import { readWitnessPath } from '#e2e/witness.ts';
 
 const witnessFile = 'verify/models/map-popup/witness.tla';
 
-const searchStepPx = 12;
-const searchRings = 16;
+const pointZoom = 18;
+const degreesPerPx = 360 / (512 * 2 ** pointZoom);
+
+const easedOffsetPx = mapPopupEasePaddingPx / 2;
+
+interface ScreenPoint {
+	x: number;
+	y: number;
+}
 
 function getIsland(page: Page) {
 	return page.locator('astro-island[client="visible"][component-export="ReactMapComponent"]');
@@ -32,61 +45,64 @@ function readObserved(page: Page) {
 		});
 }
 
-function* getSquareRing(ring: number) {
-	for (let offset = -ring; offset < ring; offset += 1) {
-		yield [offset, -ring] as const;
-		yield [ring, offset] as const;
-		yield [-offset, ring] as const;
-		yield [-ring, -offset] as const;
-	}
+async function getPlaceCoordinates(page: Page) {
+	const response = await page.request.get('/api/map/map-directory.json');
+	const rows = decodeMapDirectory((await response.json()) as MapDirectoryColumns);
+	const row = rows.find(({ properties }) => properties.url === paths.locationSinglePoint);
+
+	if (!row) throw new Error(`No Point for ${paths.locationSinglePoint} in the Map Directory`);
+
+	return row.geometry.coordinates;
 }
 
-async function isOverPoint(canvas: Locator) {
-	try {
-		await expect(canvas).toHaveCSS('cursor', 'pointer', { timeout: 100 });
+async function saveCameraOverPlace(page: Page) {
+	const [longitude, latitude] = await getPlaceCoordinates(page);
+	const mapId = paths.regionDetail.replaceAll(/^\/|\/$/g, '');
 
-		return true;
-	} catch {
-		return false;
-	}
+	await page.addInitScript(
+		([key, camera]) => {
+			sessionStorage.setItem(key, JSON.stringify({ ...camera, timestamp: Date.now() }));
+		},
+		[
+			`${mapViewportStorageKeyPrefix}${mapId}`,
+			{ latitude, longitude: longitude + easedOffsetPx * degreesPerPx, zoom: pointZoom },
+		] as const,
+	);
 }
 
-// A region's Points are drawn on the canvas, so the hover cursor is the only way to find one
-async function findPoint(page: Page) {
+async function getPlace(page: Page): Promise<ScreenPoint> {
 	const canvas = getCanvas(page);
+
+	await canvas.scrollIntoViewIfNeeded();
+	await expectMapSettled(getIsland(page));
+
 	const box = await canvas.boundingBox();
 
 	if (!box) throw new Error('The map has no box');
 
-	const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+	const place = { x: box.x + box.width / 2 - easedOffsetPx, y: box.y + box.height / 2 };
 
-	for (let ring = 1; ring <= searchRings; ring += 1) {
-		for (const [column, row] of getSquareRing(ring)) {
-			const point = { x: center.x + column * searchStepPx, y: center.y + row * searchStepPx };
+	await page.mouse.move(place.x, place.y);
+	await expect(canvas).toHaveCSS('cursor', 'pointer');
 
-			await page.mouse.move(point.x, point.y);
-
-			if (await isOverPoint(canvas)) return point;
-		}
-	}
-
-	throw new Error('No Point near the middle of the map');
+	return place;
 }
 
 // Two picks in one task with no press between them, as a keyboard pick would arrive; a press on the map stops the ease itself
-function pickTwiceInOneTask(canvas: HTMLCanvasElement, { x, y }: { x: number; y: number }) {
+function pickTwiceInOneTask(canvas: HTMLCanvasElement, { x, y }: ScreenPoint) {
 	for (let pick = 0; pick < 2; pick += 1) {
 		canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
 	}
 }
 
 async function pickAPlace(page: Page) {
-	const { x, y } = await findPoint(page);
+	const { x, y } = await getPlace(page);
 
 	await page.mouse.click(x, y);
 }
 
 async function openRegionMap(page: Page) {
+	await saveCameraOverPlace(page);
 	await visit(page, paths.regionDetail);
 	await getIsland(page).scrollIntoViewIfNeeded();
 	await expectMapSettled(getIsland(page));
@@ -125,9 +141,9 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 		}) => {
 			await openRegionMap(page);
 
-			const point = await findPoint(page);
+			const place = await getPlace(page);
 
-			await getCanvas(page).evaluate(pickTwiceInOneTask, point);
+			await getCanvas(page).evaluate(pickTwiceInOneTask, place);
 
 			await expect.poll(() => readObserved(page)).toEqual({ popup: 'shown' });
 		});

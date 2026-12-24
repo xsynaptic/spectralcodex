@@ -1,4 +1,6 @@
 export interface ModelClaims {
+	// An invariant that prints `<<"reached", member>>` the first time a state reaches each member; an `ASSUME` in the spec prints `<<"contract", size>>`
+	contract?: string;
 	// Rules that break today, kept running until each bug is fixed or settled, then moved to holds
 	findings: Array<{ isTemporal?: boolean; rule: string }>;
 	holds: Array<string>;

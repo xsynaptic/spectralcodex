@@ -13,6 +13,14 @@ interface CheckResult {
 	output?: string;
 }
 
+interface ExpressionRow {
+	count: number;
+	end: number;
+	label: string;
+	module: string;
+	start: number;
+}
+
 interface TlcRun {
 	cfg: Array<string>;
 	flags?: Array<string>;
@@ -32,9 +40,15 @@ const tlcExitCode = {
 } as const;
 
 const coverageRowPattern = /^<(\w+) line [^>]*>: \d+:(\d+)$/gm;
-const deadExpressionPattern =
-	/^\s+\|*line (\d+), col (\d+) to line \d+, col \d+ of module (\w+): 0$/gm;
+const expressionRowPattern =
+	/^\s+\|*line (\d+), col (\d+) to line (\d+), col (\d+) of module (\w+): (\d+)$/gm;
+// A property's coverage block reads 0 even when nothing is wrong, because TLC skips the `vars` in `[][A]_vars` whenever `A` holds
+// Only a property's header ends without counts, so this leaves the actions' blocks alone
+const propertyCoveragePattern = /^<Action line [^>]*>\n(?: +\|*line .*\n)*/gm;
 const coverageHeader = 'The coverage statistics at';
+// TLC pretty-prints a long value across lines, with a space inside the brackets
+const contractSizePattern = /<<\s*"contract",\s*(\d+)\s*>>/;
+const reachedPattern = /<<\s*"reached",/g;
 // Progress lines repeat this phrase with thousands separators; only the final summary starts a line
 const finalCountPattern = /^\d+ states generated, (\d+) distinct states found/m;
 
@@ -57,7 +71,7 @@ function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }:
 			'1',
 			'-fp',
 			'0',
-			// The models mount is read-only and TLC 1.7.4 has no `-noGenerateSpecTE`, so its files stay in the container
+			// The models mount is read-only, so the files TLC writes stay in the container
 			'-metadir',
 			'/tmp/tlc',
 			...flags,
@@ -105,7 +119,9 @@ function getRuleLines(keyword: string, rules: Array<string>) {
 
 // TLC prints a block every `-coverage` interval, so an action reached late reads 0 in the earlier ones
 function readCoverage(output: string) {
-	const finalCoverage = output.slice(output.lastIndexOf(coverageHeader));
+	const finalCoverage = output
+		.slice(output.lastIndexOf(coverageHeader))
+		.replaceAll(propertyCoveragePattern, '');
 	const deadActions: Array<string> = [];
 	let isInitCovered = false;
 
@@ -115,12 +131,43 @@ function readCoverage(output: string) {
 		deadActions.push(action);
 	}
 
-	const deadExpressions = finalCoverage
-		.matchAll(deadExpressionPattern)
-		.map(([, line, column, module]) => `${String(module)}.tla:${String(line)}:${String(column)}`)
-		.toArray();
+	const deadExpressions = readDeadExpressions(finalCoverage);
 
 	return { deadActions, deadExpressions, isInitCovered };
+}
+
+function toPosition(line: string | undefined, column: string | undefined): number {
+	return Number(line) * 10_000 + Number(column);
+}
+
+// TLC counts per call site, so a branch one caller can never take reads 0 there while another caller takes it
+// Rows split finer at some call sites than at others, so a zero row inside any evaluated row is live
+function readDeadExpressions(finalCoverage: string): Array<string> {
+	// Array.from rather than iterator helpers, which a tsconfig lib before esnext lacks
+	const rows: Array<ExpressionRow> = Array.from(
+		finalCoverage.matchAll(expressionRowPattern),
+		([, startLine, startColumn, endLine, endColumn, module = '', count]) => ({
+			count: Number(count),
+			end: toPosition(endLine, endColumn),
+			label: `${module}.tla:${String(startLine)}:${String(startColumn)}`,
+			module,
+			start: toPosition(startLine, startColumn),
+		}),
+	);
+	const liveRows = rows.filter((row) => row.count > 0);
+	const dead = new Set<string>();
+
+	for (const row of rows) {
+		if (row.count > 0) continue;
+
+		const isCovered = liveRows.some(
+			(live) => live.module === row.module && live.start <= row.start && row.end <= live.end,
+		);
+
+		if (!isCovered) dead.add(row.label);
+	}
+
+	return [...dead];
 }
 
 function getCoverageFailure(model: string, output: string): CheckResult | undefined {
@@ -152,13 +199,50 @@ function getCoverageFailure(model: string, output: string): CheckResult | undefi
 	return;
 }
 
-function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaims): CheckResult {
-	const { holds, properties } = modelClaims;
+function getContractFailure(
+	model: string,
+	contract: string | undefined,
+	output: string,
+): CheckResult | undefined {
+	if (contract === undefined) return;
+
+	const size = contractSizePattern.exec(output)?.[1];
+	const reached = output.match(reachedPattern)?.length ?? 0;
+
+	if (size === undefined) {
+		return {
+			isPassed: false,
+			line: `${model}: ${contract} printed no contract size`,
+			output,
+		};
+	}
+
+	if (reached !== Number(size)) {
+		return {
+			isPassed: false,
+			line: `${model}: ${String(reached)} of the contract's ${size} members reached`,
+		};
+	}
+
+	return;
+}
+
+function getHoldsLine(model: string, { contract, holds, properties }: ModelClaims, output: string) {
 	const rules = [...holds, ...properties];
+	const states = finalCountPattern.exec(output)?.[1] ?? '?';
+	const holding = rules.length > 0 ? `${rules.join(', ')} hold` : 'no rule holds yet';
+	const exact = contract === undefined ? '' : ', every member of the contract reached';
+
+	return `${model}: ${holding} over ${states} states, every action enabled${exact}`;
+}
+
+function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaims): CheckResult {
+	const { contract, holds, properties } = modelClaims;
+	const invariants = contract === undefined ? holds : [...holds, contract];
 	const run = runTlc(runDirectory, {
 		cfg: [
 			'SPECIFICATION Spec',
-			...getRuleLines('INVARIANT', holds),
+			...getRuleLines('INVARIANT', invariants),
 			...getRuleLines('PROPERTY', properties),
 		],
 		flags: ['-coverage', '1'],
@@ -176,16 +260,14 @@ function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaim
 		};
 	}
 
-	const coverageFailure = getCoverageFailure(model, run.output);
+	const failure =
+		getCoverageFailure(model, run.output) ?? getContractFailure(model, contract, run.output);
 
-	if (coverageFailure) return coverageFailure;
-
-	const states = finalCountPattern.exec(run.output)?.[1] ?? '?';
-	const holding = rules.length > 0 ? `${rules.join(', ')} hold` : 'no rule holds yet';
+	if (failure) return failure;
 
 	return {
 		isPassed: true,
-		line: `${model}: ${holding} over ${states} states, every action enabled`,
+		line: getHoldsLine(model, modelClaims, run.output),
 	};
 }
 
