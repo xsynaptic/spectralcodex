@@ -1,0 +1,30 @@
+---
+import ContentSectionTitle from '#components/content/content-section-title.astro';
+import Prose from '#components/parts/prose.astro';
+
+interface Props {
+	description: string | undefined;
+	fillViewport: boolean | undefined;
+	subtitle: string | undefined;
+	title: string | undefined;
+	titleLarge: boolean | undefined;
+}
+
+const { description, fillViewport, subtitle, title, titleLarge } = Astro.props;
+---
+
+<header class:list={[description ? undefined : 'mb-2', fillViewport ? 'px-4 sm:px-0' : undefined]}>
+	{title ? <ContentSectionTitle title={title} titleLarge={titleLarge} /> : undefined}
+	{subtitle ? (
+		<p
+			class:list={['mb-1 text-xs font-medium md:text-sm', 'text-primary-400 dark:text-primary-600']}
+		>
+			<Fragment set:html={subtitle} />
+		</p>
+	) : undefined}
+	{description ? (
+		<Prose class:list={['mb-4']}>
+			<Fragment set:html={description} />
+		</Prose>
+	) : undefined}
+</header>

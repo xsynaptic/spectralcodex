@@ -1,12 +1,11 @@
 import type { AstroIntegration } from 'astro';
 import type { ServerResponse } from 'node:http';
 
+import { atlasDataLayersPath } from '@spectralcodex/shared/constants';
 import { dataLayers, getDataLayerFileName } from '@spectralcodex/shared/data-layers';
 import { getCachePaths } from '@spectralcodex/shared/paths';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-
-import { atlasDataLayersPath } from '#lib/atlas/atlas-constants.ts';
 
 const filePaths = new Set(dataLayers.map(({ id }) => `/${getDataLayerFileName(id)}`));
 

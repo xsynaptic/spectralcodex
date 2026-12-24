@@ -6,7 +6,7 @@ import {
 	resolveOpenGraphCardInput,
 } from '@spectralcodex/shared/open-graph';
 
-import { getSampleOpenGraphCards } from '#dev/inventory/inventory-fixtures.ts';
+import { getSampleOpenGraphCards } from '#dev/inventory/inventory-og-fixtures.ts';
 
 export const getStaticPaths = (async () => {
 	const cards = await getSampleOpenGraphCards();

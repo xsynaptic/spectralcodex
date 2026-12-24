@@ -6,6 +6,7 @@
 	"coverageAnalysis": "perTest",
 	"ignoreStatic": true,
 	"mutate": [
+		"config/**/*.ts",
 		"src/**/*.ts",
 		"src/**/*.tsx",
 		"packages/map-codec/src/**/*.ts",
@@ -26,6 +27,7 @@
 		"!pnpm-workspace.yaml",
 		"!tsconfig.json",
 		"!vitest.config.ts",
+		"!config/**",
 		"!src/**",
 		"!packages/map-codec/**",
 		"!packages/react-map-component/**",

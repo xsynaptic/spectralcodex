@@ -18,6 +18,7 @@ export const mapActiveAttribute = 'data-active';
 export const mapSettledAttribute = 'data-map-settled';
 export const mapInsetProperty = '--map-inset-bottom';
 export const mapPageHiddenProperty = '--map-page-hidden';
+export const mapPopupEasePaddingPx = 180;
 
 export function getHostControlClassName(name: MapHostControlName) {
 	return `map-ctrl-${name}`;

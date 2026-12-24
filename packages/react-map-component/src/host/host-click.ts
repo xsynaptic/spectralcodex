@@ -13,11 +13,8 @@ import { resolveClick } from '#host/host-click-factory.ts';
 import { isHostPageHidden } from '#host/host-inset.ts';
 import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
 import { useMapConfig } from '#lib/config.tsx';
-import {
-	getPopupCoordinates,
-	getPopupLayout,
-	popupEasePaddingPx,
-} from '#lib/popup-layout-factory.ts';
+import { mapPopupEasePaddingPx } from '#lib/constants.ts';
+import { getPopupCoordinates, getPopupLayout } from '#lib/popup-layout-factory.ts';
 import { useTrackMap } from '#lib/track-hook.ts';
 import { selectTargetIds } from '#store/store-factory.ts';
 import { useMapStore, useMapStoreApi } from '#store/store.tsx';
@@ -43,8 +40,8 @@ function easeToPopup(
 		center: getPopupCoordinates(row),
 		duration: 150,
 		padding: getPopupLayout(map.getContainer().clientWidth).isNarrow
-			? { bottom: popupEasePaddingPx, left: 0, right: 0, top: 0 }
-			: { bottom: 0, left: 0, right: popupEasePaddingPx, top: 0 },
+			? { bottom: mapPopupEasePaddingPx, left: 0, right: 0, top: 0 }
+			: { bottom: 0, left: 0, right: mapPopupEasePaddingPx, top: 0 },
 	});
 }
 

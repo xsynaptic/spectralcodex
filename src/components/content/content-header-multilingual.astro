@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { stripTags } from '@xsynaptic/unified-tools';
+
+import TextWash from '#components/parts/text-wash.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+	hasHeroImage: boolean | undefined;
+	titleMultilingual: string;
+}
+
+const { hasHeroImage, titleMultilingual, ...props } = Astro.props;
+
+const titleMultilingualText = stripTags(titleMultilingual).trim();
+const titleMultilingualMeta = titleMultilingualText
+	? { 'data-pagefind-meta': `title_ml:${titleMultilingualText}` }
+	: undefined;
+---
+
+<TextWash
+	as="div"
+	class:list={[
+		'title-ml -ml-0.5 pb-1 text-base leading-snug font-medium',
+		hasHeroImage
+			? 'text-lg sm:-mb-1 sm:drop-shadow-xs md:text-xl lg:text-2xl'
+			: 'text-lg md:text-xl lg:text-2xl',
+	]}
+	washColor={hasHeroImage ? 'accent-featured' : 'accent'}
+	{...titleMultilingualMeta}
+	{...props}
+	data-pagefind-ignore={true}
+>
+	<Fragment set:html={titleMultilingual} />
+</TextWash>

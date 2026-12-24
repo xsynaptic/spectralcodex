@@ -1,0 +1,219 @@
+---
+import * as R from 'remeda';
+
+import type { IconName } from '#components/parts/icon-names.ts';
+
+import Icon from '#components/parts/icon.astro';
+import Image from '#components/parts/image.astro';
+import {
+	getSampleImage,
+	sampleTitleChinese,
+	sampleTitleJapanese,
+	sampleTitleKorean,
+	sampleTitleThai,
+	sampleTitleVietnamese,
+} from '#dev/inventory/inventory-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
+
+const sampleImage = await getSampleImage();
+
+const colorRamps = [
+	{ name: 'primary', source: 'zinc' },
+	{ name: 'accent', source: 'calypso' },
+	{ name: 'highlight', source: 'honey' },
+	{ name: 'danger', source: 'red' },
+	{ name: 'success', source: 'green' },
+];
+
+const colorSteps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+const typeSteps = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'];
+
+const fontFamilies = [
+	{ name: 'font-display', note: 'Geologica, 300 to 700; headings and card titles' },
+	{ name: 'font-sans', note: 'Commissioner, 300 to 700; the body default' },
+	{ name: 'font-serif', note: 'Lora, 300 to 700, normal and italic; prose and metadata lists' },
+];
+
+const scriptSamples = [
+	{ label: 'Latin', lang: 'en', value: 'Sugar railway workshops, 1907' },
+	{ label: 'Vietnamese', ...sampleTitleVietnamese },
+	{ label: 'Chinese', ...sampleTitleChinese },
+	{ label: 'Japanese', ...sampleTitleJapanese },
+	{ label: 'Korean', ...sampleTitleKorean },
+	{ label: 'Thai', ...sampleTitleThai },
+];
+
+const iconBoxSizes = {
+	'arrow-up-bold': [24],
+	'caret-down-bold': [11, 13],
+	'caret-left-bold': [11, 32],
+	'caret-right-bold': [10, 11, 32],
+	'check-bold': [14],
+	'check-circle-bold': [20],
+	'copy-bold': [14],
+	'eye-bold': [24],
+	'eye-slash-bold': [24],
+	feed: [12],
+	'info-bold': [20],
+	'magnifying-glass-bold': [24],
+	'moon-bold': [24],
+	'share-network-fill': [16],
+	'sun-bold': [24],
+	'warning-circle-bold': [20],
+	'x-circle-bold': [20],
+} satisfies Record<IconName, Array<number>>;
+
+const backgroundUtilities = [
+	{ name: 'bg-fallback', note: 'Seigaiha pattern; stands in for a missing Image' },
+	{ name: 'bg-placeholder', note: 'LQIP frame; pixelated, cover, centered' },
+	{ name: 'bg-gradient-a', note: 'Fade from the top, over a hero' },
+	{ name: 'bg-gradient-b', note: 'Fade from the bottom, under a caption' },
+	{ name: 'bg-header-fade', note: 'Header scrim; swaps lightness in dark mode' },
+];
+---
+
+<Section title="Foundations">
+	<Specimen
+		name="Color ramps"
+		note="Each ramp aliases a named primitive; <code>primary</code>, <code>danger</code> and <code>success</code> come from Tailwind."
+		source="styles/main/parts/theme.css"
+	>
+		<div class="flex flex-col gap-5">
+			{colorRamps.map((ramp) => (
+				<div>
+					<div class={captionClass}>
+						--color-{ramp.name}-* <span class="text-primary-400">({ramp.source})</span>
+					</div>
+					<div class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-1">
+						{colorSteps.map((step) => (
+							<div>
+								<div
+									class="h-12 rounded-xs border border-primary-300 dark:border-primary-700"
+									style={`background-color: var(--color-${ramp.name}-${String(step)})`}
+								/>
+								<div class={`mt-1 ${captionClass}`}>{step}</div>
+							</div>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+	</Specimen>
+	<Specimen
+		name="Type scale"
+		note="Prose headings size in <code>em</code>, so they sit under Prose rather than here."
+		source="styles/main/parts/theme.css"
+	>
+		<div class="flex flex-col gap-4">
+			{typeSteps.map((step) => (
+				<div class="border-t border-primary-200 pt-4 first:border-0 first:pt-0 dark:border-primary-700">
+					<div class={captionClass}>text-{step}</div>
+					<div style={`font-size: var(--text-${step})`}>
+						The quick brown fox jumps over the lazy dog
+					</div>
+				</div>
+			))}
+		</div>
+	</Specimen>
+	<Specimen
+		name="Font families"
+		note="Latin and Vietnamese subsets only; CJK and Thai fall through to the platform stack."
+		source="styles/main/parts/theme.css"
+	>
+		<div class="flex flex-col gap-6">
+			{fontFamilies.map((family) => (
+				<div class="border-t border-primary-200 pt-4 first:border-0 first:pt-0 dark:border-primary-700">
+					<div class={captionClass}>
+						{family.name}, {family.note}
+					</div>
+					<div class="mt-2 flex flex-col gap-1" style={`font-family: var(--${family.name})`}>
+						<div class="text-xl">
+							Spectral Codex 0123456789 <em>italic</em> <strong>bold</strong>
+						</div>
+						{scriptSamples.map((script) => (
+							<div class="flex flex-wrap items-baseline gap-x-3">
+								<span class={`w-24 shrink-0 ${captionClass}`}>{script.label}</span>
+								<span class="text-lg" lang={script.lang}>
+									{script.value}
+								</span>
+							</div>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+	</Specimen>
+	<Specimen
+		name="Background utilities"
+		note="All swatches share one image; hide it to read a fade on its own."
+		source="styles/main/parts/utilities.css"
+	>
+		<div class="group flex flex-col gap-4">
+			<label class="flex w-fit items-center gap-2 text-xs text-primary-500 dark:text-primary-400">
+				<input class="accent-accent-600" type="checkbox" />
+				Hide the image
+			</label>
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{backgroundUtilities.map((utility) => (
+					<div>
+						<div class="relative h-24 overflow-clip rounded-xs border border-primary-300 dark:border-primary-700">
+							{sampleImage ? (
+								<Image
+									{...sampleImage.imageProps}
+									class="absolute inset-0 h-full group-has-checked:opacity-0"
+								/>
+							) : undefined}
+							<div class:list={['absolute inset-0', utility.name]} />
+						</div>
+						<div class={`mt-1 ${captionClass}`}>{utility.name}</div>
+						<div class="text-xs text-primary-500 dark:text-primary-400">{utility.note}</div>
+					</div>
+				))}
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		name="Icons"
+		note="Phosphor Bold, with Fill for the share trigger; the feed badge is drawn for the site. Each glyph sits in an outlined box at every size a call site renders it."
+		source="components/main/main-sprites.astro"
+	>
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
+			{R.entries(iconBoxSizes).map(([name, sizes]) => (
+				<div>
+					<div class="flex items-end gap-3 text-primary-700 dark:text-primary-300">
+						{sizes.map((size) => (
+							<Icon
+								class="outline outline-primary-200 dark:outline-primary-700"
+								name={name}
+								size={size}
+							/>
+						))}
+					</div>
+					<div class={`mt-2 ${captionClass}`}>
+						{name} {sizes.join(' / ')}
+					</div>
+				</div>
+			))}
+		</div>
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="content-column / content-column-fill"
+		note="<code>content-column-fill</code> drops the base padding below <code>sm</code>."
+		source="styles/main/parts/utilities.css"
+	>
+		<div class="content-column">
+			<div class="rounded-xs bg-accent-200 py-3 text-center text-sm dark:bg-accent-800">
+				content-column
+			</div>
+		</div>
+		<div class="content-column-fill mt-2">
+			<div class="rounded-xs bg-highlight-200 py-3 text-center text-sm dark:bg-highlight-800">
+				content-column-fill
+			</div>
+		</div>
+	</Specimen>
+</Section>

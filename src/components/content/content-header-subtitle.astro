@@ -1,0 +1,30 @@
+---
+interface Props {
+	caption: string | undefined;
+	hasHeroImage: boolean | undefined;
+	subtitle: string | undefined;
+}
+
+const { caption, hasHeroImage, subtitle } = Astro.props;
+---
+
+<div
+	class:list={[
+		'items-start gap-1 pb-2 text-sm sm:flex sm:flex-wrap',
+		hasHeroImage
+			? 'divided-hero text-primary-500 sm:text-primary-300 dark:text-primary-400 dark:sm:text-primary-300'
+			: 'text-primary-500 dark:text-primary-400',
+	]}
+	data-pagefind-ignore
+>
+	{subtitle ? (
+		<div class="contents">
+			<Fragment set:html={subtitle} />
+		</div>
+	) : undefined}
+	{caption ? (
+		<div class="flex flex-1 flex-nowrap items-end justify-end gap-1">
+			<Fragment set:html={caption} />
+		</div>
+	) : undefined}
+</div>

@@ -3,8 +3,7 @@ import type { HTMLAttributes } from 'astro/types';
 
 import type { ImageFeaturedCaption } from '#lib/catalog/catalog-types.ts';
 
-import Anchor from '#components/parts/anchor.astro';
-import TextMultilingual from '#components/parts/text-multilingual.astro';
+import ImageCarouselCaptionTitle from '#components/image/image-carousel-caption-title.astro';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 interface Props extends HTMLAttributes<'figcaption'> {
@@ -21,8 +20,6 @@ const {
 } = Astro.props;
 
 const t = getTranslations();
-
-const TitleElement = url ? Anchor : 'span';
 
 // Note: captions are relative to the full-width image, not including a scrollbar
 // TODO: allow caption to be positioned at the top of the image?
@@ -51,24 +48,12 @@ const TitleElement = url ? Anchor : 'span';
 				class:list={[withTitle ? 'block sm:hidden md:block' : 'hidden sm:block']}
 				set:html={t('content.meta.imageFeatured.label')}
 			/>
-			<TitleElement
-				{...(url ? { anchorColor: 'primary-bright', href: url } : {})}
-				class:list={[
-					'truncate font-medium sm:font-semibold',
-					withTitle
-						? 'max-w-image-caption sm:max-w-image-caption-narrow lg:max-w-image-caption'
-						: undefined,
-				]}
-			>
-				{title}
-			</TitleElement>
-			{titleMultilingual ? (
-				<TextMultilingual
-					class:list={[withTitle ? 'block shrink-0 sm:hidden md:block' : undefined]}
-					content={titleMultilingual}
-					parenthesis={true}
-				/>
-			) : undefined}
+			<ImageCarouselCaptionTitle
+				title={title}
+				titleMultilingual={titleMultilingual}
+				url={url}
+				withTitle={withTitle}
+			/>
 		</div>
 	</figcaption>
 ) : undefined}

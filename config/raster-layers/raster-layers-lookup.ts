@@ -6,12 +6,11 @@ import type {
 	RasterLayerDefinition,
 } from '@spectralcodex/shared/schemas';
 
+import { atlasRasterLayersPath } from '@spectralcodex/shared/constants';
 import { getTileBounds, tileSize } from '@spectralcodex/shared/map-tiles';
 import * as R from 'remeda';
 
-import type { TileRequest } from '#dev/raster-layers/raster-layers-store.ts';
-
-import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
+import type { TileRequest } from '#config/raster-layers/raster-layers-store.ts';
 
 type Bounds = RasterArea['bounds'];
 

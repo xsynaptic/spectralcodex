@@ -8,3 +8,6 @@ export const modeChangedEventName = 'mode-changed';
 export const hashShortLength = 12;
 
 export const rasterRetryDelayMs = 30_000;
+
+export const atlasDataLayersPath = '/dev/data-layers';
+export const atlasRasterLayersPath = '/dev/raster-layers';

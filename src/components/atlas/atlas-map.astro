@@ -1,17 +1,13 @@
 ---
 import { ReactMapComponent } from '@spectralcodex/react-map-component';
+import { atlasDataLayersPath, atlasRasterLayersPath } from '@spectralcodex/shared/constants';
 import { dataLayers, getDataLayerFileName } from '@spectralcodex/shared/data-layers';
 
 import type { AtlasDirectiveOptions } from '#lib/atlas/atlas-directive.ts';
 
 import AtlasDivider from '#components/atlas/atlas-divider.astro';
 import MapLoading from '#components/map/map-loading.astro';
-import {
-	atlasDataLayersPath,
-	atlasPersistName,
-	atlasRasterLayersPath,
-	atlasRootId,
-} from '#lib/atlas/atlas-constants.ts';
+import { atlasPersistName, atlasRootId } from '#lib/atlas/atlas-constants.ts';
 import { getAtlasMapData } from '#lib/atlas/atlas-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import mapCssUrl from '#styles/map-component.css?url';

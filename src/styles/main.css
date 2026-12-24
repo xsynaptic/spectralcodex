@@ -12,8 +12,10 @@
 @source '../pages/**/*.astro';
 
 /* These sheets compile outside main.css and read theme variables at runtime, so scanning them keeps those variables in the build */
+@source './activity-graph.css';
 @source './build-stats.css';
 @source './pagefind-component.css';
+@source './share-dialog.css';
 
 /* Safelist utilities applied to HTML we don't author directly */
 @source inline('sr-only');
@@ -31,8 +33,6 @@
 @import './main/parts/global.css' layer(base);
 @import './main/parts/base.css' layer(base);
 @import '@xsynaptic/astro-pagefind/search-toggle.css' layer(components.search-toggle);
-@import '@xsynaptic/share-kit/styles.css' layer(components.share-kit);
-@import './main/components/activity-graph.css' layer(components);
 @import './main/components/anchor.css' layer(components);
 @import './main/components/atlas.css' layer(components);
 @import './main/components/button.css' layer(components);
@@ -54,7 +54,6 @@
 @import './main/components/preview-card.css' layer(components);
 @import './main/components/prose.css' layer(prose);
 @import './main/components/search.css' layer(components);
-@import './main/components/share-dialog.css' layer(components);
 @import './main/components/similar.css' layer(components);
 @import './main/components/title.css' layer(components);
 @import './main/components/wash.css' layer(components);

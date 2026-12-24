@@ -2,14 +2,14 @@ import type { RasterArea, RasterLayerDefinition } from '@spectralcodex/shared/sc
 import type { AstroIntegration, AstroIntegrationLogger } from 'astro';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { atlasRasterLayersPath } from '@spectralcodex/shared/constants';
 import { getCachePaths } from '@spectralcodex/shared/paths';
 import { RasterLayersSchema } from '@spectralcodex/shared/schemas';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
-import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
-import { atlasRasterLayersPath } from '#lib/atlas/atlas-constants.ts';
+import { findTiles, getLayersInView } from '#config/raster-layers/raster-layers-lookup.ts';
+import { createTileStore } from '#config/raster-layers/raster-layers-store.ts';
 
 interface RouteContext {
 	definitions: Array<RasterLayerDefinition>;

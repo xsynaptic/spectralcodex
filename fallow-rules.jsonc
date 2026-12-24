@@ -58,7 +58,7 @@
 			"id": "image-source",
 			"kind": "banned-import",
 			"specifiers": ["sharp"],
-			"files": ["src/**", "packages/scripts/**"],
+			"files": ["config/**", "src/**", "packages/scripts/**"],
 			"message": "Open images with `openImageSource` from `@xsynaptic/astro-image-pipeline/node` so photos taken sideways come out upright",
 		},
 	],

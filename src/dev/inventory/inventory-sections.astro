@@ -1,0 +1,147 @@
+---
+import MapComponent from '#components/map/map-component.astro';
+import ResourcesLinks from '#components/resources/resources-links.astro';
+import ResourcesSources from '#components/resources/resources-sources.astro';
+import SectionAuthor from '#components/sections/section-author.astro';
+import SectionBacklinks from '#components/sections/section-backlinks.astro';
+import SectionDateList from '#components/sections/section-date-list.astro';
+import SectionPreviewList from '#components/sections/section-preview-list.astro';
+import SectionRegions from '#components/sections/section-regions.astro';
+import SeriesSection from '#components/series/series-section.astro';
+import ThemesList from '#components/themes/themes-list.astro';
+import WebmentionsList from '#components/webmentions/webmentions-list.astro';
+import {
+	createSampleMapData,
+	getSampleCatalogItems,
+	getSampleRegions,
+	getSampleResources,
+	getSampleThemes,
+	sampleDatesRecorded,
+	sampleLinkInline,
+	sampleSourceInline,
+	sampleUrl,
+	sampleWebmentionCounts,
+	sampleWebmentionReplies,
+} from '#dev/inventory/inventory-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
+import { getTranslations } from '#lib/i18n/i18n-translations.ts';
+
+const t = getTranslations();
+
+const sampleRegions = await getSampleRegions();
+const sampleRegionIds = sampleRegions.nested.map((entry) => entry.id);
+const sampleThemes = await getSampleThemes();
+const sampleResources = await getSampleResources();
+const sampleMapData = await createSampleMapData();
+const sampleItems = await getSampleCatalogItems();
+---
+
+<Section note="Containers that resolve their own data." title="Sections">
+	<Specimen
+		bleed={true}
+		name="section-preview-list"
+		source="components/sections/section-preview-list.astro"
+	>
+		<SectionPreviewList count={64} items={sampleItems} />
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="section-backlinks"
+		note="Capped at ten."
+		source="components/sections/section-backlinks.astro"
+	>
+		<SectionBacklinks backlinks={sampleItems} />
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="section-date-list"
+		note="An entry authored without a time shows none."
+		source="components/sections/section-date-list.astro"
+	>
+		<SectionDateList dates={sampleDatesRecorded} sectionTitle={t('section.dateRecorded')} />
+	</Specimen>
+	<Specimen bleed={true} name="section-regions" source="components/sections/section-regions.astro">
+		<SectionRegions regionIds={sampleRegionIds} />
+	</Specimen>
+	<Specimen
+		name="themes-list"
+		note="The container sorts by how many Entries each Theme holds."
+		source="components/themes/themes-list.astro"
+	>
+		<ThemesList terms={sampleThemes} />
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="section-author"
+		note="Rendered <code>sr-only</code> unless <code>showAuthor</code> is set."
+		source="components/sections/section-author.astro"
+	>
+		<SectionAuthor showAuthor={true} />
+	</Specimen>
+	<Specimen
+		name="resources-links"
+		note="A real Resource links to its own page; one written inline in frontmatter has none."
+		source="components/resources/resources-links.astro"
+	>
+		<ResourcesLinks links={[...sampleResources.links, sampleLinkInline]} />
+	</Specimen>
+	<Specimen
+		name="resources-sources"
+		note="A Multilingual Title renders a second citation line beneath the first."
+		source="components/resources/resources-sources.astro"
+	>
+		<ResourcesSources sources={[...sampleResources.sources, sampleSourceInline]} />
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="series-section"
+		note="The description is a slot, so the container renders the Series body itself."
+		source="components/series/series-section.astro"
+	>
+		<SeriesSection items={sampleItems} seriesTitle="A Series title" url={sampleUrl}>
+			<p>The Series description, rendered from its own Entry body.</p>
+		</SeriesSection>
+	</Specimen>
+	<Specimen
+		name="webmentions-list"
+		note="A reply runs to a forty-word clip; no author URL renders the name as plain text."
+		source="components/webmentions/webmentions-list.astro"
+	>
+		<WebmentionsList counts={sampleWebmentionCounts} replies={sampleWebmentionReplies} />
+	</Specimen>
+	<Specimen
+		name="section-map"
+		note="The one React island here; its data is inlined."
+		source="components/map/map-component.astro"
+	>
+		{sampleMapData.hasGeodata ? (
+			<MapComponent mapComponentProps={sampleMapData.props} />
+		) : (
+			<p class={captionClass}>No Location carries geometry, so the map has nothing to draw.</p>
+		)}
+	</Specimen>
+	<Specimen
+		name="section-map, no WebGL2"
+		note="This page hides WebGL from the canvas here, so MapLibre throws its <code>GPUInitializationError</code> and the map shows what a reader without WebGL2 gets."
+		source="packages/react-map-component/src/canvas/canvas-unsupported.tsx"
+	>
+		<script is:inline>
+			HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+				apply(getContext, canvas, [type, ...options]) {
+					if (type.startsWith('webgl') && canvas.closest('[data-inventory-no-webgl]')) return;
+
+					return Reflect.apply(getContext, canvas, [type, ...options]);
+				},
+			});
+		</script>
+		{sampleMapData.hasGeodata ? (
+			<div data-inventory-no-webgl="">
+				<MapComponent mapComponentProps={sampleMapData.props} />
+			</div>
+		) : (
+			<p class={captionClass}>No Location carries geometry, so the map has nothing to draw.</p>
+		)}
+	</Specimen>
+</Section>

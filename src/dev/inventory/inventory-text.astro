@@ -1,0 +1,251 @@
+---
+import Anchor from '#components/parts/anchor.astro';
+import CitationLine from '#components/parts/citation-line.astro';
+import DateDisplay from '#components/parts/date-display.astro';
+import DividedItem from '#components/parts/divided-item.astro';
+import ListColumnItem from '#components/parts/list-column-item.astro';
+import ListColumn from '#components/parts/list-column.astro';
+import ListRow from '#components/parts/list-row.astro';
+import TextMultilingual from '#components/parts/text-multilingual.astro';
+import TextParenthesis from '#components/parts/text-parenthesis.astro';
+import TextSeparated from '#components/parts/text-separated.astro';
+import TextWash from '#components/parts/text-wash.astro';
+import {
+	sampleCitation,
+	sampleCitationMultilingual,
+	sampleDate,
+	sampleDateEnd,
+	samplePlaces,
+	sampleTitleChinese,
+	sampleTitleChineseSimplified,
+	sampleTitleJapanese,
+	sampleTitleKorean,
+	sampleTitleThai,
+	sampleTitleVietnamese,
+	sampleUrl,
+} from '#dev/inventory/inventory-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
+import { DatePresetEnum } from '#lib/utils/date.ts';
+
+const anchorColorsOnLight = ['accent', 'highlight', 'primary', 'title'] as const;
+
+const anchorColorOnDark = 'primary-bright';
+
+const washColorsOnLight = ['primary', 'accent', 'highlight'] as const;
+
+const washColorsOnDark = ['primary-bright', 'accent-bright', 'highlight-bright'] as const;
+
+const washColorsFeatured = ['primary-featured', 'accent-featured'] as const;
+
+const datePresets = Object.values(DatePresetEnum);
+
+const dividerContents = ['slash', 'chevron', 'dot'] as const;
+
+const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-primary-700';
+---
+
+<Section title="Text">
+	<Specimen
+		name="anchor"
+		note="Tab through: every hover has its <code>focus-visible</code> twin."
+		source="components/parts/anchor.astro"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-wrap items-baseline gap-x-6 gap-y-3">
+				{anchorColorsOnLight.map((anchorColor) => (
+					<Anchor anchorColor={anchorColor} href={sampleUrl}>
+						{anchorColor}
+					</Anchor>
+				))}
+				<Anchor href={sampleUrl} isActive={true}>
+					accent, isActive
+				</Anchor>
+			</div>
+			<div class="rounded-xs bg-primary-800 px-5 py-4">
+				<Anchor anchorColor={anchorColorOnDark} href={sampleUrl}>
+					{anchorColorOnDark}
+				</Anchor>
+			</div>
+			<div class="rounded-xs bg-primary-100 px-5 py-4">
+				<Anchor href={sampleUrl} showDarkMode={false}>
+					accent, showDarkMode false
+				</Anchor>
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		name="text-wash"
+		note="Bright variants want a dark ground; the featured pair swaps at <code>sm</code>."
+		source="components/parts/text-wash.astro"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+				{washColorsOnLight.map((washColor) => (
+					<TextWash class="text-2xl font-semibold" washColor={washColor}>
+						{washColor}
+					</TextWash>
+				))}
+			</div>
+			<div class="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-xs bg-primary-800 px-5 py-4">
+				{washColorsOnDark.map((washColor) => (
+					<TextWash class="text-2xl font-semibold" washColor={washColor}>
+						{washColor}
+					</TextWash>
+				))}
+				{washColorsFeatured.map((washColor) => (
+					<TextWash class="text-2xl font-semibold" washColor={washColor}>
+						{washColor}
+					</TextWash>
+				))}
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		name="divided-item / list-row"
+		note="The glyph is dropped on the last item."
+		source="components/parts/"
+	>
+		<div class="flex flex-col gap-3">
+			{dividerContents.map((dividerContent) => (
+				<ListRow>
+					<DividedItem as="li" dividerContent={dividerContent}>
+						{dividerContent}
+					</DividedItem>
+					<DividedItem as="li" dividerContent={dividerContent}>
+						divider
+					</DividedItem>
+					<DividedItem as="li" dividerContent={dividerContent}>
+						glyph
+					</DividedItem>
+				</ListRow>
+			))}
+			<ListRow>
+				<DividedItem as="li" dividerWeight="thin">
+					Thin
+				</DividedItem>
+				<DividedItem as="li" dividerWeight="thin">
+					divider
+				</DividedItem>
+				<DividedItem as="li" dividerWeight="thin">
+					weight
+				</DividedItem>
+			</ListRow>
+			<ListRow>
+				<DividedItem as="li" dividerColor="muted">
+					Muted
+				</DividedItem>
+				<DividedItem as="li" dividerColor="muted">
+					divider
+				</DividedItem>
+				<DividedItem as="li" dividerColor="muted">
+					color
+				</DividedItem>
+			</ListRow>
+		</div>
+	</Specimen>
+	<Specimen
+		name="list-column / list-column-item"
+		note="Polymorphic over <code>ul</code> and <code>ol</code>; an empty item renders nothing."
+		source="components/parts/"
+	>
+		<div class="flex flex-wrap items-start gap-x-12 gap-y-4 font-serif text-sm">
+			<ListColumn>
+				<ListColumnItem>An unordered item</ListColumnItem>
+				<ListColumnItem>
+					<Anchor href={sampleUrl}>A second item, carrying a link</Anchor>
+				</ListColumnItem>
+			</ListColumn>
+			<ListColumn as="ol">
+				<ListColumnItem>An ordered item</ListColumnItem>
+				<ListColumnItem>A second item</ListColumnItem>
+			</ListColumn>
+		</div>
+	</Specimen>
+	<Specimen
+		name="text-multilingual"
+		note="CJK runs pick up <code>cjk-text</code>: pinned style, phrase-level line breaking."
+		source="components/parts/text-multilingual.astro"
+	>
+		<div class="flex flex-col gap-2">
+			<div>
+				Taiwan Sugar Railway
+				<TextMultilingual content={sampleTitleChinese} parenthesis={true} />
+			</div>
+			<div>
+				<TextMultilingual
+					additional={[sampleTitleChineseSimplified, sampleTitleJapanese]}
+					content={sampleTitleChinese}
+				/>
+			</div>
+			<div class="flex flex-wrap gap-x-6 gap-y-1">
+				<TextMultilingual content={sampleTitleKorean} />
+				<TextMultilingual content={sampleTitleThai} />
+				<TextMultilingual content={sampleTitleVietnamese} />
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		name="text-parenthesis / text-separated"
+		note="<code>text-parenthesis</code> renders nothing when its slot is empty."
+		source="components/parts/"
+	>
+		<div class="flex flex-col gap-2">
+			<div>
+				Before <TextParenthesis>a parenthesised run</TextParenthesis> after
+			</div>
+			<div>
+				{samplePlaces.map((place, index, places) => (
+					<TextSeparated index={index} total={places.length}>
+						{place}
+					</TextSeparated>
+				))}
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		name="date-display"
+		note="Presets read from <code>DatePresetEnum</code>. A range collapses the repeated year."
+		source="components/parts/date-display.astro"
+	>
+		<table class="w-full border-collapse text-sm">
+			<thead>
+				<tr>
+					<th class:list={[cellClass, captionClass, 'pr-3 text-start']}>Preset</th>
+					<th class:list={[cellClass, captionClass, 'pr-3 text-start']}>Single date</th>
+					<th class:list={[cellClass, captionClass, 'text-start']}>Range</th>
+				</tr>
+			</thead>
+			<tbody>
+				{datePresets.map((datePreset) => (
+					<tr>
+						<td class:list={[cellClass, 'pr-3']}>
+							<code>{datePreset}</code>
+						</td>
+						<td class:list={[cellClass, 'pr-3']}>
+							<DateDisplay date={sampleDate} datePreset={datePreset} />
+						</td>
+						<td class={cellClass}>
+							<DateDisplay date={sampleDate} dateEnd={sampleDateEnd} datePreset={datePreset} />
+						</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</Specimen>
+	<Specimen
+		name="citation-line"
+		note="Punctuation follows the citation's own language."
+		source="components/parts/citation-line.astro"
+	>
+		<div class="flex flex-col gap-1 font-serif text-sm">
+			<CitationLine citation={sampleCitation} titleClass="italic" url={sampleUrl} />
+			<CitationLine
+				citation={sampleCitationMultilingual}
+				lang={sampleTitleChinese.lang}
+				url={sampleUrl}
+			/>
+		</div>
+	</Specimen>
+</Section>

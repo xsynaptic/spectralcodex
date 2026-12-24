@@ -32,28 +32,6 @@
 		"maxCrap": 0,
 		"maxCognitive": 12,
 		"maxFileLines": 500,
-		"ignore": ["src/dev/**"],
-		// Each ceiling is the measured score plus two; re-measure after a deliberate change, but never raise one just to pass
-		"thresholdOverrides": [
-			{
-				"files": ["src/components/content/content-section.astro"],
-				"functions": ["<template>"],
-				"maxCognitive": 32,
-				"reason": "Many optional slots and class switches, none of them nested",
-			},
-			{
-				"files": ["src/components/content/content-header.astro"],
-				"functions": ["<template>"],
-				"maxCognitive": 22,
-				"reason": "Many optional slots and class switches, none of them nested",
-			},
-			{
-				"files": ["src/components/image/image-carousel-caption.astro"],
-				"functions": ["<template>"],
-				"maxCognitive": 22,
-				"reason": "Many optional slots and class switches, none of them nested",
-			},
-		],
 	},
 	"duplicates": {
 		"minTokens": 40,
@@ -65,6 +43,7 @@
 	"boundaries": {
 		// A file takes the first zone it matches, so the map zones and `shared-map` come before the catch-all `packages`
 		"zones": [
+			{ "name": "config", "patterns": ["*.config.{ts,mjs}", "config/**"] },
 			{
 				"name": "map-tests",
 				"patterns": [
@@ -139,9 +118,14 @@
 		// A file outside every zone can import and be imported freely, so every analyzed file needs one
 		"coverage": {
 			"requireAllFiles": true,
-			"allowUnmatched": ["**/*.config.{ts,mjs}", "verify/**"],
+			"allowUnmatched": ["verify/**"],
 		},
 		"rules": [
+			{
+				"from": "config",
+				"allow": ["config", "shared-map", "packages"],
+				"allowTypeOnly": ["map-ui"],
+			},
 			{
 				"from": "map-tests",
 				"allow": ["map-domain", "map-ui", "map-state", "map-base", "shared-map", "packages"],
@@ -155,15 +139,32 @@
 			{ "from": "read-path", "allow": ["lib", "shared-map", "packages"] },
 			{
 				"from": "assembly",
-				"allow": ["read-path", "lib", "shared-map", "packages", "map-ui", "map-base"],
+				"allow": ["config", "read-path", "lib", "shared-map", "packages", "map-ui", "map-base"],
 			},
 			{
 				"from": "lib",
-				"allow": ["assembly", "read-path", "shared-map", "packages", "map-ui", "map-base"],
+				"allow": [
+					"config",
+					"assembly",
+					"read-path",
+					"shared-map",
+					"packages",
+					"map-ui",
+					"map-base",
+				],
 			},
 			{
 				"from": "components",
-				"allow": ["lib", "assembly", "read-path", "shared-map", "packages", "map-ui", "map-base"],
+				"allow": [
+					"config",
+					"lib",
+					"assembly",
+					"read-path",
+					"shared-map",
+					"packages",
+					"map-ui",
+					"map-base",
+				],
 			},
 		],
 	},

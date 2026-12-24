@@ -8,7 +8,7 @@ import * as R from 'remeda';
 
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 
-import { mdxComponents } from '#constants.ts';
+import { mdxComponents } from '#config/mdx-components.ts';
 import { renderMarkdownInline } from '#lib/utils/text.ts';
 import { stripMdxComponents } from '#lib/utils/text.ts';
 

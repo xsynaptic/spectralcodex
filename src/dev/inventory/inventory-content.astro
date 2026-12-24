@@ -1,0 +1,189 @@
+---
+import ContentCollectionLink from '#components/content/content-collection-link.astro';
+import ContentDate from '#components/content/content-date.astro';
+import ContentExcerpt from '#components/content/content-excerpt.astro';
+import ContentHeader from '#components/content/content-header.astro';
+import ContentSection from '#components/content/content-section.astro';
+import DividedItem from '#components/parts/divided-item.astro';
+import PreviewCard from '#components/parts/preview-card.astro';
+import PreviewColumn from '#components/parts/preview-column.astro';
+import PreviewGrid from '#components/parts/preview-grid.astro';
+import PreviewList from '#components/parts/preview-list.astro';
+import PreviewSubtitle from '#components/parts/preview-subtitle.astro';
+import Prose from '#components/parts/prose.astro';
+import TextMultilingual from '#components/parts/text-multilingual.astro';
+import {
+	getSampleCatalogItems,
+	getSampleImages,
+	sampleDate,
+	sampleDateUpdated,
+	sampleTitleChinese,
+	sampleUrl,
+} from '#dev/inventory/inventory-fixtures.ts';
+import ProseSample from '#dev/inventory/inventory-prose-sample.mdx';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
+import { renderMarkdownInline } from '#lib/utils/text.ts';
+
+const sampleImages = await getSampleImages();
+const sampleImageIds = sampleImages.landscape.map((entry) => entry.id);
+const sampleItems = await getSampleCatalogItems();
+const sampleItem = sampleItems[0];
+---
+
+<Section title="Content">
+	<Specimen
+		bleed={true}
+		name="content-header"
+		note="Every part is a slot; the caption is pushed to the far end of the subtitle row."
+		source="components/content/content-header.astro"
+	>
+		<ContentHeader>
+			<Fragment slot="header-title">
+				An Entry title long enough to wrap and show the balance
+			</Fragment>
+			<Fragment slot="header-title-multilingual">
+				<TextMultilingual content={sampleTitleChinese} />
+			</Fragment>
+			<Fragment slot="header-subtitle">
+				<DividedItem>
+					<ContentCollectionLink collection="locations" />
+				</DividedItem>
+				<ContentDate dateCreated={sampleDate} dateUpdated={sampleDateUpdated} />
+			</Fragment>
+		</ContentHeader>
+		<ContentHeader>
+			<Fragment slot="header-title">The same header, title only</Fragment>
+		</ContentHeader>
+	</Specimen>
+	<Specimen
+		name="content-date"
+		note="The created date, then the updated date when present, each in its own divided item."
+		source="components/content/content-date.astro"
+	>
+		<div class="flex flex-col gap-2 text-sm">
+			<div>
+				<ContentDate dateCreated={sampleDate} />
+			</div>
+			<div>
+				<ContentDate dateCreated={sampleDate} dateUpdated={sampleDateUpdated} />
+			</div>
+		</div>
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="content-section"
+		note="Every header part is an optional slot. Renders nothing without a description or children."
+		source="components/content/content-section.astro"
+	>
+		<ContentSection>
+			<Fragment slot="section-title">Default title</Fragment>
+			<Fragment slot="section-subtitle">A subtitle beneath it</Fragment>
+			<Fragment slot="section-description">
+				<p>A description, rendered through the prose surface.</p>
+			</Fragment>
+			<p class={captionClass}>Section children</p>
+		</ContentSection>
+		<ContentSection marginSmall={true} titleLarge={true}>
+			<Fragment slot="section-title">titleLarge with marginSmall</Fragment>
+			<p class={captionClass}>Section children</p>
+		</ContentSection>
+		<ContentSection fillViewport={true}>
+			<Fragment slot="section-title">fillViewport</Fragment>
+			<p class={captionClass}>Reaches the viewport edge below the sm breakpoint</p>
+		</ContentSection>
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="content-excerpt"
+		note="Cut at the author's <code>More</code> fold, footnotes stripped."
+		source="components/content/content-excerpt.astro"
+	>
+		<ContentExcerpt entryUrl={sampleUrl} imageId={sampleImageIds[1]} showDivider={true}>
+			<Fragment slot="excerpt-title">An excerpt title, linked to its Entry</Fragment>
+			<Fragment slot="excerpt-subtitle">
+				<ContentDate dateCreated={sampleDate} />
+				<DividedItem>8 minute read</DividedItem>
+			</Fragment>
+			<ProseSample />
+		</ContentExcerpt>
+	</Specimen>
+	<Specimen
+		name="preview-card"
+		note="Driven by its slots rather than by a Catalog item."
+		source="components/parts/preview-card.astro"
+	>
+		<div class="max-w-md">
+			{sampleItem ? (
+				<PreviewCard alt={sampleItem.title} imageId={sampleItem.imageId} linkUrl={sampleItem.url}>
+					<Fragment slot="preview-title">{sampleItem.title}</Fragment>
+					<Fragment slot="preview-title-multilingual">
+						<TextMultilingual content={sampleTitleChinese} />
+					</Fragment>
+					<Fragment slot="preview-subtitle">
+						<PreviewSubtitle
+							item={sampleItem}
+							showCollection={true}
+							showDate={true}
+							showLocations={true}
+						/>
+					</Fragment>
+					<Fragment slot="preview-description">
+						<Fragment set:html={renderMarkdownInline(sampleItem.description ?? '')} />
+					</Fragment>
+				</PreviewCard>
+			) : undefined}
+		</div>
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="preview-grid"
+		note="The fourth item has no Featured Image and falls back to the seigaiha pattern."
+		source="components/parts/preview-grid.astro"
+	>
+		<div class="content-column">
+			<PreviewGrid
+				items={sampleItems}
+				showCollection={true}
+				showDate={true}
+				showDescription={true}
+				showLocations={true}
+				showRegion={true}
+				showTitleMultilingual={true}
+			/>
+		</div>
+	</Specimen>
+	<Specimen
+		name="preview-list"
+		note="Past the count threshold it appends a linked “and N more”."
+		source="components/parts/preview-list.astro"
+	>
+		<Prose showCompact={true}>
+			<p>
+				<PreviewList items={sampleItems} />
+			</p>
+			<p>
+				<PreviewList count={64} items={sampleItems} url={sampleUrl} />
+			</p>
+		</Prose>
+	</Specimen>
+	<Specimen
+		name="preview-column"
+		note="Backlinks, similar Entries, and Series contents all render through this."
+		source="components/parts/preview-column.astro"
+	>
+		<PreviewColumn items={sampleItems} />
+	</Specimen>
+	<Specimen
+		name="content-collection-link"
+		source="components/content/content-collection-link.astro"
+	>
+		<div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+			<ContentCollectionLink collection="locations" />
+			<ContentCollectionLink collection="posts" />
+			<ContentCollectionLink collection="regions" />
+			<ContentCollectionLink collection="themes" />
+		</div>
+	</Specimen>
+</Section>

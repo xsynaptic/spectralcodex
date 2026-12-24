@@ -5,7 +5,7 @@ import { sanitizeHtml, stripTags } from '@xsynaptic/unified-tools';
 import { hash } from 'ohash';
 import * as R from 'remeda';
 
-import { mdxComponents } from '#constants.ts';
+import { mdxComponents } from '#config/mdx-components.ts';
 import { renderMarkdownInline } from '#lib/utils/text.ts';
 import { stripFootnoteReferences, stripMdxComponents, textClipper } from '#lib/utils/text.ts';
 

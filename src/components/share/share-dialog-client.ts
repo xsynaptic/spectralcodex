@@ -2,6 +2,7 @@ import { defineShareKit, shareKitActionEventName } from '@xsynaptic/share-kit';
 
 import { shareDialogDestinations } from '#components/share/share-dialog-destinations.ts';
 import { sendEvent } from '#lib/analytics/analytics-events.ts';
+import shareDialogCssUrl from '#styles/share-dialog.css?url';
 
 document.addEventListener(shareKitActionEventName, ({ detail }) => {
 	sendEvent('share-dialog', detail);
@@ -14,4 +15,5 @@ defineShareKit({
 
 		return shareDialogIcons;
 	},
+	stylesheet: shareDialogCssUrl,
 });

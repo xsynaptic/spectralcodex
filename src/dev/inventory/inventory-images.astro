@@ -1,0 +1,185 @@
+---
+import ContentCollectionLink from '#components/content/content-collection-link.astro';
+import ContentDate from '#components/content/content-date.astro';
+import ContentHeader from '#components/content/content-header.astro';
+import ContentImage from '#components/content/content-image.astro';
+import ImageMetadata from '#components/image-metadata/image-metadata.astro';
+import ImageCarousel from '#components/image/image-carousel.astro';
+import ImageHero from '#components/image/image-hero.astro';
+import ImagePlaceholder from '#components/image/image-placeholder.astro';
+import ImgGroup from '#components/mdx/img-group.astro';
+import Img from '#components/mdx/img.astro';
+import DividedItem from '#components/parts/divided-item.astro';
+import Image from '#components/parts/image.astro';
+import Prose from '#components/parts/prose.astro';
+import TextMultilingual from '#components/parts/text-multilingual.astro';
+import {
+	createSampleImageFeaturedGroup,
+	getSampleImage,
+	getSampleImages,
+	sampleDate,
+	sampleTitleChinese,
+} from '#dev/inventory/inventory-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
+import { ImageContextEnum, ImageLayoutEnum } from '#lib/image/image-types.ts';
+
+const sampleImages = await getSampleImages();
+const sampleImage = await getSampleImage();
+const sampleImageFeaturedGroup = createSampleImageFeaturedGroup(sampleImages.landscape.slice(0, 3));
+
+const noMedia = 'The Images collection is empty, so nothing here can resolve a photograph.';
+
+const imageLayouts = Object.values(ImageLayoutEnum);
+
+const imageGroupContexts = [
+	{
+		context: ImageContextEnum.Grid,
+		note: 'The column count derives from the image count; the satteri plugin normally injects both props.',
+	},
+	{
+		context: ImageContextEnum.Carousel,
+		note: 'Navigation stays visible at every width, unlike the generic carousel.',
+	},
+];
+---
+
+<Section
+	note="Ids resolve from the Images collection at render time, because a fixture cannot invent one."
+	title="Images"
+>
+	{sampleImage ? (
+		<>
+			<Specimen
+				name="image"
+				note="The <code>srcset</code> holds the preset widths the source can fill; dev renders each file on demand under <code>/_img</code>."
+				source="components/parts/image.astro"
+			>
+				<Image {...sampleImage.imageProps} />
+			</Specimen>
+			<Specimen name="image-placeholder" source="components/image/image-placeholder.astro">
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div>
+						<ImagePlaceholder
+							class="overflow-hidden rounded-xs"
+							placeholderProps={sampleImage.placeholderProps}
+						>
+							<div class="aspect-3/2" />
+						</ImagePlaceholder>
+						<div class={`mt-1 ${captionClass}`}>with placeholderProps</div>
+					</div>
+					<div>
+						<ImagePlaceholder class="overflow-hidden rounded-xs">
+							<div class="aspect-3/2" />
+						</ImagePlaceholder>
+						<div class={`mt-1 ${captionClass}`}>without</div>
+					</div>
+				</div>
+			</Specimen>
+			<Specimen
+				bleed={true}
+				name="content-image"
+				note="The caption doubles as alt text; the portrait frame keeps the Image's own ratio."
+				source="components/content/content-image.astro"
+			>
+				<Prose showBlocks={true}>
+					{imageLayouts.map((layout, index) => {
+						const entry = sampleImages.landscape[index] ?? sampleImage.entry;
+
+						return (
+							<ContentImage imageId={entry.id} layout={layout} showMetadata={false}>
+								The <code>{layout}</code> layout
+							</ContentImage>
+						);
+					})}
+					{sampleImages.portrait ? (
+						<ContentImage imageId={sampleImages.portrait.id} showMetadata={false}>
+							A portrait frame, measured from the source dimensions
+						</ContentImage>
+					) : (
+						<p class={captionClass}>
+							No portrait Image in the collection, so the orientation branch is unexercised.
+						</p>
+					)}
+				</Prose>
+			</Specimen>
+			<Specimen
+				bleed={true}
+				name="mdx/img"
+				note="Auto-imported; delegates to <code>content-image</code> with metadata on by default."
+				source="components/mdx/img.astro"
+			>
+				<Prose showBlocks={true}>
+					<Img src={sampleImage.entry.id}>
+						A caption beneath the frame, with the metadata panel behind the eye icon
+					</Img>
+				</Prose>
+			</Specimen>
+			<Specimen
+				name="image-metadata"
+				note="EXIF from the photograph, revealed on hover or focus."
+				source="components/image-metadata/image-metadata.astro"
+			>
+				<ImagePlaceholder
+					class="relative overflow-hidden rounded-xs"
+					placeholderProps={sampleImage.placeholderProps}
+				>
+					<Image {...sampleImage.imageProps} />
+					<ImageMetadata entry={sampleImage.entry} />
+				</ImagePlaceholder>
+			</Specimen>
+			{imageGroupContexts.map(({ context, note }) => (
+				<Specimen
+					bleed={true}
+					name={`mdx/img-group (${context})`}
+					note={note}
+					source="components/mdx/img-group.astro"
+				>
+					<Prose showBlocks={true}>
+						<ImgGroup context={context} imageCount={sampleImages.landscape.length}>
+							{sampleImages.landscape.map((entry) => (
+								<ContentImage context={context} imageId={entry.id} showMetadata={false}>
+									{context === ImageContextEnum.Carousel ? entry.data.title : undefined}
+								</ContentImage>
+							))}
+						</ImgGroup>
+					</Prose>
+				</Specimen>
+			))}
+			<Specimen bleed={true} name="image-carousel" source="components/image/image-carousel.astro">
+				<div class="content-column-fill">
+					<ImageCarousel imageFeaturedGroup={sampleImageFeaturedGroup} />
+				</div>
+			</Specimen>
+			<Specimen
+				bleed={true}
+				name="image-hero"
+				note="The header overlays from <code>sm</code> up and drops beneath below it."
+				source="components/image/image-hero.astro"
+			>
+				<ImageHero
+					alt="Taiwan Sugar Railway workshops"
+					imageFeaturedGroup={sampleImageFeaturedGroup}
+				>
+					<ContentHeader hasHeroImage={true}>
+						<Fragment slot="header-title">Taiwan Sugar Railway workshops</Fragment>
+						<Fragment slot="header-title-multilingual">
+							<TextMultilingual content={sampleTitleChinese} />
+						</Fragment>
+						<Fragment slot="header-subtitle">
+							<DividedItem>
+								<ContentCollectionLink collection="posts" />
+							</DividedItem>
+							<ContentDate dateCreated={sampleDate} />
+						</Fragment>
+					</ContentHeader>
+				</ImageHero>
+			</Specimen>
+		</>
+	) : (
+		<Specimen name="Images" source="components/image/">
+			<p class={captionClass}>{noMedia}</p>
+		</Specimen>
+	)}
+</Section>

@@ -3,9 +3,10 @@ import type { OpenGraphVariant } from '@spectralcodex/shared/open-graph';
 
 import { openGraphVariants } from '@spectralcodex/shared/open-graph';
 
-import type { SampleOpenGraphCard } from '#dev/inventory/inventory-fixtures.ts';
+import type { SampleOpenGraphCard } from '#dev/inventory/inventory-og-fixtures.ts';
 
-import { getSampleOpenGraphCardSrc } from '#dev/inventory/inventory-fixtures.ts';
+import { getSampleOpenGraphCardSrc } from '#dev/inventory/inventory-og-fixtures.ts';
+import { captionClass } from '#dev/inventory/inventory-utils.ts';
 
 interface Props {
 	card: SampleOpenGraphCard | undefined;
@@ -18,8 +19,6 @@ interface Props {
 const { card, class: className, label, missing, variant } = Astro.props;
 
 const { height, width } = openGraphVariants[variant];
-
-const captionClass = 'font-mono text-xs text-primary-500 dark:text-primary-400';
 ---
 
 <figure class={className}>

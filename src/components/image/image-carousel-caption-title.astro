@@ -1,0 +1,34 @@
+---
+import type { ImageFeaturedCaption } from '#lib/catalog/catalog-types.ts';
+
+import Anchor from '#components/parts/anchor.astro';
+import TextMultilingual from '#components/parts/text-multilingual.astro';
+
+interface Props extends Pick<ImageFeaturedCaption, 'title' | 'titleMultilingual'> {
+	url: string | undefined;
+	withTitle: boolean;
+}
+
+const { title, titleMultilingual, url, withTitle } = Astro.props;
+
+const TitleElement = url ? Anchor : 'span';
+---
+
+<TitleElement
+	{...(url ? { anchorColor: 'primary-bright', href: url } : {})}
+	class:list={[
+		'truncate font-medium sm:font-semibold',
+		withTitle
+			? 'max-w-image-caption sm:max-w-image-caption-narrow lg:max-w-image-caption'
+			: undefined,
+	]}
+>
+	{title}
+</TitleElement>
+{titleMultilingual ? (
+	<TextMultilingual
+		class:list={[withTitle ? 'block shrink-0 sm:hidden md:block' : undefined]}
+		content={titleMultilingual}
+		parenthesis={true}
+	/>
+) : undefined}

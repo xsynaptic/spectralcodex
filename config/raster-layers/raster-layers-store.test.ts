@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { createTileStore } from '#dev/raster-layers/raster-layers-store.ts';
+import { createTileStore } from '#config/raster-layers/raster-layers-store.ts';
 
 const fetchMock = vi.fn<(url: string, options: RequestInit) => Promise<Response>>();
 const onFailure = vi.fn<(message: string) => void>();

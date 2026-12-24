@@ -7,14 +7,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import pLimit from 'p-limit';
 
-import type { TileRegion } from '#dev/raster-layers/raster-layers-images.ts';
+import type { TileRegion } from '#config/raster-layers/raster-layers-images.ts';
 
 import {
 	blankTile,
 	enlargeRegion,
 	isBlank,
 	stackTiles,
-} from '#dev/raster-layers/raster-layers-images.ts';
+} from '#config/raster-layers/raster-layers-images.ts';
 
 interface TileAddress {
 	path: string;
@@ -76,6 +76,7 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 
 	async function requestTile(url: string, { isWanted, signal }: TileDemand) {
 		const { origin } = new URL(url);
+		let failure: unknown;
 
 		for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 			if (!isWanted() || isPaused(origin)) return;
@@ -83,13 +84,14 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 			try {
 				return await fetchTile(url, signal);
 			} catch (error) {
-				if (!isWanted()) return;
-				if (attempt < maxAttempts) continue;
-
-				pausedUntil.set(origin, Date.now() + rasterRetryDelayMs);
-				onFailure(`${url}: ${error instanceof Error ? error.message : String(error)}`);
+				failure = error;
 			}
 		}
+
+		if (!isWanted()) return;
+
+		pausedUntil.set(origin, Date.now() + rasterRetryDelayMs);
+		onFailure(`${url}: ${failure instanceof Error ? failure.message : String(failure)}`);
 
 		return;
 	}

@@ -1,0 +1,78 @@
+---
+import AuthorCard from '#components/parts/author-card.astro';
+import CardFrame from '#components/parts/card-frame.astro';
+import Grid from '#components/parts/grid.astro';
+import NoticeBox from '#components/parts/notice-box.astro';
+import PaginationCounter from '#components/parts/pagination-counter.astro';
+import PaginationSelect from '#components/parts/pagination-select.astro';
+import { NoticeBoxSeverityEnum } from '#components/types.ts';
+import {
+	createSamplePage,
+	getSampleCatalogItems,
+	sampleChronologyYears,
+} from '#dev/inventory/inventory-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+import { getChronologyYearPagination } from '#lib/collections/chronology/chronology-queries.ts';
+import { getPagination } from '#lib/utils/pagination.ts';
+
+const sampleItems = await getSampleCatalogItems();
+const samplePageFirst = createSamplePage({ currentPage: 1, items: sampleItems, lastPage: 1 });
+const samplePageMiddle = createSamplePage({ currentPage: 3, items: sampleItems, lastPage: 12 });
+
+const noticeSeverities = Object.values(NoticeBoxSeverityEnum);
+---
+
+<Section title="Parts">
+	<Specimen name="notice-box" source="components/parts/notice-box.astro">
+		<div class="flex flex-col gap-3">
+			{noticeSeverities.map((severity) => (
+				<NoticeBox severity={severity}>
+					The <code>{severity}</code> severity, carrying a sentence long enough to wrap on a narrow
+					viewport and show how the body column holds beside the icon.
+				</NoticeBox>
+			))}
+		</div>
+	</Specimen>
+	<Specimen
+		name="card-frame / grid"
+		note="One column, two from <code>md</code>; renders nothing when the slot is empty."
+		source="components/parts/"
+	>
+		<Grid>
+			<CardFrame>
+				<div class="text-sm">A framed panel</div>
+			</CardFrame>
+			<CardFrame>
+				<div class="text-sm">A second panel, to show the grid gap</div>
+			</CardFrame>
+		</Grid>
+	</Specimen>
+	<Specimen name="author-card" source="components/parts/author-card.astro">
+		<AuthorCard />
+	</Specimen>
+	<Specimen
+		name="pagination-counter"
+		note="Hides itself on the first page: 1 of 1, then 3 of 12."
+		source="components/parts/pagination-counter.astro"
+	>
+		<div class="flex flex-col gap-2 text-sm">
+			<PaginationCounter page={samplePageFirst} />
+			<PaginationCounter page={samplePageMiddle} />
+		</div>
+	</Specimen>
+	<Specimen
+		name="pagination-select"
+		note="Pages 1 of 1 (renders nothing) and 3 of 12, then years without and with a current year."
+		source="components/parts/pagination-select.astro"
+	>
+		<div class="flex flex-col gap-4">
+			<PaginationSelect pagination={getPagination(samplePageFirst)} />
+			<PaginationSelect pagination={getPagination(samplePageMiddle)} />
+			<PaginationSelect pagination={getChronologyYearPagination(sampleChronologyYears)} />
+			<PaginationSelect
+				pagination={getChronologyYearPagination(sampleChronologyYears, sampleChronologyYears.at(2))}
+			/>
+		</div>
+	</Specimen>
+</Section>

@@ -9,7 +9,6 @@ export function getUrlPathIndexing(pathname: string) {
 		return { follow: false, index: false };
 	}
 
-	// Paginated routes repeat content already indexed at page one
 	if (/\/\d+$/.test(normalized)) return { follow: true, index: false };
 
 	return { follow: true, index: true };

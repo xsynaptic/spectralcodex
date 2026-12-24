@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-import Prose from '#components/parts/prose.astro';
+import ContentSectionHeader from '#components/content/content-section-header.astro';
 import { renderSlot } from '#lib/utils/astro.ts';
 
 interface Props extends HTMLAttributes<'div'> {
@@ -36,36 +36,13 @@ const children = await renderSlot(Astro.slots, 'default');
 		{...props}
 	>
 		{title || subtitle || description ? (
-			<header
-				class:list={[description ? undefined : 'mb-2', fillViewport ? 'px-4 sm:px-0' : undefined]}
-			>
-				{title ? (
-					<h2
-						class:list={[
-							'mb-1 font-semibold',
-							'text-primary-700 dark:text-primary-200',
-							titleLarge ? 'text-xl md:text-2xl' : 'text-xs uppercase md:text-sm',
-						]}
-					>
-						<Fragment set:html={title} />
-					</h2>
-				) : undefined}
-				{subtitle ? (
-					<p
-						class:list={[
-							'mb-1 text-xs font-medium md:text-sm',
-							'text-primary-400 dark:text-primary-600',
-						]}
-					>
-						<Fragment set:html={subtitle} />
-					</p>
-				) : undefined}
-				{description ? (
-					<Prose class:list={['mb-4']}>
-						<Fragment set:html={description} />
-					</Prose>
-				) : undefined}
-			</header>
+			<ContentSectionHeader
+				description={description}
+				fillViewport={fillViewport}
+				subtitle={subtitle}
+				title={title}
+				titleLarge={titleLarge}
+			/>
 		) : undefined}
 		<Fragment set:html={children} />
 	</div>

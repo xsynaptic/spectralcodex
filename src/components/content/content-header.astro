@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-import { stripTags } from '@xsynaptic/unified-tools';
-
+import ContentHeaderMultilingual from '#components/content/content-header-multilingual.astro';
+import ContentHeaderSubtitle from '#components/content/content-header-subtitle.astro';
 import TextWash from '#components/parts/text-wash.astro';
 import { renderSlot } from '#lib/utils/astro.ts';
 
@@ -16,11 +16,6 @@ const title = await renderSlot(Astro.slots, 'header-title');
 const titleMultilingual = await renderSlot(Astro.slots, 'header-title-multilingual');
 const subtitle = await renderSlot(Astro.slots, 'header-subtitle');
 const caption = await renderSlot(Astro.slots, 'header-caption');
-
-const titleMultilingualText = titleMultilingual ? stripTags(titleMultilingual).trim() : undefined;
-const titleMultilingualMeta = titleMultilingualText
-	? { 'data-pagefind-meta': `title_ml:${titleMultilingualText}` }
-	: undefined;
 
 const skipLinkTarget = hasHeroImage ? { id: 'main-content', tabindex: -1 } : undefined;
 const sheetStart = hasHeroImage ? undefined : { 'data-atlas-sheet-start': '' };
@@ -40,21 +35,11 @@ const subtitleCaption = hasHeroImage ? undefined : caption;
 	{...props}
 >
 	{titleMultilingual ? (
-		<TextWash
-			as="div"
-			class:list={[
-				'title-ml -ml-0.5 pb-1 text-base leading-snug font-medium',
-				hasHeroImage
-					? 'text-lg sm:-mb-1 sm:drop-shadow-xs md:text-xl lg:text-2xl'
-					: 'text-lg md:text-xl lg:text-2xl',
-			]}
-			washColor={hasHeroImage ? 'accent-featured' : 'accent'}
-			{...titleMultilingualMeta}
+		<ContentHeaderMultilingual
+			hasHeroImage={hasHeroImage}
+			titleMultilingual={titleMultilingual}
 			{...sheetStart}
-			data-pagefind-ignore={true}
-		>
-			<Fragment set:html={titleMultilingual} />
-		</TextWash>
+		/>
 	) : undefined}
 	<div
 		class:list={[
@@ -84,25 +69,10 @@ const subtitleCaption = hasHeroImage ? undefined : caption;
 		) : undefined}
 	</div>
 	{subtitle || subtitleCaption ? (
-		<div
-			class:list={[
-				'items-start gap-1 pb-2 text-sm sm:flex sm:flex-wrap',
-				hasHeroImage
-					? 'divided-hero text-primary-500 sm:text-primary-300 dark:text-primary-400 dark:sm:text-primary-300'
-					: 'text-primary-500 dark:text-primary-400',
-			]}
-			data-pagefind-ignore
-		>
-			{subtitle ? (
-				<div class="contents">
-					<Fragment set:html={subtitle} />
-				</div>
-			) : undefined}
-			{subtitleCaption ? (
-				<div class="flex flex-1 flex-nowrap items-end justify-end gap-1">
-					<Fragment set:html={subtitleCaption} />
-				</div>
-			) : undefined}
-		</div>
+		<ContentHeaderSubtitle
+			caption={subtitleCaption}
+			hasHeroImage={hasHeroImage}
+			subtitle={subtitle}
+		/>
 	) : undefined}
 </div>

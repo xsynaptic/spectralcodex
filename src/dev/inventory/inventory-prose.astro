@@ -1,0 +1,46 @@
+---
+import Prose from '#components/parts/prose.astro';
+import { sampleUrl } from '#dev/inventory/inventory-fixtures.ts';
+import ProseSample from '#dev/inventory/inventory-prose-sample.mdx';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+---
+
+<Section title="Prose">
+	<Specimen
+		bleed={true}
+		name="prose (default)"
+		note="Rendered from MDX through the real pipeline; the reading bar tracks this block."
+		source="components/parts/prose.astro"
+	>
+		<Prose class="content-column" data-reading-frame={true}>
+			<ProseSample />
+		</Prose>
+	</Specimen>
+	<Specimen
+		name="prose (showCompact)"
+		note="Descriptions, card summaries, Series blurbs."
+		source="components/parts/prose.astro"
+	>
+		<Prose showCompact={true}>
+			<p>
+				A Description renders inline markdown only: <em>emphasis</em>, <strong>strong</strong>, and
+				a <a href={sampleUrl}>link</a>. Block content is stripped before it reaches here.
+			</p>
+		</Prose>
+	</Specimen>
+	<Specimen
+		bleed={true}
+		name="prose (showBlocks)"
+		note="Direct children sit in <code>content-column</code>; <code>prose-breakout</code> breaks the measure."
+		source="components/parts/prose.astro"
+	>
+		<Prose showBlocks={true}>
+			<p>A paragraph inside a blocked prose surface, held to the measure.</p>
+			<div class="prose-breakout rounded-xs bg-accent-100 py-3 text-center text-sm dark:bg-accent-900">
+				A child marked <code>prose-breakout</code>, reaching past it
+			</div>
+			<p>And the text picks the measure back up on the far side.</p>
+		</Prose>
+	</Specimen>
+</Section>

@@ -1,13 +1,6 @@
-import type {
-	OpenGraphCardInput,
-	OpenGraphVariant,
-	PageOpenGraphCard,
-} from '@spectralcodex/shared/open-graph';
 import type { Page } from 'astro';
 
-import { probeLuminanceTop } from '@spectralcodex/scripts/og-image';
 import { ImageSizeEnum } from '@spectralcodex/shared/images';
-import path from 'node:path';
 
 import type { WebmentionReply } from '#components/webmentions/webmentions-data.ts';
 import type { CatalogItem, ImageFeaturedWithCaption } from '#lib/catalog/catalog-types.ts';
@@ -20,11 +13,9 @@ import type { ImageComponentProps, ImagePlaceholderProps } from '#lib/image/imag
 import type { DateRecordedEntry } from '#lib/utils/date.ts';
 
 import { getShareDialogDataFunction } from '#components/share/share-dialog-data.ts';
-import { getCatalog } from '#lib/catalog/catalog-data.ts';
 import { getImagesCollection, getImageSource } from '#lib/collections/images/images-data.ts';
 import { getLocationsCollection } from '#lib/collections/locations/locations-data.ts';
 import { getLocationsNearbyList } from '#lib/collections/locations/locations-queries.ts';
-import { getPostsCollection } from '#lib/collections/posts/posts-data.ts';
 import { getRegionsCollection } from '#lib/collections/regions/regions-data.ts';
 import { getResourcesCollection } from '#lib/collections/resources/resources-data.ts';
 import { getThemesCollection } from '#lib/collections/themes/themes-data.ts';
@@ -34,7 +25,6 @@ import { ImageLayoutEnum } from '#lib/image/image-types.ts';
 import { createMapDataFunction } from '#lib/map/map-data.ts';
 import { getLocationsMapRule } from '#lib/map/map-locations.ts';
 import { getDayKey } from '#lib/utils/date.ts';
-import { createEntryCardFunction, getAtlasCard, getHomepageCard } from '#lib/utils/seo-cards.ts';
 import { sanitizeImageAltAttribute } from '#lib/utils/text.ts';
 
 export const sampleUrl = '/inventory/';
@@ -127,7 +117,7 @@ function getSampleUrl(fragment: string) {
 	return `${sampleUrl}#${fragment}`;
 }
 
-export function createSampleImageProps(entry: ComputedEntry<'images'>) {
+function createSampleImageProps(entry: ComputedEntry<'images'>) {
 	return {
 		imageProps: {
 			alt: sanitizeImageAltAttribute(entry.data.title),
@@ -138,6 +128,13 @@ export function createSampleImageProps(entry: ComputedEntry<'images'>) {
 		} satisfies ImageComponentProps,
 		placeholderProps: { imageId: entry.id } satisfies ImagePlaceholderProps,
 	};
+}
+
+export async function getSampleImage() {
+	const { landscape } = await getSampleImages();
+	const [entry] = landscape;
+
+	return entry ? { entry, ...createSampleImageProps(entry) } : undefined;
 }
 
 export async function createSampleMapData() {
@@ -243,12 +240,11 @@ export const sampleCitationMultilingual = {
 	title: '《嘉南平原糖業鐵道》',
 } satisfies Citation;
 
-interface SampleCatalogOptions {
-	imageIds: Array<string>;
-	regionId: string | undefined;
-}
+export async function getSampleCatalogItems() {
+	const [images, regions] = await Promise.all([getSampleImages(), getSampleRegions()]);
+	const imageIds = images.landscape.map((entry) => entry.id);
+	const regionId = regions.deepest?.id;
 
-export function createSampleCatalogItems({ imageIds, regionId }: SampleCatalogOptions) {
 	return [
 		createCatalogItem({
 			collection: 'locations',
@@ -380,16 +376,6 @@ export const sampleChronologyYears = ['2019', '2021', '2023', '2024', '2025', '2
 
 export const sampleChronologyMonths = ['02', '05', '09', '11'];
 
-interface OpenGraphSample {
-	imagePath: string;
-	input: OpenGraphCardInput;
-	isBlurred: boolean;
-}
-
-export interface SampleOpenGraphCard extends OpenGraphSample {
-	key: string;
-}
-
 export function createSampleActivityValues(year: string) {
 	const values: Record<string, number> = {};
 	const yearNumber = Number(year);
@@ -422,33 +408,6 @@ export function createSampleDailyData(values: Record<string, number>) {
 	return dailyData;
 }
 
-const openGraphLuminanceSampleCount = 24;
-
-const openGraphTitleSamples = [
-	{
-		key: 'title-long',
-		title:
-			'Former Taiwan Sugar Corporation Narrow-Gauge Locomotive Workshops and Cane Loading Sidings at Huwei',
-		titleZh: '臺灣糖業股份有限公司虎尾糖廠輕便鐵道機車工場與甘蔗裝載側線',
-	},
-	{
-		key: 'title-zh',
-		title: 'Taiwan Sugar Railway',
-		titleZh: sampleTitleChinese.value,
-	},
-	{
-		key: 'title-ja',
-		title: 'Monopoly Bureau of the Government-General of Taiwan',
-		// Shinjitai, because Zen Antique has no glyphs for the traditional forms
-		titleJa: '台湾総督府専売局',
-	},
-	{
-		key: 'title-th',
-		title: 'Bangkok Railway Station',
-		titleTh: sampleTitleThai.value,
-	},
-];
-
 function getSampleShareEntry(entries: Array<ComputedEntry<'locations'>>) {
 	const withImages = entries.filter((entry) => entry.data.imageFeatured !== undefined);
 
@@ -458,112 +417,6 @@ function getSampleShareEntry(entries: Array<ComputedEntry<'locations'>>) {
 				Array.isArray(candidate.data.imageFeatured) && candidate.data.imageFeatured.length > 1,
 		) ?? withImages[0]
 	);
-}
-
-export function getSampleOpenGraphCardSrc(variant: OpenGraphVariant, key: string) {
-	return `/inventory/og/${variant}/${key}.jpg`;
-}
-
-async function createSampleOpenGraphCards() {
-	const [posts, locations, images, sampleImages, getEntryCard, catalog] = await Promise.all([
-		getPostsCollection(),
-		getLocationsCollection(),
-		getImagesCollection(),
-		getSampleImages(),
-		createEntryCardFunction(),
-		getCatalog(),
-	]);
-
-	function toSample(card: PageOpenGraphCard): Array<OpenGraphSample> {
-		const image = images.entriesMap.get(card.image.id);
-
-		return image
-			? [
-					{
-						imagePath: path.resolve(image.data.path),
-						input: card.input,
-						isBlurred: card.image.isBlurred,
-					},
-				]
-			: [];
-	}
-
-	const candidates = [...posts.entries, ...locations.entries].flatMap((entry) =>
-		toSample(getEntryCard(entry)),
-	);
-
-	const groundCandidates = candidates.filter(
-		({ input, isBlurred }) => !isBlurred && !('titleZh' in input && input.titleZh),
-	);
-
-	const ranked = await Promise.all(
-		groundCandidates.slice(0, openGraphLuminanceSampleCount).map(async (candidate) => ({
-			candidate,
-			luminance: await probeLuminanceTop(candidate.imagePath),
-		})),
-	);
-
-	ranked.sort((first, second) => second.luminance - first.luminance);
-
-	const groundBright = ranked[0]?.candidate;
-	const groundDark = ranked.at(-1)?.candidate;
-
-	const titleImage = sampleImages.landscape[0];
-
-	const titleCards = titleImage
-		? openGraphTitleSamples.map(({ key, ...input }) => ({
-				imagePath: path.resolve(titleImage.data.path),
-				input,
-				isBlurred: false,
-				key,
-			}))
-		: [];
-
-	const [homepage] = toSample(getHomepageCard());
-	const [atlas] = toSample(
-		getAtlasCard({ locationCount: catalog.byCollection('locations').length }),
-	);
-
-	return [
-		...toOpenGraphCard('ground-dark', groundDark),
-		...toOpenGraphCard('ground-bright', groundBright),
-		...titleCards,
-		...toOpenGraphCard(
-			'image-fallback',
-			candidates.find(({ isBlurred }) => isBlurred),
-		),
-		...toOpenGraphCard('homepage', homepage),
-		...toTemplateGround('homepage-bright', homepage, groundBright),
-		...toTemplateGround('homepage-dark', homepage, groundDark),
-		...toOpenGraphCard('atlas', atlas),
-		...toTemplateGround('atlas-bright', atlas, groundBright),
-		...toTemplateGround('atlas-dark', atlas, groundDark),
-	];
-}
-
-function toTemplateGround(
-	key: string,
-	card: OpenGraphSample | undefined,
-	ground: OpenGraphSample | undefined,
-): Array<SampleOpenGraphCard> {
-	return card && ground ? [{ ...ground, input: card.input, key }] : [];
-}
-
-function toOpenGraphCard(
-	key: string,
-	card: OpenGraphSample | undefined,
-): Array<SampleOpenGraphCard> {
-	return card ? [{ key, ...card }] : [];
-}
-
-let sampleOpenGraphCards: Promise<Array<SampleOpenGraphCard>> | undefined;
-
-export function getSampleOpenGraphCards() {
-	if (!sampleOpenGraphCards) {
-		sampleOpenGraphCards = createSampleOpenGraphCards();
-	}
-
-	return sampleOpenGraphCards;
 }
 
 export { locationStatusOrder as sampleStatuses } from '@spectralcodex/shared/map';

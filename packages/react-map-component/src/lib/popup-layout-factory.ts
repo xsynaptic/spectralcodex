@@ -5,8 +5,6 @@ import { LngLat } from 'maplibre-gl';
 const popupNarrowContainerPx = 640;
 const popupContainerShare = 0.8;
 
-export const popupEasePaddingPx = 180;
-
 export function getPopupLayout(containerWidth: number) {
 	const isNarrow = containerWidth < popupNarrowContainerPx;
 

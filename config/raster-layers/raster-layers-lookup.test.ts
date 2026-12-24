@@ -2,7 +2,7 @@ import type { RasterLayerDefinition } from '@spectralcodex/shared/schemas';
 
 import { expect, test } from 'vitest';
 
-import { findTiles, getLayersInView } from '#dev/raster-layers/raster-layers-lookup.ts';
+import { findTiles, getLayersInView } from '#config/raster-layers/raster-layers-lookup.ts';
 
 const survey: RasterLayerDefinition = {
 	areas: [

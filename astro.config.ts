@@ -29,12 +29,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 
-import { mdxComponentFiles } from '#constants.ts';
-import devDataLayers from '#dev/data-layers/data-layers-integration.ts';
-import devInventory from '#dev/inventory/inventory-integration.ts';
-import devRasterLayers from '#dev/raster-layers/raster-layers-integration.ts';
-import atlas from '#lib/atlas/atlas-integration.ts';
-import { getUrlPathIndexing } from '#lib/utils/seo-indexing.ts';
+import atlas from './config/atlas-integration.ts';
+import { cssTarget } from './config/css-target.ts';
+import devDataLayers from './config/data-layers-integration.ts';
+import devInventory from './config/inventory-integration.ts';
+import { mdxComponentFiles } from './config/mdx-components.ts';
+import devRasterLayers from './config/raster-layers/raster-layers-integration.ts';
+import { getUrlPathIndexing } from './config/seo-indexing.ts';
 
 const imageBaseUrlDefault = '/_img';
 
@@ -249,6 +250,7 @@ export default defineConfig({
 		build: {
 			// Inlines only the smallest client scripts; anything larger stays a separate file for cache granularity
 			assetsInlineLimit: 1024,
+			cssTarget,
 			rolldownOptions: {
 				output: {
 					chunkFileNames: 'js/c-[hash].js',

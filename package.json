@@ -51,6 +51,7 @@
 	"type": "module",
 	"license": "MIT",
 	"imports": {
+		"#config/*": "./config/*",
 		"#e2e/*": "./verify/e2e/*",
 		"#*": "./src/*"
 	},
@@ -70,6 +71,7 @@
 		"@fast-check/vitest": "^0.6.2",
 		"@pagefind/component-ui": "^1.6.0",
 		"@playwright/test": "^1.66.1",
+		"@size-limit/file": "^14.3.0",
 		"@spectralcodex/map-codec": "workspace:*",
 		"@spectralcodex/react-map-component": "workspace:*",
 		"@spectralcodex/scripts": "workspace:*",
@@ -102,7 +104,7 @@
 		"@xsynaptic/satteri-img-group": "^2.0.2",
 		"@xsynaptic/satteri-trailing-slash": "^0.2.3",
 		"@xsynaptic/satteri-wrap-cjk": "^0.3.1",
-		"@xsynaptic/share-kit": "^0.10.0",
+		"@xsynaptic/share-kit": "^0.11.0",
 		"@xsynaptic/stylelint-config": "^2.0.1",
 		"@xsynaptic/unified-tools": "^5.1.7",
 		"@xsynaptic/web-components": "^0.2.0",
@@ -132,6 +134,7 @@
 		"remeda": "^2.62.4",
 		"satteri": "^0.11.7",
 		"sharp": "0.35.6",
+		"size-limit": "^14.3.0",
 		"stylelint": "^18.2.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { getUrlPathIndexing } from '#lib/utils/seo-indexing.ts';
+import { getUrlPathIndexing } from '#config/seo-indexing.ts';
 
 describe('getUrlPathIndexing', () => {
 	test('indexes and follows an ordinary content path', () => {

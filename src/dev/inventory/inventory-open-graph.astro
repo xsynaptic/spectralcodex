@@ -1,0 +1,109 @@
+---
+import OpenGraphCard from '#dev/inventory/inventory-og-card.astro';
+import { getSampleOpenGraphCards } from '#dev/inventory/inventory-og-fixtures.ts';
+import Section from '#dev/inventory/inventory-section.astro';
+import Specimen from '#dev/inventory/inventory-specimen.astro';
+
+const sampleOpenGraphCards = await getSampleOpenGraphCards();
+
+const noMedia = 'The Images collection is empty, so nothing here can resolve a photograph.';
+
+const noOpenGraphEntry = 'No Entry resolves an image, so there is no ground to draw on.';
+
+const noFallbackImage = 'No Entry falls back to a stand-in image.';
+
+const openGraphSource = 'packages/scripts/src/og-image/templates';
+
+const openGraphTallCards = [
+	{ key: 'ground-dark', label: 'dark ground', missing: noOpenGraphEntry },
+	{ key: 'title-long', label: 'long title', missing: noMedia },
+	{ key: 'title-th', label: 'Thai title', missing: noMedia },
+	{ key: 'image-fallback', label: 'fallback image', missing: noFallbackImage },
+] as const;
+
+const openGraphSpecimens = [
+	{
+		cards: [
+			{ key: 'ground-dark', label: 'dark ground', missing: noOpenGraphEntry },
+			{ key: 'ground-bright', label: 'bright ground', missing: noOpenGraphEntry },
+			{ key: 'title-long', label: 'long title', missing: noMedia },
+			{ key: 'title-zh', label: 'Chinese title', missing: noMedia },
+			{ key: 'title-ja', label: 'Japanese title', missing: noMedia },
+			{ key: 'title-th', label: 'Thai title', missing: noMedia },
+			{ key: 'image-fallback', label: 'fallback image', missing: noFallbackImage },
+		],
+		name: 'og-image',
+		note: 'Entries, Chronology and most index pages.',
+		source: 'standard.tsx',
+		variant: 'landscape',
+	},
+	{
+		cards: openGraphTallCards,
+		name: 'og-image portrait',
+		note: 'A 4:5 card for feed posts, offered in the share dialog. Never used as the <code>og:image</code>.',
+		source: 'standard-portrait.tsx',
+		variant: 'portrait',
+	},
+	{
+		cards: openGraphTallCards,
+		name: 'og-image story',
+		note: 'A 9:16 card for Stories, offered in the share dialog. Never used as the <code>og:image</code>.',
+		source: 'standard-story.tsx',
+		variant: 'story',
+	},
+	{
+		cards: [
+			{ key: 'homepage', label: 'fixed photo', missing: noMedia },
+			{ key: 'homepage-bright', label: 'bright ground', missing: noOpenGraphEntry },
+			{ key: 'homepage-dark', label: 'dark ground', missing: noOpenGraphEntry },
+		],
+		name: 'og-image (homepage)',
+		note: 'Wordmark and site description.',
+		source: 'homepage.tsx',
+		variant: 'landscape',
+	},
+	{
+		cards: [
+			{ key: 'atlas', label: 'fixed photo', missing: noMedia },
+			{ key: 'atlas-bright', label: 'bright ground', missing: noOpenGraphEntry },
+			{ key: 'atlas-dark', label: 'dark ground', missing: noOpenGraphEntry },
+		],
+		name: 'og-image (Atlas)',
+		note: 'Bilingual title and the rounded Location count.',
+		source: 'atlas.tsx',
+		variant: 'landscape',
+	},
+] as const;
+
+const openGraphGrid = {
+	landscape: { card: undefined, grid: 'grid gap-4 sm:grid-cols-2' },
+	portrait: { card: 'w-68 max-w-full', grid: 'flex flex-wrap gap-4' },
+	story: { card: 'w-68 max-w-full', grid: 'flex flex-wrap gap-4' },
+} as const;
+---
+
+<Section note="The batch script's card templates, rendered on demand." title="Open Graph">
+	{openGraphSpecimens.map(({ cards, name, note, source, variant }) => {
+		const [lead, ...rest] = cards.map((item) => ({
+			...item,
+			card: sampleOpenGraphCards.find((sample) => sample.key === item.key),
+		}));
+
+		return (
+			<Specimen name={name} note={note} source={`${openGraphSource}/${source}`}>
+				{lead ? (
+					<OpenGraphCard
+						{...lead}
+						class={variant === 'landscape' ? undefined : 'max-w-xs'}
+						variant={variant}
+					/>
+				) : undefined}
+				<div class:list={['mt-6', openGraphGrid[variant].grid]}>
+					{rest.map((item) => (
+						<OpenGraphCard {...item} class={openGraphGrid[variant].card} variant={variant} />
+					))}
+				</div>
+			</Specimen>
+		);
+	})}
+</Section>

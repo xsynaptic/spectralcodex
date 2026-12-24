@@ -1,0 +1,18 @@
+---
+interface Props {
+	title: string;
+	titleLarge: boolean | undefined;
+}
+
+const { title, titleLarge } = Astro.props;
+---
+
+<h2
+	class:list={[
+		'mb-1 font-semibold',
+		'text-primary-700 dark:text-primary-200',
+		titleLarge ? 'text-xl md:text-2xl' : 'text-xs uppercase md:text-sm',
+	]}
+>
+	<Fragment set:html={title} />
+</h2>
