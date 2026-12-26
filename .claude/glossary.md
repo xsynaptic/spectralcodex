@@ -20,7 +20,7 @@ This file is a glossary of terms commonly used in this project.
 
 **Primary Region**: The single Region used to file an Entry when it references several; the nearest common ancestor of them all. _Avoid_: main region, default region.
 
-**Theme**: A subject-matter grouping (an era, an industry, a building typology) that cuts across Regions. Themes can nest inside other Themes, but unlike Regions their membership does not inherit: an Entry belongs only to the Themes it names, never to their parents. _Avoid_: tag, topic, category (Category means something else here).
+**Theme**: A subject-matter grouping (an era, an industry, a building typology) that cuts across Regions. Themes can nest inside other Themes, but unlike Regions their membership does not inherit: an Entry belongs only to the Themes it names, never to their parents. A Location also belongs to every Theme that any of its Points names. _Avoid_: tag, topic, category (Category means something else here).
 
 **Series**: An ordered, hand-curated sequence of Entries, mixing collections. Unlike a Theme it is a deliberate reading order, not a classification. _Avoid_: collection, playlist, set.
 
@@ -60,7 +60,7 @@ Every scale below runs 1 to 5. They measure different things and are not interch
 
 **Geometry**: The shape describing where a Location is: a point, a set of points, a line, or an area. _Avoid_: coordinates, geodata, position.
 
-**Point**: One entry in a Location's Geometry. A Point carries its own coordinates and a title, required and unique within the Location when it has several, and may carry its own description, Category, Status, Heritage, Precision, and Featured Image, each falling back to the Location's when absent. Most Locations have one; a temple complex or a chain of stations along a rail line has several. _Avoid_: sub-location, sub-geometry, marker, node.
+**Point**: One entry in a Location's Geometry. A Point carries its own coordinates and a title, required and unique within the Location when it has several, and may carry its own description, Category, Status, Heritage, Precision, and Featured Image, each falling back to the Location's when absent. It may also name Themes of its own, which add to the Location's rather than replacing them. Most Locations have one; a temple complex or a chain of stations along a rail line has several. _Avoid_: sub-location, sub-geometry, marker, node.
 
 **Division**: An external administrative polygon that a Region borrows, both to draw its visible edges and to check that Locations filed under it actually fall inside it. A Region is editorial and holds content; a Division is external, administrative, and holds only a shape. _Avoid_: boundary, border, admin region, region.
 
@@ -88,7 +88,7 @@ Map Scope, Map Filter, Map Target and Map View keep the prefix everywhere outsid
 
 **Map Features**: The Features a map holds, selected from the Map Directory. The rule is fixed at build time; the browser applies it to the fetched Map Directory and never changes it.
 
-**Map Scope**: The set of Features the Atlas map is currently limited to, named after the Entry that set it. A Region, Theme, Series or Post sets the Map Scope when it opens in the Pane; a Location inside it keeps it; a Location outside it clears it. The user can switch it off to see every Feature, then back on, without clearing it; while it is off, a Location outside it leaves it held for the user to switch back on. A map has at most one, and while it is on, Features outside it are not displayed, apart from the Map Targets of the page being read. In map search, a Scope row is a result that sets a Map Scope rather than opening a Location. _Avoid_: page features, highlight, selection, filter (a Map Filter is set by the user, a Map Scope by a page).
+**Map Scope**: The set of Features the Atlas map is currently limited to, named after the Entry that set it. A Region, Theme, Series or Post sets the Map Scope when it opens in the Pane; a Location inside it keeps it; a Location outside it clears it. A Location is inside when any of its Points is. The user can switch it off to see every Feature, then back on, without clearing it; while it is off, a Location outside it leaves it held for the user to switch back on. A map has at most one, and while it is on, Features outside it are not displayed, apart from the Map Targets of the page being read. In map search, a Scope row is a result that sets a Map Scope rather than opening a Location. _Avoid_: page features, highlight, selection, filter (a Map Filter is set by the user, a Map Scope by a page).
 
 **Map Filter**: A map control the user sets to limit which Features the map displays, by Status, Rating, or Objective. Only the user sets a Map Filter; a page never does. _Avoid_: scope, facet.
 

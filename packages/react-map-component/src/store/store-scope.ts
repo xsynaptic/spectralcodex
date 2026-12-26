@@ -4,7 +4,7 @@ import { createRuleTest, selectMapRows } from '@spectralcodex/map-codec';
 
 import type { MapFeaturesRule, MapScope, MapStoreView } from '#lib/types.ts';
 
-function isEveryTargetInRule(
+function isAnyTargetInRule(
 	items: ReadonlyArray<MapSourceItem>,
 	targetIds: ReadonlyArray<string>,
 	rule: MapFeaturesRule,
@@ -12,11 +12,7 @@ function isEveryTargetInRule(
 	const isInRule = createRuleTest(rule);
 	const targets = selectMapRows(items, { ids: [...targetIds], type: 'ids' });
 
-	return (
-		targetIds.length > 0 &&
-		targets.length === targetIds.length &&
-		targets.every(({ properties }) => isInRule(properties))
-	);
+	return targets.some(({ properties }) => isInRule(properties));
 }
 
 export interface MapScopeState {
@@ -36,7 +32,7 @@ export function resolveMapScope(
 	}
 
 	const isKept = pendingTargetIds.every((targetIds) =>
-		isEveryTargetInRule(items, targetIds, scope.rule),
+		isAnyTargetInRule(items, targetIds, scope.rule),
 	);
 
 	return {

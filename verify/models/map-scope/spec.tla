@@ -41,7 +41,7 @@ TypeOK ==
     /\ want \in [scope: Scopes \cup {"none"}, enabled: BOOLEAN]
     /\ awake \in BOOLEAN
 
-\* isEveryTargetInRule
+\* isAnyTargetInRule
 KeepsTheScope(p, s) == Inside(p, s)
 
 \* reduceMapScope's guard

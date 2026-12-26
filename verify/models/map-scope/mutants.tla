@@ -16,7 +16,7 @@ ResolveForgetsTheEarlier(st) ==
                               THEN st.scope ELSE "none",
                     !.pending = {}]
 
-\* reduceMapScope without isEveryTargetInRule
+\* reduceMapScope without isAnyTargetInRule
 EveryLocationKeepsTheScope(p, s) == TRUE
 
 \* reduceMapScope without its isScopeEnabled check

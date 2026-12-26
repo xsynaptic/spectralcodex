@@ -23,6 +23,7 @@ import * as R from 'remeda';
 
 import type { Catalog } from '#lib/catalog/catalog-factory.ts';
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
+import type { LocationPoint } from '#lib/collections/locations/locations-data.ts';
 import type { MapBbox } from '#lib/map/map-bounds.ts';
 
 import { atlasRegionId, mapBacklinkDistanceLimitKm } from '#constants.ts';
@@ -60,6 +61,11 @@ interface MapDatasetContext {
 	themeIndexById: ReadonlyMap<string, number>;
 }
 
+interface FeatureLocation {
+	location: ComputedEntry<'locations'>;
+	point: LocationPoint | undefined;
+}
+
 interface MapDirectoryData {
 	atlasRows: Array<MapSourceItem>;
 	atlasRule: MapFeaturesRule;
@@ -74,12 +80,14 @@ interface MapDirectoryData {
 // No hidden-location filtering needed: only ids present in the (already filtered) source data are looked up
 function buildLocationByFeatureId(
 	locations: Array<ComputedEntry<'locations'>>,
-): Map<string, ComputedEntry<'locations'>> {
-	const locationByFeatureId = new Map<string, ComputedEntry<'locations'>>();
+): Map<string, FeatureLocation> {
+	const locationByFeatureId = new Map<string, FeatureLocation>();
 
-	for (const entry of locations) {
-		for (const featureId of getLocationFeatureIds(entry)) {
-			locationByFeatureId.set(featureId, entry);
+	for (const location of locations) {
+		const points = [location.data.geometry].flat();
+
+		for (const [index, featureId] of getLocationFeatureIds(location).entries()) {
+			locationByFeatureId.set(featureId, { location, point: points[index] });
 		}
 	}
 
@@ -111,6 +119,23 @@ function getMembershipIndices(
 	);
 }
 
+function getMemberships(
+	featureLocation: FeatureLocation | undefined,
+	{ ordinalById, themeIndexById }: Pick<MapDatasetContext, 'ordinalById' | 'themeIndexById'>,
+) {
+	if (!featureLocation) return {};
+
+	const { location, point } = featureLocation;
+	const themes = point?.themes ?? location.data.themes ?? [];
+	const regionOrdinals = getMembershipIndices(location.data.regions, ordinalById);
+	const themeIndices = getMembershipIndices(themes, themeIndexById);
+
+	return {
+		...(regionOrdinals.length > 0 ? { regionOrdinals } : {}),
+		...(themeIndices.length > 0 ? { themeIndices } : {}),
+	};
+}
+
 function assertDerivedUrl({ properties: { id, url } }: MapSourceItem) {
 	const derivedUrl = getMapRowUrl(id);
 
@@ -138,21 +163,14 @@ function buildMapDataset(
 
 	const enrichedSourceData = sourceData.map((sourceItem) => {
 		const id = sourceItem.properties.id;
-		const location = locationByFeatureId.get(id);
 
 		assertDerivedUrl(sourceItem);
-
-		const regionOrdinals = location ? getMembershipIndices(location.data.regions, ordinalById) : [];
-		const themeIndices = location
-			? getMembershipIndices(location.data.themes ?? [], themeIndexById)
-			: [];
 
 		return {
 			...sourceItem,
 			properties: {
 				...(isPrivate ? sourceItem.properties : R.omit(sourceItem.properties, ['objective'])),
-				...(regionOrdinals.length > 0 ? { regionOrdinals } : {}),
-				...(themeIndices.length > 0 ? { themeIndices } : {}),
+				...getMemberships(locationByFeatureId.get(id), { ordinalById, themeIndexById }),
 				backlinks: backlinksByRowId.get(id),
 			},
 		} satisfies MapSourceItem;

@@ -1,4 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
+import * as R from 'remeda';
 import { describe, expect } from 'vitest';
 
 import type { MapScope, MapView } from '#lib/types.ts';
@@ -14,6 +15,8 @@ const items = [
 	makeMapSourceItem({ id: 'cinema', regionOrdinals: [40], themeIndices: [3] }),
 	makeMapSourceItem({ id: 'temple', regionOrdinals: [14] }),
 	makeMapSourceItem({ id: 'mine', regionOrdinals: [40] }),
+	makeMapSourceItem({ id: 'factory', regionOrdinals: [12] }),
+	makeMapSourceItem({ id: 'factory-1', regionOrdinals: [12], themeIndices: [3] }),
 ];
 
 const theme: MapScope = {
@@ -110,13 +113,18 @@ describe('reduceMapScope', () => {
 		expect(browse([{ scope: theme }, locationView('temple')])).toBeUndefined();
 	});
 
-	test('a Location with one Target outside the Scope clears it', () => {
-		expect(browse([{ scope: region }, locationView('theater', 'cinema')])).toBeUndefined();
+	test('a Location with one Target outside the Scope keeps it', () => {
+		expect(browse([{ scope: region }, locationView('theater', 'cinema')])).toBe(region);
+		expect(browse([{ scope: theme }, locationView('factory', 'factory-1')])).toBe(theme);
 	});
 
 	test('a Location whose Targets are not on the map clears the Scope', () => {
 		expect(browse([{ scope: region }, locationView('unmapped')])).toBeUndefined();
 		expect(browse([{ scope: region }, locationView()])).toBeUndefined();
+	});
+
+	test('a Location with one Target in the Scope keeps it, though another is not on the map', () => {
+		expect(browse([{ scope: region }, locationView('unmapped', 'temple')])).toBe(region);
 	});
 
 	test('a Scope turned off is held through any Location, so it can be turned on again', () => {
@@ -204,28 +212,30 @@ describe('reduceMapScope', () => {
 
 // verify/models/map-scope states these claims
 describe('the Scope over any walk through the Atlas', () => {
-	const pageNames = ['tainan', 'theaters', 'temple', 'theater', 'cinema', 'mine', 'about'] as const;
+	const viewByPage = {
+		about: noView,
+		cinema: locationView('cinema'),
+		factory: locationView('factory', 'factory-1'),
+		mine: locationView('mine'),
+		tainan: { scope: region },
+		temple: locationView('temple'),
+		theater: locationView('theater', 'theater-1'),
+		theaters: { scope: theme },
+	} satisfies Record<string, MapView>;
 
-	type PageName = (typeof pageNames)[number];
+	type PageName = keyof typeof viewByPage;
+
+	const pageNames = R.keys(viewByPage);
 
 	const scopeByPage = new Map<PageName, MapScope>([
 		['tainan', region],
 		['theaters', theme],
 	]);
 
-	const viewByPage: Record<PageName, MapView> = {
-		about: noView,
-		cinema: locationView('cinema'),
-		mine: locationView('mine'),
-		tainan: { scope: region },
-		temple: locationView('temple'),
-		theater: locationView('theater', 'theater-1'),
-		theaters: { scope: theme },
-	};
-
 	// The glossary's membership, written out rather than computed from the rules
 	const scopesByLocation = new Map<PageName, Array<MapScope>>([
 		['cinema', [theme]],
+		['factory', [region, theme]],
 		['mine', []],
 		['temple', [region]],
 		['theater', [region, theme]],

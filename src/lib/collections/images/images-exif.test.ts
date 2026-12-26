@@ -1,9 +1,12 @@
 import type { Tags } from 'exiftool-vendored';
 
 import { GeometryTypeEnum } from '@spectralcodex/shared/map';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { z } from 'zod';
 
 import { extractExifData, getImageExposureValue } from '#lib/collections/images/images-exif.ts';
+
+vi.mock('astro:content', () => ({ reference: () => z.string() }));
 
 function makeExiftool(tags: Tags) {
 	return { read: () => Promise.resolve(tags) };

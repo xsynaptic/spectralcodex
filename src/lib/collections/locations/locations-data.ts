@@ -26,10 +26,10 @@ import { getContentPath } from '#lib/utils/routing.ts';
 
 type GetThumbnailFunction = (imageId: string | undefined) => ImageThumbnail | undefined;
 
-export type LocationPoint = Exclude<
+export type LocationPoint = Extract<
 	CollectionEntry<'locations'>['data']['geometry'],
 	Array<unknown>
-> & { _imageThumbnail?: ImageThumbnail | null };
+>[number] & { _imageThumbnail?: ImageThumbnail | null };
 
 async function createThumbnailFunction(): Promise<GetThumbnailFunction> {
 	const getImageById = await getImageByIdFunction();

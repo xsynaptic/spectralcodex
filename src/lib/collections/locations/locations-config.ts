@@ -5,6 +5,10 @@ import { z } from 'zod';
 import { withSitemapLastmod } from '#lib/collections/collections-lastmod.ts';
 import { createEntryGlobLoader } from '#lib/collections/collections-loader.ts';
 import { entrySchemaFields } from '#lib/collections/collections-schemas.ts';
+import {
+	getPointThemesIssues,
+	resolvePointThemes,
+} from '#lib/collections/locations/locations-point-themes.ts';
 import { LocationTwHeritageSchema } from '#lib/collections/locations/locations-schemas.ts';
 import { createMultilingualSchemas, titleMultilingualSchema } from '#lib/i18n/i18n-schemas.ts';
 import { GeometryPointsArraySchema, GeometryPointsSchema } from '#lib/schemas/geometry.ts';
@@ -54,5 +58,11 @@ export const locations = defineCollection({
 		.refine((data) => data.override === undefined || data.hideGeometry === true, {
 			error: 'An Override requires `hideGeometry: true`',
 			path: ['override'],
-		}),
+		})
+		.superRefine((data, ctx) => {
+			for (const issue of getPointThemesIssues(data)) {
+				ctx.addIssue({ code: 'custom', ...issue });
+			}
+		})
+		.transform((data) => resolvePointThemes(data)),
 });

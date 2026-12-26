@@ -1,6 +1,7 @@
 import type { Position } from 'geojson';
 
 import { LocationCategoryEnum, LocationStatusEnum } from '@spectralcodex/shared/map';
+import { reference } from 'astro:content';
 import { z } from 'zod';
 
 import { LocationTwHeritageSchema } from '#lib/collections/locations/locations-schemas.ts';
@@ -44,23 +45,40 @@ export const PositionSchema = z.tuple([z.number(), z.number()]).transform((value
 	return getRoundedLngLat(value) satisfies Position;
 });
 
-export const GeometryPointsSchema = z.strictObject({
-	coordinates: PositionSchema,
-	title: TitleSchema.optional(),
-	...titleMultilingualSchema,
-	address: z.string().optional(),
-	category: z.enum(LocationCategoryEnum).optional(),
-	description: z.string().optional(),
-	heritage: LocationTwHeritageSchema.optional(),
-	status: z.enum(LocationStatusEnum).optional(),
-	...createMultilingualSchemas('address'),
-	googleMapsUrl: z.url().optional(),
-	imageFeatured: z.string().nullable().optional(),
-	precision: NumericScaleSchema.optional(),
-	wikipediaUrl: z.url().optional(),
-});
+const pointThemesError =
+	'A Location with one Point names its `themes` on the Location, not the Point';
 
-export const GeometryPointsArraySchema = GeometryPointsSchema.array().refine(
-	(points) => points.length < 2 || points.every((point) => point.title !== undefined),
-	{ error: 'Every Point of a Location with several needs a `title`' },
+export const GeometryPointsSchema = z.strictObject(
+	{
+		coordinates: PositionSchema,
+		title: TitleSchema.optional(),
+		...titleMultilingualSchema,
+		address: z.string().optional(),
+		category: z.enum(LocationCategoryEnum).optional(),
+		description: z.string().optional(),
+		heritage: LocationTwHeritageSchema.optional(),
+		status: z.enum(LocationStatusEnum).optional(),
+		...createMultilingualSchemas('address'),
+		googleMapsUrl: z.url().optional(),
+		imageFeatured: z.string().nullable().optional(),
+		precision: NumericScaleSchema.optional(),
+		wikipediaUrl: z.url().optional(),
+	},
+	{
+		error: (issue) =>
+			issue.code === 'unrecognized_keys' && issue.keys.includes('themes')
+				? pointThemesError
+				: undefined,
+	},
 );
+
+export const GeometryPointsArraySchema = GeometryPointsSchema.extend({
+	themes: reference('themes').array().optional(),
+})
+	.array()
+	.refine((points) => points.length < 2 || points.every((point) => point.title !== undefined), {
+		error: 'Every Point of a Location with several needs a `title`',
+	})
+	.refine((points) => points.length > 1 || points.every((point) => point.themes === undefined), {
+		error: pointThemesError,
+	});
