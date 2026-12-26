@@ -20,6 +20,7 @@ Scripts live in `package.json`. Only the ones with a catch are worth stating her
 - **Images are referenced by URL, never imported** (Vite/Rolldown runs out of memory on the large library); every URL comes from a preset in `packages/shared/src/images.ts`, `pnpm render-images` writes the files, and dev renders them on demand under `/_img`.
 - **Build-time validation is load-bearing**: internal IDs (locations, regions, themes, series), geospatial placement, and Zod schemas are checked during the build, so a bad reference fails loudly rather than shipping.
 - Scripts in `packages/scripts` run on Node's built-in type stripping. It can't handle JSX, and the type checker won't tell you. `render-opengraph` is the one script with JSX, so it loads through `node --import tsx`. Don't use the `tsx` CLI: on Ctrl-C it kills a long run before the run can save its progress.
+- Before creating a file or adding an import across packages or zones, run `pnpm exec fallow guard <files>`; it prints what that path may import and which rules apply.
 - Before changing a file, `grep -rl <path> verify/` shows whether a formal model of it (`verify/models/`) needs updating too.
 - Dynamic route files must be lowercase: `[...id].astro`, not `[...ID].astro`.
 - Do not import from the main Astro app (`src/`) into anything under `packages/**` (the Vite/Rolldown build breaks on it). Duplicate the needed types locally in the package and leave a comment naming the source. Keep the duplication minimal.

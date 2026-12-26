@@ -20,6 +20,7 @@ const easeDurationPerZoomLevel = 200;
 const easeDurationPerScreen = 250;
 const easeDurationMax = 1800;
 
+// fallow-ignore-next-line test-only-export -- The scaling and its cap are tested without a live map
 export function getEaseDuration(zoomLevels: number, screens: number) {
 	return Math.min(
 		easeDurationMax,

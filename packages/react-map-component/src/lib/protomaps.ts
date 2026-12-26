@@ -18,6 +18,7 @@ interface BasemapModeOptions {
 	languages: ReadonlyArray<string>;
 }
 
+// fallow-ignore-next-line test-only-export -- The tests compare a light and a dark flavour directly
 export function getBasemapLayers(flavor: Flavor, language: string): Array<LayerSpecification> {
 	return layers(basemapSourceId, flavor, { lang: language }).map((layer) => {
 		if (layer.id !== 'pois' || layer.type !== 'symbol') return layer;

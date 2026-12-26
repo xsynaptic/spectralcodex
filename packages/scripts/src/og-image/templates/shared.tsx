@@ -329,6 +329,7 @@ function backOffToWord(fitted: string, rest: string, lastLine: string) {
 }
 
 // Takumi centres a clamped line before hanging the ellipsis on it, and can keep the space before it
+// fallow-ignore-next-line test-only-export -- The text rule is tested without rendering an image
 export function getFittedText(text: string, lines: Array<string>) {
 	const marker = lines.at(-1);
 

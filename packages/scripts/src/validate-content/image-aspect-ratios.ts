@@ -44,6 +44,7 @@ interface RatioTallyRow {
 	value: number;
 }
 
+// fallow-ignore-next-line test-only-export -- The validator around it prints a report; the tests check the issues it collects
 export function collectAspectRatioIssues(entries: Array<ContentEntry>) {
 	const flagged: Array<FlaggedImage> = [];
 

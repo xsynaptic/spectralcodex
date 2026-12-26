@@ -20,12 +20,12 @@
 		"@spectralcodex/map-codec": "workspace:*",
 		"@spectralcodex/shared": "workspace:*",
 		"@tanstack/react-query": "^5.108.9",
-		"maplibre-gl": "^6.23.0",
+		"maplibre-gl": "^6.23.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"react-map-gl": "^8.1.3",
+		"react-map-gl": "^8.2.0",
 		"remeda": "^2.62.4",
-		"zustand": "^5.1.0"
+		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
 		"@types/geojson": "^7946.0.16",

@@ -40,6 +40,7 @@ interface ChronologyRawMonthData extends Pick<
 	visited: Set<CatalogItem>;
 }
 
+// fallow-ignore-next-line test-only-export -- Daily bucketing is tested apart from the full chronology
 export function buildChronologyDailyData(items: ReadonlyArray<CatalogItem>): ChronologyDailyData {
 	const dailyData: ChronologyDailyData = {};
 
@@ -90,6 +91,7 @@ export function buildChronologyDailyData(items: ReadonlyArray<CatalogItem>): Chr
 }
 
 // Content dates are UTC instants; bucket in UTC so chronology membership matches displayed dates
+// fallow-ignore-next-line test-only-export -- The UTC day boundary is tested on its own
 export function getDateData(date: Date): ChronologyDateData {
 	return {
 		date,
@@ -98,6 +100,7 @@ export function getDateData(date: Date): ChronologyDateData {
 	};
 }
 
+// fallow-ignore-next-line test-only-export -- The UTC month boundary is tested on its own
 export function getMonthName(date: Date): string {
 	return getDateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(date);
 }

@@ -10,6 +10,7 @@ interface RasterSituation {
 	zoom: number;
 }
 
+// fallow-ignore-next-line test-only-export -- The tests name the notice they expect without copying its text
 export const rasterNotices = {
 	empty: 'Nothing available here.',
 	lookupFailed: 'Could not look up this place.',

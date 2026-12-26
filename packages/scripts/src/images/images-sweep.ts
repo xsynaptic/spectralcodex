@@ -18,6 +18,7 @@ export const sweepRetentionDays = { cards: 365, renditions: 0 };
 const dayMs = 24 * 60 * 60 * 1000;
 
 // A failed purge leaves edge HTML naming the outgoing build for a day of `s-maxage`; the second day is margin
+// fallow-ignore-next-line test-only-export -- The tests place a build on either side of the wait
 export const sweepWaitMs = 2 * dayMs;
 
 export interface LiveBuild {
@@ -64,6 +65,7 @@ export function getSweepRefusals({
 	return refusals;
 }
 
+// fallow-ignore-next-line test-only-export -- The parsing is tested without a remote host
 export function parseRemoteListing(listing: string): Array<RemoteFile> {
 	return listing
 		.split('\n')

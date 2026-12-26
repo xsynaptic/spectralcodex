@@ -6,7 +6,7 @@ import type { UrlRow, UrlStatus } from '#check-links/types.ts';
 
 import { UrlStatusEnum } from '#check-links/types.ts';
 
-const healthyMaxAgeDays = 90;
+const recheckAgeDays = 90;
 
 const schema = `
 CREATE TABLE IF NOT EXISTS urls (
@@ -63,10 +63,10 @@ export function getEntryDigest(contentId: string): string | undefined {
 	return row?.digest;
 }
 
-export function getStats(): LinkCheckStats {
+export function getStats(match: string): LinkCheckStats {
 	const rows = db
-		.prepare('SELECT status, COUNT(*) as count FROM urls GROUP BY status')
-		.all() as Array<{ count: number; status: string }>;
+		.prepare('SELECT status, COUNT(*) as count FROM urls WHERE instr(url, ?) > 0 GROUP BY status')
+		.all(match) as Array<{ count: number; status: string }>;
 
 	const stats: LinkCheckStats = {
 		blocked: 0,
@@ -91,16 +91,17 @@ export function getStats(): LinkCheckStats {
 
 export function getUrlsByStatusGroupedByContent(
 	status: UrlStatus,
+	match: string,
 ): Map<string, Array<UrlByContentRow>> {
 	const rows = db
 		.prepare(
 			`SELECT s.content_id, u.url, u.redirect_url, u.last_http_status, u.check_count
        FROM urls u
        JOIN url_sources s ON s.url_id = u.id
-       WHERE u.status = ?
+       WHERE u.status = ? AND instr(u.url, ?) > 0
        ORDER BY s.content_id, u.url`,
 		)
-		.all(status) as Array<UrlByContentRow>;
+		.all(status, match) as Array<UrlByContentRow>;
 
 	const grouped = new Map<string, Array<UrlByContentRow>>();
 
@@ -118,13 +119,16 @@ export function getUrlsByStatusGroupedByContent(
 }
 
 export function getUrlsToCheck(options: {
+	match: string;
 	maxMissing: number;
 	recheck?: boolean;
 	recheckAll?: boolean;
 	recheckStatuses?: Array<UrlStatus>;
 }): Array<UrlRow> {
 	if (options.recheckAll) {
-		return db.prepare('SELECT * FROM urls ORDER BY id').all() as Array<UrlRow>;
+		return db
+			.prepare('SELECT * FROM urls WHERE instr(url, ?) > 0 ORDER BY id')
+			.all(options.match) as Array<UrlRow>;
 	}
 
 	if (options.recheck) {
@@ -137,19 +141,22 @@ export function getUrlsToCheck(options: {
 		const placeholders = statuses.map(() => '?').join(', ');
 
 		return db
-			.prepare(`SELECT * FROM urls WHERE status IN (${placeholders}) ORDER BY id`)
-			.all(...statuses) as Array<UrlRow>;
+			.prepare(
+				`SELECT * FROM urls WHERE status IN (${placeholders}) AND instr(url, ?) > 0 ORDER BY id`,
+			)
+			.all(...statuses, options.match) as Array<UrlRow>;
 	}
 
 	return db
 		.prepare(
 			`SELECT * FROM urls
-       WHERE status = '${UrlStatusEnum.Pending}'
+       WHERE instr(url, ?) > 0
+         AND (status = '${UrlStatusEnum.Pending}'
           OR (status IN ('${UrlStatusEnum.Missing}', '${UrlStatusEnum.Blocked}', '${UrlStatusEnum.Error}') AND check_count < ?)
-          OR (status = '${UrlStatusEnum.Healthy}' AND updated_at < datetime('now', '-${String(healthyMaxAgeDays)} days'))
+          OR updated_at < datetime('now', '-${String(recheckAgeDays)} days'))
        ORDER BY id`,
 		)
-		.all(options.maxMissing) as Array<UrlRow>;
+		.all(options.match, options.maxMissing) as Array<UrlRow>;
 }
 
 export function openDatabase(dbPath: string): void {

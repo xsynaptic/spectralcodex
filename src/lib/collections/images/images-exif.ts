@@ -62,6 +62,7 @@ export async function extractExifData(
 }
 
 // Calculate EV using the formula EV = log2(N^2 / t)
+// fallow-ignore-next-line test-only-export -- The formula is tested without an image file
 export function getImageExposureValue({
 	aperture,
 	shutterSpeed,

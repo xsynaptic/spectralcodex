@@ -41,6 +41,7 @@ export interface ImageSample {
 
 const objectivesSessionCookie = 'scx-objectives-session';
 
+// fallow-ignore-next-line test-only-export -- The tests check that the Caddyfile sends this same header
 export const documentCacheControl = 'public, max-age=0, must-revalidate, s-maxage=86400';
 const renderedCacheControl =
 	'public, max-age=2592000, stale-while-revalidate=604800, s-maxage=31536000, no-transform';

@@ -30,6 +30,7 @@ interface RenderedDeployOptions {
 export const partialDirectory = '.rsync-partial';
 
 // A truncated file at a served path would be cached at the edge for a year, so transfers land whole
+// fallow-ignore-next-line test-only-export -- The tests run a local rsync with the options the deploy uses
 export const renderedUploadOptions = {
 	compress: false,
 	excludes: ['*.tmp', '.DS_Store'],

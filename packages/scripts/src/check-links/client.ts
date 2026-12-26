@@ -17,8 +17,8 @@ const requestHeaders: Record<string, string> = {
 // 403 and 429 mean the page exists but the server refuses or throttles us
 const blockedStatusCodes = new Set([403, 429]);
 
-// The server blocks HEAD (403) or does not allow it (405); retry with GET
-const headRetryStatusCodes = new Set([403, 405]);
+// Some sites answer a dead link by redirecting to an error page, which would otherwise count as a moved page
+const errorPageRegex = /[/=](?:404|error\d*|(?:page-?)?not-?found)(?:\.\w+)?(?=[/?&#]|$)/i;
 
 type CheckOutcome = Omit<CheckResult, 'urlId'>;
 
@@ -53,7 +53,8 @@ export async function checkUrl(row: UrlRow): Promise<CheckResult> {
 async function fetchStatus(url: string): Promise<Response> {
 	const response = await fetchMethod(url, 'HEAD');
 
-	if (!headRetryStatusCodes.has(response.status)) return response;
+	// Some servers answer HEAD with an error for pages that load fine, so only GET can confirm a failure
+	if (response.status < 400 || response.status === 429) return response;
 
 	void response.body?.cancel();
 
@@ -99,11 +100,19 @@ function getOutcome(response: Response, url: string): CheckOutcome {
 
 function getRedirectOutcome(response: Response, url: string): CheckOutcome {
 	const location = response.headers.get('location');
+	const redirectUrl = location ? new URL(location, url).href : undefined;
 
 	return {
 		errorMessage: undefined,
 		httpStatus: response.status,
-		redirectUrl: location ? new URL(location, url).href : undefined,
-		status: UrlStatusEnum.Redirect,
+		redirectUrl,
+		status:
+			redirectUrl && isErrorPage(redirectUrl) ? UrlStatusEnum.Missing : UrlStatusEnum.Redirect,
 	};
+}
+
+function isErrorPage(url: string): boolean {
+	const { pathname, search } = new URL(url);
+
+	return errorPageRegex.test(`${pathname}${search}`);
 }

@@ -12,6 +12,7 @@ interface LocationRegionIssue {
 	hierarchy: Array<string>;
 }
 
+// fallow-ignore-next-line test-only-export -- The validator around it prints a report; the tests check the issues it collects
 export function collectLocationsRegionsIssues(entries: Array<ContentEntry>) {
 	const issues: Array<LocationRegionIssue> = [];
 

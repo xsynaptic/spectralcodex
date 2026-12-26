@@ -36,19 +36,17 @@ const reportSections: Array<ReportSection> = [
 	},
 	{
 		color: chalk.red,
-		formatUrl: (row) => row.url,
+		formatUrl: (row) => `${row.url} ${chalk.gray(`[HTTP ${String(row.last_http_status ?? '?')}]`)}`,
 		label: 'Error',
 		status: UrlStatusEnum.Error,
 	},
 ];
 
-export function printList(filter?: string): void {
-	const filterSet = filter ? new Set(filter.split(',')) : undefined;
-
+export function printList(match: string, statuses?: Array<UrlStatus>): void {
 	for (const section of reportSections) {
-		if (filterSet && !filterSet.has(section.status)) continue;
+		if (statuses && !statuses.includes(section.status)) continue;
 
-		printSection(section);
+		printSection(section, match);
 	}
 }
 
@@ -60,8 +58,8 @@ export function printSessionSummary(checked: number, healthy: number, issues: nu
 	]);
 }
 
-export function printStatus(): void {
-	log.data(getStats(), formatStatus);
+export function printStatus(match: string): void {
+	log.data(getStats(match), formatStatus);
 }
 
 function entryId(contentId: string): string {
@@ -110,8 +108,8 @@ function formatStatus({
 	].join('\n');
 }
 
-function printSection(section: ReportSection): void {
-	const grouped = getUrlsByStatusGroupedByContent(section.status);
+function printSection(section: ReportSection, match: string): void {
+	const grouped = getUrlsByStatusGroupedByContent(section.status, match);
 
 	if (grouped.size === 0) return;
 

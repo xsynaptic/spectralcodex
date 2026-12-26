@@ -87,6 +87,7 @@ export function buildActivityGraph({
 // Intensity bin 0-4 for one day; 0 = no events, 4 = the year's busiest day
 // Log scale: event counts are heavy-tailed, so a lone huge day would flatten every
 // busy-but-not-peak day to one shade under a linear scale; log keeps the texture
+// fallow-ignore-next-line test-only-export -- The log scale is tested apart from the graph
 export function getActivityLevel(count: number, max: number): number {
 	if (count <= 0 || max <= 0) return 0;
 

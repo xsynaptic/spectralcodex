@@ -24,12 +24,11 @@ check:
           # Uncached on purpose; a stale knip cache once reported a live devDependency as unused
           - name: unused
             run: knip
-          # Dead code stays with knip except component props, which knip can't see
-          # Unfiltered, since a filter flag such as --unused-component-props skips the rule packs
-          - name: policy
+          # Dead code stays with knip except component props and test-only exports, which knip can't see
+          - name: dead-code
             run: fallow dead-code --quiet
           - name: dupes
-            run: fallow dupes --quiet
+            run: fallow duplication --quiet
           # Health prints its report even at zero findings, so output shows only on failure
           - name: complexity
             run: out=$(fallow health --complexity --quiet 2>&1) || { printf '%s\n' "$out"; exit 1; }
@@ -60,10 +59,10 @@ fix:
         jobs:
           - name: unused
             run: knip
-          - name: policy
+          - name: dead-code
             run: fallow dead-code --quiet
           - name: dupes
-            run: fallow dupes --quiet
+            run: fallow duplication --quiet
           - name: complexity
             run: out=$(fallow health --complexity --quiet 2>&1) || { printf '%s\n' "$out"; exit 1; }
           - name: architecture

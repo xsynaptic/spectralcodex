@@ -19,6 +19,7 @@ interface DeployAppOptions {
 	skipDelete?: boolean;
 }
 
+// fallow-ignore-next-line test-only-export -- The tests place files on either side of the cutoff
 export const retentionDays = 7;
 
 const assetLedgerName = '.superseded';
@@ -50,6 +51,7 @@ function readAssetLedger(ledger: string, nowSeconds: number) {
 	return supersededAt;
 }
 
+// fallow-ignore-next-line test-only-export -- The plan is tested without a remote host
 export function planAssetRetention({
 	currentNames,
 	ledger,

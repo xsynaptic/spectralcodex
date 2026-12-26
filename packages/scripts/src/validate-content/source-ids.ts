@@ -8,6 +8,7 @@ interface SourceIdIssue {
 }
 
 // Longform sources (inline objects) describe a resource with no entry of its own and are skipped
+// fallow-ignore-next-line test-only-export -- The validator around it prints a report; the tests check the issues it collects
 export function collectSourceIdIssues(
 	entries: Array<ContentEntry>,
 	resourceEntries: Array<ContentEntry>,

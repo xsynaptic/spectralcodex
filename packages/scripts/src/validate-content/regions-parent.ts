@@ -10,6 +10,7 @@ type RegionParentIssue =
 // A region `parent` must reference an existing region id, never itself, and never form a cycle
 // A dangling parent silently detaches the region into its own root, corrupting ancestry, siblings, and cumulative counts
 // A cycle drops every member out of the hierarchy's root-driven walk, so subtrees silently vanish from rollups
+// fallow-ignore-next-line test-only-export -- The validator around it prints a report; the tests check the issues it collects
 export function collectRegionsParentsIssues(entries: Array<ContentEntry>) {
 	const { issues, parentById } = collectParentEdges(entries);
 

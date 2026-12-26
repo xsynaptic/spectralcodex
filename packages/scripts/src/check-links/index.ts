@@ -56,6 +56,20 @@ function getDomain(url: string): string {
 	}
 }
 
+function parseStatuses(value: string): Array<UrlStatus> | undefined {
+	if (value === '') return undefined;
+
+	const statuses = Object.values(UrlStatusEnum);
+
+	return value.split(',').map((name) => {
+		const status = statuses.find((candidate) => candidate === name.trim());
+
+		if (!status) throw new Error(`Unknown status "${name}"; use ${statuses.join(', ')}`);
+
+		return status;
+	});
+}
+
 function isHealthyStatus(status: UrlStatus): boolean {
 	return status === UrlStatusEnum.Healthy || status === UrlStatusEnum.Blocked;
 }
@@ -130,10 +144,11 @@ async function checkUrls(
 
 	await Promise.all(
 		urlsToCheck.map((row) =>
-			globalLimit(async () => {
+			// The domain limit goes outside, so URLs queued behind a busy domain do not hold global slots
+			getDomainLimit(getDomain(row.url))(async () => {
 				if (signal.aborted) return;
 
-				await getDomainLimit(getDomain(row.url))(async () => {
+				await globalLimit(async () => {
 					const result = await checkUrl(row);
 
 					if (signal.aborted) return;
@@ -197,9 +212,14 @@ await runCommand({
 			description: 'Print stored issues, optionally only these comma-separated statuses',
 			type: 'string',
 		},
+		match: {
+			default: '',
+			description: 'Only check or report URLs containing this text',
+			type: 'string',
+		},
 		'max-missing': {
 			default: '3',
-			description: 'Stop rechecking a failing URL after this many checks',
+			description: 'Hold off rechecking a failing URL for 90 days after this many checks',
 			type: 'string',
 		},
 		recheck: {
@@ -215,26 +235,27 @@ await runCommand({
 
 		try {
 			if (values.status) {
-				printStatus();
+				printStatus(values.match);
 				return;
 			}
 
 			if (values.list !== undefined) {
-				printStatus();
-				printList(values.list === '' ? undefined : values.list);
+				const statuses = parseStatuses(values.list);
+
+				printStatus(values.match);
+				printList(values.match, statuses);
 				return;
 			}
 
-			await syncLinks([...defaultIgnorePatterns, ...(values.ignore ?? [])]);
+			const recheckStatuses =
+				values.recheck === undefined ? undefined : parseStatuses(values.recheck);
 
-			const recheckFilter =
-				values.recheck && values.recheck !== ''
-					? { recheckStatuses: values.recheck.split(',') as Array<UrlStatus> }
-					: {};
+			await syncLinks([...defaultIgnorePatterns, ...(values.ignore ?? [])]);
 
 			const urlsToCheck = getUrlsToCheck({
 				recheck: values.recheck !== undefined,
-				...recheckFilter,
+				...(recheckStatuses ? { recheckStatuses } : {}),
+				match: values.match,
 				maxMissing: parseNumberOption(values['max-missing'], 'max-missing'),
 				recheckAll: values['recheck-all'],
 			});

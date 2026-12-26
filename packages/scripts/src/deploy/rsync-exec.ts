@@ -54,6 +54,7 @@ const itemizePrefixLength = 12;
 
 const bytesSentPattern = /^Total bytes sent: ([\d,]+)/;
 
+// fallow-ignore-next-line test-only-export -- The arguments are tested without running rsync
 export function buildRsyncArgs(
 	source: Array<string> | string,
 	destination: string,

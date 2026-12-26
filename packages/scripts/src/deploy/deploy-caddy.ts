@@ -131,6 +131,7 @@ export async function readComposeCaddyImage(deployDir: string): Promise<string> 
 	return image;
 }
 
+// fallow-ignore-next-line test-only-export -- The parsing is tested without running Caddy
 export function extractCaddyError(stderr: string): string {
 	const lines = stderr
 		.split('\n')
