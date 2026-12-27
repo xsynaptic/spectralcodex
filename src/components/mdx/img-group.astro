@@ -67,9 +67,10 @@ const t = getTranslations();
 {renderMode === 'carousel' ? (
 	<image-carousel
 		aria-label={t('collection.images.labelPlural')}
-		aria-roledescription="carousel"
+		aria-roledescription={t('carousel.roleDescription')}
 		class:list={['img-group prose-breakout carousel-group', layoutClass]}
 		data-slide-label={t('carousel.slide.label')}
+		data-slide-roledescription={t('carousel.slide.roleDescription')}
 		role="group"
 		{...props}
 	>

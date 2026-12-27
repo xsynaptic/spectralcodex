@@ -7,6 +7,8 @@ class CopyCoordinates extends HTMLElement {
 	#resetTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	connectedCallback() {
+		if (!this.isConnected) return;
+
 		const button = this.querySelector<HTMLButtonElement>('[data-copy-button]');
 
 		if (!button || !('clipboard' in navigator)) return;

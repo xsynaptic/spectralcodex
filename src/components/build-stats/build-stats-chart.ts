@@ -19,6 +19,8 @@ class BuildStatsChart extends HTMLElement {
 	#tooltipRows: Array<HTMLElement> = [];
 
 	connectedCallback() {
+		if (!this.isConnected) return;
+
 		this.#resolveElements();
 
 		const data = this.querySelector('[data-chart-tooltips]')?.textContent;

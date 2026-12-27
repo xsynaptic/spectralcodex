@@ -1,3 +1,5 @@
+import { hasModifierKey } from '#lib/utils/keyboard.ts';
+
 /**
  * An accessible nested navigation web component; DOM contract:
  *
@@ -28,6 +30,8 @@ class SiteNavigation extends HTMLElement {
 	#lastPointerType = '';
 
 	connectedCallback() {
+		if (!this.isConnected) return;
+
 		// ARIA injection mutates the light DOM once; a move/reconnect must not re-run it
 		if (!this.#initialized) {
 			this.#injectAria();
@@ -340,6 +344,8 @@ class SiteNavigation extends HTMLElement {
 		// A keyboard-synthesised click must not take the touch path left over from an earlier tap
 		this.#lastPointerType = '';
 
+		if (hasModifierKey(event)) return;
+
 		const li = target.closest<HTMLElement>('li');
 		const trigger = li ? this.#getTrigger(li) : undefined;
 
@@ -451,8 +457,6 @@ class SiteNavigation extends HTMLElement {
 if (!customElements.get('site-navigation')) {
 	customElements.define('site-navigation', SiteNavigation);
 }
-
-export {};
 
 declare global {
 	interface HTMLElementTagNameMap {

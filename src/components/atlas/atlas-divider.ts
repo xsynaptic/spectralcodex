@@ -3,6 +3,7 @@ import { mapSyncEventName } from '@spectralcodex/react-map-component/constants';
 import { atlasPaneSizeProperty } from '#lib/atlas/atlas-constants.ts';
 import { getPaneWidthForKey, getPaneWidthRange } from '#lib/atlas/atlas-pane-factory.ts';
 import { getPaneLimits, getPaneWidth, requestPaneWidth } from '#lib/atlas/atlas-pane.ts';
+import { hasModifierKey } from '#lib/utils/keyboard.ts';
 
 interface DividerDrag {
 	pointerId: number;
@@ -10,36 +11,43 @@ interface DividerDrag {
 }
 
 class AtlasDivider extends HTMLElement {
+	#abortController: AbortController | undefined;
 	#drag: DividerDrag | undefined;
 	#handle: HTMLElement | undefined;
 
 	connectedCallback() {
-		this.#handle = this.querySelector<HTMLElement>('[role="separator"]') ?? undefined;
+		if (!this.isConnected) return;
 
-		if (this.#handle) this.#handle.tabIndex = 0;
+		const handle = this.querySelector<HTMLElement>('[role="separator"]');
 
-		this.#handle?.addEventListener('pointerdown', this.#handlePointerDown);
-		this.#handle?.addEventListener('pointermove', this.#handlePointerMove);
-		this.#handle?.addEventListener('pointerup', this.#handlePointerUp);
-		this.#handle?.addEventListener('pointercancel', this.#handlePointerUp);
-		this.#handle?.addEventListener('keydown', this.#handleKeyDown);
-		window.addEventListener('resize', this.#updateValue);
-		document.addEventListener(mapSyncEventName, this.#updateValue);
+		if (!handle) return;
+
+		this.#handle = handle;
+		handle.tabIndex = 0;
+
+		this.#abortController = new AbortController();
+
+		const { signal } = this.#abortController;
+
+		handle.addEventListener('pointerdown', this.#handlePointerDown, { signal });
+		handle.addEventListener('pointermove', this.#handlePointerMove, { signal });
+		handle.addEventListener('pointerup', this.#handlePointerEnd, { signal });
+		handle.addEventListener('pointercancel', this.#handlePointerEnd, { signal });
+		handle.addEventListener('keydown', this.#handleKeyDown, { signal });
+		window.addEventListener('resize', this.#updateValue, { signal });
+		document.addEventListener(mapSyncEventName, this.#updateValue, { signal });
 
 		this.#updateValue();
 	}
 
 	disconnectedCallback() {
-		this.#handle?.removeEventListener('pointerdown', this.#handlePointerDown);
-		this.#handle?.removeEventListener('pointermove', this.#handlePointerMove);
-		this.#handle?.removeEventListener('pointerup', this.#handlePointerUp);
-		this.#handle?.removeEventListener('pointercancel', this.#handlePointerUp);
-		this.#handle?.removeEventListener('keydown', this.#handleKeyDown);
-		window.removeEventListener('resize', this.#updateValue);
-		document.removeEventListener(mapSyncEventName, this.#updateValue);
+		this.#abortController?.abort();
+		this.#abortController = undefined;
 	}
 
 	#handleKeyDown = (event: KeyboardEvent) => {
+		if (hasModifierKey(event)) return;
+
 		const width = getPaneWidthForKey(event.key, getPaneWidth(), getPaneLimits());
 
 		if (width === undefined) return;
@@ -58,16 +66,7 @@ class AtlasDivider extends HTMLElement {
 		this.#handle.focus();
 	};
 
-	#handlePointerMove = (event: PointerEvent) => {
-		const drag = this.#drag;
-
-		if (event.pointerId !== drag?.pointerId) return;
-
-		drag.width = Math.round(document.documentElement.clientWidth - event.clientX);
-		this.style.setProperty(atlasPaneSizeProperty, `${String(drag.width)}px`);
-	};
-
-	#handlePointerUp = (event: PointerEvent) => {
+	#handlePointerEnd = (event: PointerEvent) => {
 		const drag = this.#drag;
 
 		if (event.pointerId !== drag?.pointerId || !this.#handle) return;
@@ -77,9 +76,18 @@ class AtlasDivider extends HTMLElement {
 		delete this.#handle.dataset.dragging;
 		this.style.removeProperty(atlasPaneSizeProperty);
 
-		if (drag.width === undefined) return;
+		if (event.type !== 'pointerup' || drag.width === undefined) return;
 
 		this.#setPaneWidth(drag.width);
+	};
+
+	#handlePointerMove = (event: PointerEvent) => {
+		const drag = this.#drag;
+
+		if (event.pointerId !== drag?.pointerId) return;
+
+		drag.width = Math.round(document.documentElement.clientWidth - event.clientX);
+		this.style.setProperty(atlasPaneSizeProperty, `${String(drag.width)}px`);
 	};
 
 	#setPaneWidth(width: number) {
@@ -98,4 +106,10 @@ class AtlasDivider extends HTMLElement {
 
 if (!customElements.get('atlas-divider')) {
 	customElements.define('atlas-divider', AtlasDivider);
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'atlas-divider': AtlasDivider;
+	}
 }

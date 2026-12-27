@@ -5,19 +5,26 @@ import type { ModeChangedEvent, ModeSystemType } from '#components/mode-manager/
 import { setSendEventAttributes } from '#lib/analytics/analytics-events.ts';
 
 class ModeToggle extends HTMLElement {
+	#abortController: AbortController | undefined;
 	#lastClickTime = 0;
 
 	connectedCallback() {
-		this.addEventListener('click', this.#handleClick);
-		document.addEventListener(modeChangedEventName, this.#handleModeChanged);
+		if (!this.isConnected) return;
+
+		this.#abortController = new AbortController();
+
+		const { signal } = this.#abortController;
+
+		this.addEventListener('click', this.#handleClick, { signal });
+		document.addEventListener(modeChangedEventName, this.#handleModeChanged, { signal });
 
 		// The manager may have announced its mode before this listener was added
 		this.#updateLabel(document.documentElement.getAttribute(modeAttribute));
 	}
 
 	disconnectedCallback() {
-		this.removeEventListener('click', this.#handleClick);
-		document.removeEventListener(modeChangedEventName, this.#handleModeChanged);
+		this.#abortController?.abort();
+		this.#abortController = undefined;
 	}
 
 	#handleClick = () => {

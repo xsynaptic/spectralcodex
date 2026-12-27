@@ -17,14 +17,20 @@ const validModes: ReadonlySet<string> = new Set([
 ]);
 
 class ModeManager extends HTMLElement {
-	#mediaMatcher: MediaQueryList | undefined;
+	#abortController: AbortController | undefined;
 	#mode: ModeGeneralType = ModeTypeEnum.Auto;
 	#systemMode: ModeSystemType = ModeTypeEnum.Dark;
 
 	connectedCallback() {
-		this.#mediaMatcher = matchMedia(`(prefers-color-scheme: ${ModeTypeEnum.Light})`);
-		this.#systemMode = this.#mediaMatcher.matches ? ModeTypeEnum.Light : ModeTypeEnum.Dark;
-		this.#mediaMatcher.addEventListener('change', this.#handleMediaChange);
+		if (!this.isConnected) return;
+
+		this.#abortController = new AbortController();
+
+		const mediaMatcher = matchMedia(`(prefers-color-scheme: ${ModeTypeEnum.Light})`);
+		this.#systemMode = mediaMatcher.matches ? ModeTypeEnum.Light : ModeTypeEnum.Dark;
+		mediaMatcher.addEventListener('change', this.#handleMediaChange, {
+			signal: this.#abortController.signal,
+		});
 
 		const stored = readStorage('localStorage', modeStorageKey);
 
@@ -34,7 +40,8 @@ class ModeManager extends HTMLElement {
 	}
 
 	disconnectedCallback() {
-		this.#mediaMatcher?.removeEventListener('change', this.#handleMediaChange);
+		this.#abortController?.abort();
+		this.#abortController = undefined;
 	}
 
 	getMode(): ModeGeneralType {

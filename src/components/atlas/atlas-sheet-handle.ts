@@ -14,6 +14,7 @@ import {
 	readSheetRests,
 	storeSheetRest,
 } from '#lib/atlas/atlas-sheet.ts';
+import { hasModifierKey } from '#lib/utils/keyboard.ts';
 
 const tapTolerancePx = 4;
 
@@ -47,6 +48,8 @@ class AtlasSheetHandle extends HTMLElement {
 	#press: SheetPress | undefined;
 
 	connectedCallback() {
+		if (!this.isConnected) return;
+
 		const button = this.querySelector('button');
 
 		if (!button) return;
@@ -110,6 +113,8 @@ class AtlasSheetHandle extends HTMLElement {
 	};
 
 	#handleKeyDown = (event: KeyboardEvent) => {
+		if (hasModifierKey(event)) return;
+
 		const direction = stepDirections[event.key];
 
 		if (!direction) return;
@@ -172,4 +177,10 @@ class AtlasSheetHandle extends HTMLElement {
 
 if (!customElements.get('atlas-sheet-handle')) {
 	customElements.define('atlas-sheet-handle', AtlasSheetHandle);
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'atlas-sheet-handle': AtlasSheetHandle;
+	}
 }

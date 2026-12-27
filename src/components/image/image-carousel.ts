@@ -2,14 +2,13 @@
 class ImageCarousel extends HTMLElement {
 	#abortController: AbortController | undefined;
 	#currentIndex = 0;
-	#initialized = false;
 	#liveRegion: HTMLElement | undefined;
+	#pendingLeft: number | undefined;
 
 	connectedCallback() {
-		if (!this.#initialized) {
-			this.#injectAria();
-			this.#initialized = true;
-		}
+		if (!this.isConnected) return;
+
+		if (!this.#liveRegion) this.#injectAria();
 
 		this.#abortController = new AbortController();
 
@@ -25,6 +24,7 @@ class ImageCarousel extends HTMLElement {
 	disconnectedCallback() {
 		this.#abortController?.abort();
 		this.#abortController = undefined;
+		this.#pendingLeft = undefined;
 	}
 
 	#announce(index: number) {
@@ -71,19 +71,28 @@ class ImageCarousel extends HTMLElement {
 
 		if (!container) return;
 
-		const left = getScrollTarget(container, button.dataset.carouselNav === 'next');
+		const left = getScrollTarget({
+			container,
+			fromLeft: this.#pendingLeft ?? container.scrollLeft,
+			isForward: button.dataset.carouselNav === 'next',
+		});
 		const isReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		container.scrollTo({ behavior: isReducedMotion ? 'instant' : 'smooth', left });
 
-		// Without scrollend only button presses can announce
-		if (!('onscrollend' in window) && container.clientWidth > 0) {
-			this.#announce(Math.round(left / container.clientWidth));
+		if ('onscrollend' in window) {
+			this.#pendingLeft = left;
+			return;
 		}
+
+		// Without scrollend only button presses can announce
+		if (container.clientWidth > 0) this.#announce(Math.round(left / container.clientWidth));
 	};
 
 	// Covers swipes and keyboard scrolling as well as the buttons
 	#handleScrollEnd = (event: Event) => {
+		this.#pendingLeft = undefined;
+
 		const container = event.currentTarget;
 
 		if (!(container instanceof HTMLElement) || container.clientWidth === 0) return;
@@ -111,15 +120,23 @@ class ImageCarousel extends HTMLElement {
 	}
 }
 
-function getScrollTarget(container: HTMLElement, isForward: boolean): number {
+function getScrollTarget({
+	container,
+	fromLeft,
+	isForward,
+}: {
+	container: HTMLElement;
+	fromLeft: number;
+	isForward: boolean;
+}): number {
 	const itemWidth = container.querySelector('.carousel-item')?.clientWidth ?? container.clientWidth;
 	const maxScroll = container.scrollWidth - container.clientWidth;
 
 	if (isForward) {
-		return container.scrollLeft > maxScroll - itemWidth / 2 ? 0 : container.scrollLeft + itemWidth;
+		return fromLeft > maxScroll - itemWidth / 2 ? 0 : fromLeft + itemWidth;
 	}
 
-	return container.scrollLeft < itemWidth / 2 ? maxScroll : container.scrollLeft - itemWidth;
+	return fromLeft < itemWidth / 2 ? maxScroll : fromLeft - itemWidth;
 }
 
 if (!customElements.get('image-carousel')) {

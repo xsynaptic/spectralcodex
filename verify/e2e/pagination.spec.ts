@@ -35,6 +35,21 @@ test('a pointer-driven change navigates immediately', async ({ page }) => {
 	await expect(page).toHaveURL(paths.locationsIndexPage2);
 });
 
+test('a wheel change after a dismissed pointer press waits for Go', async ({ page }) => {
+	await visit(page, paths.locationsIndex);
+
+	const select = page.getByRole('combobox', { name: t('site.pagination.select.label') });
+
+	await select.click();
+	await select.dispatchEvent('wheel');
+	await select.selectOption({ label: getPageOptionLabel(2) });
+
+	await expect(
+		page.getByRole('button', { name: t('site.pagination.select.submit') }),
+	).toBeVisible();
+	await expect(page).toHaveURL(paths.locationsIndex);
+});
+
 test('a pointer-driven year pick on the Chronology index navigates to that year', async ({
 	page,
 }) => {

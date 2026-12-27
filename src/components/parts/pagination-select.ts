@@ -17,6 +17,8 @@ class PaginationSelect extends HTMLElement {
 	#submit: HTMLButtonElement | undefined;
 
 	connectedCallback() {
+		if (!this.isConnected) return;
+
 		if (!this.#initialized) {
 			this.#enhance();
 			this.#initialized = true;
@@ -31,13 +33,18 @@ class PaginationSelect extends HTMLElement {
 		this.#form.addEventListener('submit', this.#handleSubmit, { signal });
 		this.#select.addEventListener('change', this.#handleChange, { signal });
 		this.#select.addEventListener('pointerdown', this.#handlePointerDown, { signal });
-		this.#select.addEventListener('keydown', this.#handleKeyDown, { signal });
+		this.#select.addEventListener('keydown', this.#clearPointerIntent, { signal });
+		this.#select.addEventListener('wheel', this.#clearPointerIntent, { passive: true, signal });
 	}
 
 	disconnectedCallback() {
 		this.#abortController?.abort();
 		this.#abortController = undefined;
 	}
+
+	#clearPointerIntent = () => {
+		this.#isPointerDriven = false;
+	};
 
 	#enhance() {
 		const form = this.querySelector<HTMLFormElement>('[data-pagination-form]');
@@ -83,10 +90,6 @@ class PaginationSelect extends HTMLElement {
 		}
 
 		this.#syncSubmit();
-	};
-
-	#handleKeyDown = () => {
-		this.#isPointerDriven = false;
 	};
 
 	#handlePointerDown = () => {

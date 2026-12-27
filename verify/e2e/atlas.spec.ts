@@ -87,6 +87,51 @@ test.describe('on a wide viewport', () => {
 		await expect(separator).toHaveAttribute('aria-valuenow', chosenWidth);
 	});
 
+	test('the divider leaves browser shortcuts and a cancelled drag without a new width', async ({
+		page,
+	}) => {
+		const separator = page.getByRole('separator', { name: t('atlas.divider.label') });
+
+		await visit(page, paths.regionDetail);
+		await enterAtlas(page);
+
+		const openedWidth = (await separator.getAttribute('aria-valuenow')) ?? '';
+		const isShortcutLeftAlone = await separator.evaluate((element) =>
+			element.dispatchEvent(
+				new KeyboardEvent('keydown', {
+					altKey: true,
+					bubbles: true,
+					cancelable: true,
+					key: 'ArrowLeft',
+				}),
+			),
+		);
+
+		expect(isShortcutLeftAlone).toBe(true);
+
+		await separator.evaluate((element) => {
+			element.addEventListener('pointerdown', (event) => {
+				if (event instanceof PointerEvent) element.dataset.pointerId = String(event.pointerId);
+			});
+		});
+		await separator.hover();
+		await page.mouse.down();
+
+		const box = await separator.boundingBox();
+
+		await page.mouse.move((box?.x ?? 0) - 100, 400);
+		await expect(separator).toHaveAttribute('data-dragging');
+		await separator.evaluate((element) => {
+			element.dispatchEvent(
+				new PointerEvent('pointercancel', { pointerId: Number(element.dataset.pointerId) }),
+			);
+		});
+		await page.mouse.up();
+
+		await expect(separator).not.toHaveAttribute('data-dragging');
+		await expect(separator).toHaveAttribute('aria-valuenow', openedWidth);
+	});
+
 	test("another of the open Location's Points opens its own popup, with no link to the page it is on", async ({
 		page,
 	}) => {

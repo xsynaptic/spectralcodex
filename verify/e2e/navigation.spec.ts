@@ -51,6 +51,30 @@ test('the keyboard opens a group and Escape hands focus back to its trigger', as
 	await expect(group).toBeHidden();
 });
 
+test('a browser shortcut on a focused trigger is left to the browser', async ({ page }) => {
+	await visit(page, '/');
+
+	const nav = page.getByRole('navigation', { name: t('site.navigation.header.label') });
+	const trigger = nav.getByRole('link', { name: t('collection.regions.labelPlural') });
+
+	await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+	const unclaimed = await trigger.evaluate((element) =>
+		['altKey', 'ctrlKey', 'metaKey'].map((modifier) =>
+			element.dispatchEvent(
+				new KeyboardEvent('keydown', {
+					bubbles: true,
+					cancelable: true,
+					key: 'ArrowLeft',
+					[modifier]: true,
+				}),
+			),
+		),
+	);
+
+	expect(unclaimed).toEqual([true, true, true]);
+});
+
 test('a passing cursor leaves the group holding keyboard focus open', async ({ page }) => {
 	await visit(page, '/');
 
