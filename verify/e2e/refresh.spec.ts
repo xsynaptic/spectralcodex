@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 
+import { deployChangedScript } from '@xsynaptic/astro-refresh/testing';
+
 import { isDev, pageKindPaths, paths } from '#e2e/constants.ts';
 import { expect, getSentEvents, navigateClientSide, stubUmami, test, visit } from '#e2e/test.ts';
 
@@ -9,29 +11,6 @@ async function markDocument(page: Page): Promise<void> {
 
 function isSameDocument(page: Page): Promise<boolean> {
 	return page.evaluate(() => 'isMarkedDocument' in globalThis);
-}
-
-async function deployChangedScript(page: Page, path: string, scriptName: string): Promise<void> {
-	const scriptPattern = new RegExp(String.raw`(/_x/${scriptName}\.[^"]*\.)[\w-]{8}\.js`, 'g');
-	const nextHash = 'NextHash';
-	let deployedUrl = '';
-
-	await page.route(`**/_x/${scriptName}.*.${nextHash}.js`, async (route) => {
-		await route.fulfill({ response: await route.fetch({ url: deployedUrl }) });
-	});
-	await page.route(`**${path}`, async (route) => {
-		const response = await route.fetch();
-		const html = await response.text();
-		const [scriptPath] = html.match(scriptPattern) ?? [];
-
-		if (scriptPath === undefined) throw new Error(`${path} links no ${scriptName} script`);
-
-		deployedUrl = new URL(scriptPath, route.request().url()).href;
-		await route.fulfill({
-			body: html.replaceAll(scriptPattern, (_match, stem: string) => `${stem}${nextHash}.js`),
-			response,
-		});
-	});
 }
 
 test('a changed shared script loads the next page in full, and Back returns to the previous page', async ({
