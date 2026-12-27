@@ -9,7 +9,6 @@ import {
 	expectHistoryArrival,
 	getAtlas,
 	getHeading,
-	getPreviewLink,
 	openInPane,
 	wideViewport,
 } from '#e2e/atlas.ts';
@@ -66,7 +65,6 @@ async function readObserved(page: Page) {
 	};
 }
 
-// The Theme, the Region and the outside Location have no link from the page before them, so one is added to the pane
 async function followLinkTo(page: Page, path: string) {
 	await page.locator(atlasPaneMainSelector).evaluate(
 		(main, { href, id }) => {
@@ -113,7 +111,7 @@ test.describe('the map Scope model on a wide viewport', () => {
 			},
 			{
 				act: async () => {
-					headings.set('temple', await openInPane(page, getPreviewLink(page)));
+					headings.set('temple', await followLinkTo(page, paths.locationSinglePoint));
 				},
 				step: 'YouFollowALink',
 			},

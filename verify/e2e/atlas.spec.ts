@@ -136,14 +136,14 @@ test.describe('on a wide viewport', () => {
 		page,
 	}) => {
 		const { shell } = getAtlas(page);
-		const markers = shell.locator('.maplibregl-marker');
+		const topPoint = shell.locator('.maplibregl-marker').last();
 		const popupTitle = shell.locator(`.maplibregl-popup .${mapControlClassName.popupTitle}`);
 
 		await visit(page, paths.locationMultiPoint);
 		await enterAtlas(page);
 		await expectMapSettled(shell);
 
-		await markers.nth(1).click();
+		await topPoint.click();
 
 		await expect(popupTitle).toBeVisible();
 		await expect(
@@ -156,7 +156,7 @@ test.describe('on a wide viewport', () => {
 		page,
 	}) => {
 		const { canvas, popup, searchInput, searchOpener, shell } = getAtlas(page);
-		const markers = shell.locator('.maplibregl-marker');
+		const topPoint = shell.locator('.maplibregl-marker').last();
 		const filterButton = page.getByRole('button', {
 			name: defaultMapMessages.filterMenuAriaLabel,
 		});
@@ -164,7 +164,7 @@ test.describe('on a wide viewport', () => {
 		await visit(page, paths.locationMultiPoint);
 		await enterAtlas(page);
 		await expectMapSettled(shell);
-		await markers.nth(1).click();
+		await topPoint.click();
 		await expect(popup).toBeVisible();
 
 		await searchOpener.click();
