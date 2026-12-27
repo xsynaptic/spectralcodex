@@ -33,10 +33,6 @@ const getImageUrl = createImageUrlFunction({ imageSource, preset: 'content' });
 const downloadUrl = downloadWidth ? getImageUrl(downloadWidth) : undefined;
 ---
 
-<script>
-	import '#components/image-metadata/image-metadata.ts';
-</script>
-
 <div class="meta-overlay not-prose" data-pagefind-ignore {...props}>
 	<details class="meta-details" data-meta-image={entry.id}>
 		<summary
