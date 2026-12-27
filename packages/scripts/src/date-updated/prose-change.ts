@@ -1,6 +1,6 @@
 const frontmatterPattern = /^---\n.*?\n---(?:\n|$)/s;
 
-export function getProseWords(source: string) {
+function getProseWords(source: string) {
 	const prose = source
 		.replace(frontmatterPattern, '')
 		.replaceAll(/<[^>]*>/g, ' ')

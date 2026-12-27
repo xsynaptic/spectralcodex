@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 
 import { setDateUpdated } from '#date-updated/frontmatter.ts';
-import { findLatestRewrite, parseHistory } from '#date-updated/history.ts';
+import { findLatestRewrite } from '#date-updated/history.ts';
+import { parseHistory } from '#date-updated/parse-history.ts';
 import { getProseChange } from '#date-updated/prose-change.ts';
 
 const missing = '0'.repeat(40);
