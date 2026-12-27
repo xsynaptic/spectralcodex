@@ -35,7 +35,7 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 ---
 
 {options.length > 1 ? (
-	<pagination-select class="block" data-nosnippet data-pagefind-ignore>
+	<pagination-controls class="block" data-nosnippet data-pagefind-ignore>
 		<nav
 			aria-label={label}
 			class:list={[
@@ -47,17 +47,16 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 		>
 			<div class="flex items-center">
 				{counter ? (
-					<span class="text-primary-500 dark:text-primary-600" data-pagination-counter>
+					<span class="text-primary-500 dark:text-primary-600" data-pagination-fallback>
 						{counter}
 					</span>
 				) : undefined}
-				<form class="flex items-center gap-2" data-pagination-form hidden>
+				<form class="flex items-center gap-2" hidden>
 					<span class="relative inline-flex items-center">
 						<select
 							aria-label={selectLabel}
 							autocomplete="off"
-							class="pagination-control overflow-hidden rounded-sm border bg-transparent py-2 pr-6 pl-2 text-ellipsis whitespace-nowrap tabular-nums transition-colors ease-linear md:py-1 dark:bg-primary-900"
-							data-pagination-control
+							class="pagination-select overflow-hidden rounded-sm border bg-transparent py-2 pr-6 pl-2 text-ellipsis whitespace-nowrap tabular-nums transition-colors ease-linear md:py-1 dark:bg-primary-900"
 							name="page"
 						>
 							{hasCurrent ? undefined : (
@@ -83,7 +82,6 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 					) : undefined}
 					<button
 						class="button-outline pagination-submit cursor-pointer rounded-sm border px-3 py-2 font-medium text-accent-500 md:py-1 dark:text-accent-400"
-						data-pagination-submit
 						type="submit"
 					>
 						{submitLabel}
@@ -110,9 +108,11 @@ const isEmptyWithoutScript = !counter && !previous && !next && !middleContent;
 				) : undefined}
 			</div>
 		</nav>
-	</pagination-select>
+	</pagination-controls>
 ) : undefined}
 
 <script>
-	import '#components/parts/pagination-select.ts';
+	import { definePaginationControls } from '@xsynaptic/web-components/pagination-controls';
+
+	definePaginationControls();
 </script>

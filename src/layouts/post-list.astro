@@ -11,8 +11,8 @@ import ContentExcerpt from '#components/content/content-excerpt.astro';
 import ContentHeader from '#components/content/content-header.astro';
 import ContentSection from '#components/content/content-section.astro';
 import MainSite from '#components/main/main-site.astro';
+import PaginationControls from '#components/parts/pagination-controls.astro';
 import PaginationCounter from '#components/parts/pagination-counter.astro';
-import PaginationSelect from '#components/parts/pagination-select.astro';
 import { MicroformatClassNames } from '#components/types.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { getImageFeaturedId } from '#lib/image/image-featured.ts';
@@ -79,6 +79,6 @@ const description = t('collection.posts.description');
 		</div>
 	) : undefined}
 	<ContentSection>
-		<PaginationSelect class="mt-4 md:mt-8" pagination={getPagination(page)} />
+		<PaginationControls class="mt-4 md:mt-8" pagination={getPagination(page)} />
 	</ContentSection>
 </MainSite>

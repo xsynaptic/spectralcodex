@@ -1,4 +1,4 @@
-.pagination-control {
+.pagination-select {
 	appearance: none;
 	border-color: light-dark(var(--color-primary-300), var(--color-primary-600));
 
@@ -28,7 +28,7 @@
 		border-color 150ms linear,
 		background-color 150ms linear;
 
-	&[data-visible] {
+	pagination-controls[data-state='changed'] & {
 		visibility: visible;
 		opacity: 1;
 	}
@@ -36,28 +36,28 @@
 
 /* Only Chromium styles a select today, so the custom picker is progressive enhancement */
 @supports (appearance: base-select) {
-	.pagination-control,
-	.pagination-control::picker(select) {
+	.pagination-select,
+	.pagination-select::picker(select) {
 		appearance: base-select;
 	}
 
 	/* Hide the base-appearance picker icon; we render our own chevron */
-	.pagination-control::picker-icon {
+	.pagination-select::picker-icon {
 		display: none;
 	}
 
-	.pagination-control option::checkmark {
+	.pagination-select option::checkmark {
 		display: none;
 	}
 
-	.pagination-control option[selected]::after {
+	.pagination-select option[selected]::after {
 		order: 1;
 		margin-inline-start: calc(var(--spacing) * 2);
 		color: var(--color-accent-400);
 		content: var(--content-bullet);
 	}
 
-	.pagination-control:open {
+	.pagination-select:open {
 		border-color: var(--color-accent-500);
 	}
 
@@ -66,11 +66,11 @@
 		transition-behavior: allow-discrete;
 	}
 
-	.pagination-control:open ~ .pagination-arrow {
+	.pagination-select:open ~ .pagination-arrow {
 		transform: scaleY(-1);
 	}
 
-	.pagination-control::picker(select) {
+	.pagination-select::picker(select) {
 		min-inline-size: anchor-size(width);
 		max-height: 240px;
 		overflow-y: auto;
@@ -91,7 +91,7 @@
 		}
 	}
 
-	.pagination-control option {
+	.pagination-select option {
 		display: flex;
 		align-items: center;
 		height: 30px;
@@ -102,19 +102,19 @@
 		cursor: pointer;
 	}
 
-	.pagination-control option:focus {
+	.pagination-select option:focus {
 		color: light-dark(var(--color-accent-800), var(--color-accent-50));
 		background-color: light-dark(var(--color-accent-100), var(--color-accent-900));
 	}
 
 	@media (hover: hover) {
-		.pagination-control option:hover {
+		.pagination-select option:hover {
 			color: light-dark(var(--color-accent-800), var(--color-accent-50));
 			background-color: light-dark(var(--color-accent-100), var(--color-accent-900));
 		}
 	}
 
-	.pagination-control option:checked {
+	.pagination-select option:checked {
 		font-weight: var(--font-weight-semibold);
 		color: light-dark(var(--color-accent-700), var(--color-accent-300));
 	}

@@ -6,7 +6,7 @@ import { getDateTimeFormat } from '@spectralcodex/shared/i18n';
 import ChronologyNavigationItem from '#components/chronology/chronology-navigation-item.astro';
 import Anchor from '#components/parts/anchor.astro';
 import DividedItem from '#components/parts/divided-item.astro';
-import PaginationSelect from '#components/parts/pagination-select.astro';
+import PaginationControls from '#components/parts/pagination-controls.astro';
 import { getChronologyYearPagination } from '#lib/collections/chronology/chronology-queries.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { getSitePath } from '#lib/utils/routing.ts';
@@ -46,9 +46,9 @@ function getMonthName(month: string) {
 	]}
 	{...props}
 >
-	<PaginationSelect pagination={yearPagination}>
+	<PaginationControls pagination={yearPagination}>
 		<slot />
-	</PaginationSelect>
+	</PaginationControls>
 	{currentYear && currentMonth && months.length > 0 ? (
 		<div class="flex gap-1">
 			<DividedItem class="shrink-0" dividerContent="chevron">

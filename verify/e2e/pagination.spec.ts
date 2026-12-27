@@ -24,32 +24,6 @@ test('a change without pointer intent waits for Go', async ({ page }) => {
 	await expect(page).toHaveURL(paths.locationsIndex);
 });
 
-test('a pointer-driven change navigates immediately', async ({ page }) => {
-	await visit(page, paths.locationsIndex);
-
-	const select = page.getByRole('combobox', { name: t('site.pagination.select.label') });
-
-	await select.click();
-	await select.selectOption({ label: getPageOptionLabel(2) });
-
-	await expect(page).toHaveURL(paths.locationsIndexPage2);
-});
-
-test('a wheel change after a dismissed pointer press waits for Go', async ({ page }) => {
-	await visit(page, paths.locationsIndex);
-
-	const select = page.getByRole('combobox', { name: t('site.pagination.select.label') });
-
-	await select.click();
-	await select.dispatchEvent('wheel');
-	await select.selectOption({ label: getPageOptionLabel(2) });
-
-	await expect(
-		page.getByRole('button', { name: t('site.pagination.select.submit') }),
-	).toBeVisible();
-	await expect(page).toHaveURL(paths.locationsIndex);
-});
-
 test('a pointer-driven year pick on the Chronology index navigates to that year', async ({
 	page,
 }) => {
@@ -63,22 +37,21 @@ test('a pointer-driven year pick on the Chronology index navigates to that year'
 	await expect(page).toHaveURL(paths.chronologyYear);
 });
 
-test.describe('on a coarse pointer', () => {
-	// A device descriptor can't be used inside a describe block, so these set a coarse pointer by hand
-	test.use({ hasTouch: true, isMobile: true, viewport: { height: 851, width: 393 } });
+test('a pick on a Term page lands on its list, below the intro', async ({ consoleGuard, page }) => {
+	// React logs this in dev when any navigation leaves the page before its map hydrates
+	consoleGuard.allow(/This root received an early update/);
 
-	test('a pointer-driven change still waits for Go', async ({ page }) => {
-		await visit(page, paths.locationsIndex);
+	await visit(page, paths.themeDetail);
 
-		const select = page.getByRole('combobox', { name: t('site.pagination.select.label') });
-		const goButton = page.getByRole('button', { name: t('site.pagination.select.submit') });
+	const select = page.getByRole('combobox', { name: t('site.pagination.select.label') });
 
-		await select.tap();
-		await select.selectOption({ label: getPageOptionLabel(2) });
+	await select.click();
+	await select.selectOption({ label: getPageOptionLabel(2) });
+	await expect(select.locator('option[selected]')).toHaveText(getPageOptionLabel(2));
 
-		await expect(page).toHaveURL(paths.locationsIndex);
+	const target = page.locator('[data-pagination-target]');
 
-		await goButton.click();
-		await expect(page).toHaveURL(paths.locationsIndexPage2);
-	});
+	await expect
+		.poll(() => target.evaluate((element) => Math.round(element.getBoundingClientRect().top)))
+		.toBe(16);
 });

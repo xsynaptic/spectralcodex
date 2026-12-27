@@ -3,8 +3,8 @@ import AuthorCard from '#components/parts/author-card.astro';
 import CardFrame from '#components/parts/card-frame.astro';
 import Grid from '#components/parts/grid.astro';
 import NoticeBox from '#components/parts/notice-box.astro';
+import PaginationControls from '#components/parts/pagination-controls.astro';
 import PaginationCounter from '#components/parts/pagination-counter.astro';
-import PaginationSelect from '#components/parts/pagination-select.astro';
 import { NoticeBoxSeverityEnum } from '#components/types.ts';
 import {
 	createSamplePage,
@@ -62,15 +62,15 @@ const noticeSeverities = Object.values(NoticeBoxSeverityEnum);
 		</div>
 	</Specimen>
 	<Specimen
-		name="pagination-select"
+		name="pagination-controls"
 		note="Pages 1 of 1 (renders nothing) and 3 of 12, then years without and with a current year."
-		source="components/parts/pagination-select.astro"
+		source="components/parts/pagination-controls.astro"
 	>
 		<div class="flex flex-col gap-4">
-			<PaginationSelect pagination={getPagination(samplePageFirst)} />
-			<PaginationSelect pagination={getPagination(samplePageMiddle)} />
-			<PaginationSelect pagination={getChronologyYearPagination(sampleChronologyYears)} />
-			<PaginationSelect
+			<PaginationControls pagination={getPagination(samplePageFirst)} />
+			<PaginationControls pagination={getPagination(samplePageMiddle)} />
+			<PaginationControls pagination={getChronologyYearPagination(sampleChronologyYears)} />
+			<PaginationControls
 				pagination={getChronologyYearPagination(sampleChronologyYears, sampleChronologyYears.at(2))}
 			/>
 		</div>

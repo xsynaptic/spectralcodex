@@ -342,8 +342,8 @@ importers:
         specifier: ^5.1.7
         version: 5.1.7(supports-color@9.4.0)
       '@xsynaptic/web-components':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@xsynaptic/word-count':
         specifier: ^1.0.1
         version: 1.0.1
@@ -3426,8 +3426,8 @@ packages:
   '@xsynaptic/unified-tools@5.1.7':
     resolution: {integrity: sha512-mtEgUEcam2NLMXOV5XQ6NgBePaBngmqnAdoZ3/FX9OawsHTbymkwjHWWeDYLiDxEW7e7ChJF5EQZOjWXEAaWQQ==}
 
-  '@xsynaptic/web-components@0.2.0':
-    resolution: {integrity: sha512-7GD3E5qL6t43EM4wYtdqXmWldul+MQUvSU7wXwACk39Zr6ph7DSEDfvLvgOYem8ybagO2+4jvZWAt5cTebAigw==}
+  '@xsynaptic/web-components@0.3.0':
+    resolution: {integrity: sha512-5CV7HzmkMl0w+5TUCqAD6Hyny0vc4Kc0dd/5YjOs9cP59KLncviyzQ8lUvddUYN/G+cK6x1bT42xirUoh/NE3g==}
 
   '@xsynaptic/word-count@1.0.1':
     resolution: {integrity: sha512-KWtaz9Vm17xoFfcekheEVlU7yCNqG5yOZvRGg0b+/a83VHL8/fNLqFLCBnQpqzfT745zXQNRR9kceuKH5L+T8A==}
@@ -9676,7 +9676,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@xsynaptic/web-components@0.2.0':
+  '@xsynaptic/web-components@0.3.0':
     dependencies:
       fastest-levenshtein: 1.0.16
 

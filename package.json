@@ -109,7 +109,7 @@
 		"@xsynaptic/share-kit": "^0.11.0",
 		"@xsynaptic/stylelint-config": "^2.0.1",
 		"@xsynaptic/unified-tools": "^5.1.7",
-		"@xsynaptic/web-components": "^0.2.0",
+		"@xsynaptic/web-components": "^0.3.0",
 		"@xsynaptic/word-count": "^1.0.1",
 		"astro-compressor": "^2.0.2",
 		"astro-seo": "^1.2.0",
