@@ -14,6 +14,7 @@
 		"check-links": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/check-links/index.ts",
 		"content-schemas": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/content-schemas/index.ts",
 		"data-layers": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/data-layers/index.ts",
+		"date-updated": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/date-updated/index.ts",
 		"deploy-app": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/deploy/deploy-app.cli.ts",
 		"deploy-caddy": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/deploy/deploy-caddy.cli.ts",
 		"deploy-images": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/deploy/deploy-images.cli.ts",
