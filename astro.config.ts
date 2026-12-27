@@ -258,6 +258,18 @@ export default defineConfig({
 				unusedSymbols: ['maplibregl-ctrl-logo'],
 			},
 		},
+		environments: {
+			client: {
+				build: {
+					rolldownOptions: {
+						output: {
+							entryFileNames: ({ name }) =>
+								`${assetsPath}/${name.replace('_astro_type_script_index_0_lang', '')}.[hash].js`,
+						},
+					},
+				},
+			},
+		},
 		optimizeDeps: {
 			include: ['@turf/centroid', '@turf/distance', '@turf/helpers'],
 		},
