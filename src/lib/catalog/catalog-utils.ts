@@ -2,7 +2,6 @@ import * as R from 'remeda';
 
 import type { CatalogCollectionKey, CatalogItem } from '#lib/catalog/catalog-types.ts';
 
-// Cap on the shuffled "more from this entry" sample shown on region/theme entry pages
 const relatedCatalogItemsLimit = 25;
 
 // Regions, themes, series, and pages link structurally; only these link editorially
@@ -11,11 +10,6 @@ const editorialCollections = new Set<CatalogCollectionKey>(['locations', 'posts'
 // Pre-migration originals; too small to hold up at hero scale
 const legacyImagePrefix = 'errata/';
 
-/**
- * Split an entry's related items into a featured set and a shuffled remainder.
- * Featured = items with a featured image, newest first. The remainder is everything
- * in `rest` not already featured, shuffled and capped; the count is the full remainder size.
- */
 export function buildEntryCatalogItems(
 	featured: ReadonlyArray<CatalogItem>,
 	rest: ReadonlyArray<CatalogItem>,
@@ -36,7 +30,7 @@ export function buildEntryCatalogItems(
 	const catalogItemsAll = R.pipe(
 		rest,
 		R.filter((item) => !featuredIds.has(item.id)),
-		R.shuffle(),
+		R.sort(sortCatalogByEntryQuality),
 	);
 
 	return {

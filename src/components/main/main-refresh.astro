@@ -1,0 +1,9 @@
+<script>
+	import { refreshOutdatedTab } from '@xsynaptic/astro-refresh';
+
+	import { sendEvent } from '#lib/analytics/analytics-events.ts';
+
+	refreshOutdatedTab(() => {
+		sendEvent('deploy-refresh');
+	});
+</script>

@@ -5,7 +5,7 @@ import { createEventSender } from '@xsynaptic/analytics';
 import { createUmamiAttributes, umamiTransport } from '@xsynaptic/analytics/umami';
 
 export interface AnalyticsEvents extends Record<MapTrackName, MapTrackDetail['data']> {
-	'build-version-reload': { staleHours: number };
+	'deploy-refresh': undefined;
 	'image-download': { image: string };
 	'image-metadata-open': { image: string };
 	'map-search-empty': { mapId?: string; query: string };

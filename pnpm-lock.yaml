@@ -300,8 +300,11 @@ importers:
         specifier: ^0.17.0
         version: 0.17.0(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))
       '@xsynaptic/astro-pagefind':
-        specifier: ^0.3.0
-        version: 0.3.0(@pagefind/component-ui@1.6.0)(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)
+        specifier: ^0.3.1
+        version: 0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)
+      '@xsynaptic/astro-refresh':
+        specifier: ^0.1.0
+        version: 0.1.0(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@xsynaptic/astro-scripts':
         specifier: ^0.18.2
         version: 0.18.2(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(satteri@0.11.7)
@@ -3321,8 +3324,8 @@ packages:
       astro: ^7.4.2
       sharp: ^0.35
 
-  '@xsynaptic/astro-pagefind@0.3.0':
-    resolution: {integrity: sha512-Qj+0to/FaPhCfZjxVji8+1Juigibd70jcIauF66GiGuu9MN7z1MAwrnyMVWMgAaNK1lD3DjuB79HCPEIc/xEQQ==}
+  '@xsynaptic/astro-pagefind@0.3.1':
+    resolution: {integrity: sha512-7gUSBQh1rJgeW9zlWjA3kNepTL5KH5dWuRd62yZHyWOTHtuCuZGtXxYfFQ5S8ByXrF8GihsmTUOb7v9o66w24A==}
     engines: {node: '>=24.0.0'}
     peerDependencies:
       '@pagefind/component-ui': ^1.6.0
@@ -3331,6 +3334,11 @@ packages:
     peerDependenciesMeta:
       '@pagefind/component-ui':
         optional: true
+
+  '@xsynaptic/astro-refresh@0.1.0':
+    resolution: {integrity: sha512-oEWeTbg2rUKrIDCpUwNs1WOCa885SQ8n4Moxw3yXjKEExZISisspsPWpZbDD2hhwO/UcD5XvcRiFYg1/ljsO2A==}
+    peerDependencies:
+      astro: ^7.4.2
 
   '@xsynaptic/astro-scripts@0.18.2':
     resolution: {integrity: sha512-0fi4G3592BUO0/cKXeLW/0XK7uj8NHP3gEuniLKGlckjw/KodVAGBX0rqp7aAEKKCw2BeKnDUX2dfPGGQvq26g==}
@@ -9514,7 +9522,7 @@ snapshots:
       sharp: 0.35.6(@types/node@26.6.6)
       zod: 4.6.7
 
-  '@xsynaptic/astro-pagefind@0.3.0(@pagefind/component-ui@1.6.0)(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)':
+  '@xsynaptic/astro-pagefind@0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)':
     dependencies:
       astro: 7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       pagefind: 1.6.0
@@ -9522,6 +9530,10 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@pagefind/component-ui': 1.6.0
+
+  '@xsynaptic/astro-refresh@0.1.0(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
   '@xsynaptic/astro-scripts@0.18.2(astro@7.5.3(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(satteri@0.11.7)':
     dependencies:

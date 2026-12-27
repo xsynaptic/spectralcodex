@@ -13,8 +13,8 @@ import type { Thing } from '#lib/utils/seo-structured-data.ts';
 import AtlasMap from '#components/atlas/atlas-map.astro';
 import AtlasSetup from '#components/atlas/atlas-setup.astro';
 import Analytics from '#components/main/main-analytics.astro';
-import BuildVersion from '#components/main/main-build-version.astro';
 import Meta from '#components/main/main-meta.astro';
+import Refresh from '#components/main/main-refresh.astro';
 import Sprites from '#components/main/main-sprites.astro';
 import Stylesheet from '#components/main/main-stylesheet.astro';
 import ModeManagerSetup from '#components/mode-manager/mode-manager-setup.astro';
@@ -79,7 +79,7 @@ const t = getTranslations();
 		/>
 		<Analytics />
 		<ClientRouter />
-		<BuildVersion />
+		<Refresh />
 		<link
 			href={getBasePath('rss.xml')}
 			rel="alternate"

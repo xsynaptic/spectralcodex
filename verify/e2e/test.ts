@@ -80,6 +80,7 @@ export const test = base.extend<{ consoleGuard: ConsoleGuard; site: SitePaths }>
 });
 
 export async function navigateClientSide(page: Page, path: string) {
+	await page.waitForLoadState('load');
 	await page.evaluate(
 		(href) =>
 			new Promise<void>((resolve) => {

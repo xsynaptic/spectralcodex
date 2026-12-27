@@ -243,7 +243,6 @@ const translationStrings = {
 		'site.footer.feed.label': 'RSS Feed',
 		'site.footer.powered.label': 'Powered by',
 		'site.footer.sourceCode.label': 'Source Code',
-		'site.footer.updated.label': 'Site updated on',
 		'site.mode.toggle.dark.label': 'Switch to dark mode',
 		'site.mode.toggle.light.label': 'Switch to light mode',
 		'site.navigation.footer.label': 'Footer',

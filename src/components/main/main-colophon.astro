@@ -1,6 +1,5 @@
 ---
 import Anchor from '#components/parts/anchor.astro';
-import DateDisplay from '#components/parts/date-display.astro';
 import DividedItem from '#components/parts/divided-item.astro';
 import Icon from '#components/parts/icon.astro';
 import { siteYearFounded } from '#constants.ts';
@@ -10,8 +9,7 @@ import { formatStringTemplate } from '#lib/utils/text.ts';
 
 const siteUrl = getSitePath();
 
-const dateBuild = new Date();
-const currentYear = dateBuild.getFullYear();
+const currentYear = new Date().getFullYear();
 
 const t = getTranslations();
 ---
@@ -27,11 +25,6 @@ const t = getTranslations();
 		<span aria-hidden="true" class="text-primary-400 dark:text-primary-500">
 			※
 		</span>{' '}
-		<span>
-			{t('site.footer.updated.label')} <DateDisplay date={dateBuild} />
-		</span>
-	</DividedItem>
-	<DividedItem dividerColor="muted">
 		<span>
 			{formatStringTemplate(t('site.footer.copyright.label'), {
 				currentYear,

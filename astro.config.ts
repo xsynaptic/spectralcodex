@@ -251,21 +251,12 @@ export default defineConfig({
 			// Inlines only the smallest client scripts; anything larger stays a separate file for cache granularity
 			assetsInlineLimit: 1024,
 			cssTarget,
-			rolldownOptions: {
-				output: {
-					chunkFileNames: 'js/c-[hash].js',
-					entryFileNames: 'js/a-[hash].js',
-				},
-			},
 		},
 		css: {
 			lightningcss: {
 				// MapLibre's logo control never mounts and its data-URI rules are half of maplibre-gl.css
 				unusedSymbols: ['maplibregl-ctrl-logo'],
 			},
-		},
-		define: {
-			'import.meta.env.BUILD_VERSION': JSON.stringify(String(Date.now())),
 		},
 		optimizeDeps: {
 			include: ['@turf/centroid', '@turf/distance', '@turf/helpers'],

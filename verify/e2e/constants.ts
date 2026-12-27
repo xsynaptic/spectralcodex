@@ -30,6 +30,29 @@ export const paths = {
 	themeDetail: '/themes/taiwan-japanese-colonial-era/',
 } as const;
 
+export const pageKindPaths = [
+	'/',
+	paths.locationsIndex,
+	paths.locationsIndexPage2,
+	paths.locationMultiPoint,
+	paths.locationSinglePoint,
+	paths.regionDetail,
+	paths.regionDetailAncestor,
+	'/regions/',
+	paths.seriesDetail,
+	'/series/',
+	paths.themeDetail,
+	'/themes/',
+	'/resources/',
+	paths.chronologyIndex,
+	paths.chronologyYear,
+	'/atlas/',
+	'/build-stats/',
+	'/houlong-tongxing-old-street/',
+	'/about/',
+	'/no-such-page/',
+];
+
 function readDevServerUrl(): string {
 	const { url } = JSON.parse(readFileSync('.astro/dev.json', 'utf8')) as { url: string };
 
