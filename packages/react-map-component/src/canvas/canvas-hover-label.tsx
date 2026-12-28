@@ -1,7 +1,7 @@
 import type { MapSourceItem } from '@spectralcodex/map-codec';
 import type { FC } from 'react';
 
-import { getMapRowLabel } from '@spectralcodex/map-codec';
+import { joinMapTitles } from '@spectralcodex/map-codec';
 import { Marker } from 'react-map-gl/maplibre';
 
 import type { MapHoverCluster } from '#lib/types.ts';
@@ -17,6 +17,7 @@ const MapHoverPointLabel: FC<{ row: MapSourceItem }> = function MapHoverPointLab
 	const isDarkMode = useIsDarkMode();
 	const paint = getPointsLabelPaint(isDarkMode);
 	const [longitude, latitude] = row.geometry.coordinates;
+	const { pointTitle, pointTitleMultilingual, title, titleMultilingual } = row.properties;
 
 	return (
 		<Marker
@@ -26,7 +27,10 @@ const MapHoverPointLabel: FC<{ row: MapSourceItem }> = function MapHoverPointLab
 			longitude={longitude}
 			style={{ color: paint['text-color'], WebkitTextStrokeColor: paint['text-halo-color'] }}
 		>
-			{getMapRowLabel(row.properties)}
+			<span>{joinMapTitles(title, pointTitle)}</span>
+			{titleMultilingual === undefined ? undefined : (
+				<span>({joinMapTitles(titleMultilingual, pointTitleMultilingual)})</span>
+			)}
 		</Marker>
 	);
 };

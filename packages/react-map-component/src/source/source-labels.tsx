@@ -20,6 +20,7 @@ export function getPointsLabelPaint(isDarkMode: boolean) {
 	} satisfies SymbolLayerSpecification['paint'];
 }
 
+// MapLibre breaks lines between ideographs; `\u{200B}` makes it avoid that, and the wider maximum fits long names
 function getTargetsLabelLayerStyle({
 	isDarkMode,
 	targetIds,
@@ -34,12 +35,16 @@ function getTargetsLabelLayerStyle({
 			'text-field': [
 				'case',
 				['has', 'pointTitleMultilingual'],
-				['concat', ['get', 'pointTitle'], ' (', ['get', 'pointTitleMultilingual'], ')'],
+				['concat', ['get', 'pointTitle'], '\n\u{200B}(', ['get', 'pointTitleMultilingual'], ')'],
 				['get', 'pointTitle'],
 			],
 			'text-font': ['Noto Sans Medium'],
 			'text-justify': 'auto',
-			'text-max-width': 8,
+			'text-max-width': [
+				'max',
+				8,
+				['+', 1, ['length', ['coalesce', ['get', 'pointTitleMultilingual'], '']]],
+			],
 			'text-radial-offset': 0.9,
 			'text-size': 11,
 			'text-variable-anchor': ['bottom', 'top', 'right', 'left'],

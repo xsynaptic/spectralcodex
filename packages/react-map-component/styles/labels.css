@@ -8,14 +8,14 @@
 }
 
 .map-label {
-	max-width: 20em;
+	display: grid;
+	grid-template-columns: minmax(min-content, 16em);
 	padding-bottom: 0.9em;
 	font-size: 11px;
 	text-align: center;
 	line-break: strict;
 	word-break: keep-all;
 	text-wrap: balance;
-	overflow-wrap: anywhere;
 	-webkit-text-stroke-width: 2.4px;
 }
 
