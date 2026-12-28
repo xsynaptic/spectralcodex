@@ -25,6 +25,7 @@ import { mapDisplayRegionIds } from '#constants.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
 import { getRoundedLngLat } from '#lib/map/map-utils.ts';
 import { isGeometryHidden } from '#lib/utils/content-policy.ts';
+import { renderDescriptionHtml } from '#lib/utils/description.ts';
 
 export type MapLocationFeature = Feature<MapSourceItem['geometry'], MapFeatureProperties> & {
 	id: string;
@@ -293,7 +294,9 @@ function getGeometryFeatureProperties(
 		._imageThumbnail;
 
 	return {
-		description: geometry.description ?? entry.data._descriptionHtml,
+		description: geometry.description
+			? renderDescriptionHtml(geometry.description)
+			: entry.data._descriptionHtml,
 		precision: geometry.precision ?? entry.data.precision,
 		status: geometry.status ?? entry.data.status,
 		...(popupImageSources === null ? {} : { popupImageSources }),

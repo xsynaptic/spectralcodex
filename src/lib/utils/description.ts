@@ -6,8 +6,12 @@ import { hash } from 'ohash';
 import * as R from 'remeda';
 
 import { mdxComponents } from '#config/mdx-components.ts';
-import { renderMarkdownInline } from '#lib/utils/text.ts';
-import { stripFootnoteReferences, stripMdxComponents, textClipper } from '#lib/utils/text.ts';
+import {
+	renderMarkdownInline,
+	stripFootnoteReferences,
+	stripMdxComponents,
+	textClipper,
+} from '#lib/utils/text.ts';
 
 export interface DescriptionEntry {
 	body?: string | undefined;
@@ -30,6 +34,10 @@ const descriptionSchema = {
 	tagNames: ['em', 'strong', 'span'],
 };
 
+export function renderDescriptionHtml(source: string): string {
+	return sanitizeHtml(renderMarkdownInline(source), descriptionSchema);
+}
+
 export function createDescriptionRenderers({ cache }: { cache: Cache<DescriptionRendered> }) {
 	// Render and cache both HTML and plain-text forms of an entry's description in a single parse
 	function getDescriptionRendered(entry: DescriptionEntry): DescriptionRendered | undefined {
@@ -51,10 +59,8 @@ export function createDescriptionRenderers({ cache }: { cache: Cache<Description
 
 		if (cached) return cached;
 
-		const rawHtml = renderMarkdownInline(source);
-
-		const html = sanitizeHtml(rawHtml, descriptionSchema);
-		const stripped = stripTags(rawHtml).replaceAll(/\s+/g, ' ').trim();
+		const html = renderDescriptionHtml(source);
+		const stripped = stripTags(renderMarkdownInline(source)).replaceAll(/\s+/g, ' ').trim();
 		const text = textClipper(stripped, { wordCount: wordCountFinal });
 
 		const rendered: DescriptionRendered = { html, text };

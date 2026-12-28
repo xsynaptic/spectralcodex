@@ -143,6 +143,21 @@ describe('getLocationFeatures properties', () => {
 		expect(properties?.precision).toBe(2);
 	});
 
+	test('renders a point description as sanitized inline HTML', () => {
+		const result = getLocationFeatures([
+			makeLocation('taiwan-grand-shrine', {
+				geometry: makePoint(121.5, 25, {
+					description: 'A pair of *komainu* in [Jiantan Park](/jiantan-park) (劍潭公園)',
+				}),
+				title: 'Taiwan Grand Shrine',
+			}),
+		]);
+
+		expect(result[0]?.properties.description).toBe(
+			'A pair of <em>komainu</em> in Jiantan Park (<span class="cjk-text">劍潭公園</span>)',
+		);
+	});
+
 	const thumbnail = [{ path: 'thumb-350x233.webp', width: 350 }];
 
 	test('marks what a Point of a multi-Point Location sets itself, and nothing it inherits', () => {
