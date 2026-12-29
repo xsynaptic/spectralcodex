@@ -3,27 +3,25 @@ import type { KnipConfig } from 'knip';
 export default {
 	workspaces: {
 		'.': {
-			// MDX auto-import components; referenced via satteri-auto-import, not static imports
-			// The inventory page is injected as a route under `astro dev`, never imported
+			// MDX components are added by satteri-auto-import, so nothing imports them directly
+			// The inventory page is added as a route while `astro dev` runs, so nothing imports it either
 			entry: [
 				'src/components/mdx/*.astro',
 				'src/dev/inventory/inventory.astro',
 				'src/dev/inventory/inventory-og-image.ts',
-				'src/lib/atlas/atlas-directive.ts', // Client directive entrypoint; registered by path, not imported
-				'deploy/cache-warmer/cache-warm.ts', // Docker container entrypoint, not imported
+				'src/lib/atlas/atlas-directive.ts', // This client directive is registered by its path, so nothing imports it
+				'deploy/cache-warmer/cache-warm.ts', // The Docker container runs this file directly
 			],
 		},
 		'packages/content': {
 			entry: ['.mdxlintrc.mjs', 'global.d.ts'],
-			ignoreBinaries: ['check-content', 'content-schemas', 'fix-content', 'validate-content'],
 		},
 		'packages/content-demo': {
 			entry: ['.mdxlintrc.mjs'],
-			ignoreBinaries: ['check-content-demo', 'fix-content-demo'],
 		},
 		'packages/scripts': {
 			ignoreDependencies: [
-				'@fontsource/.+', // loaded dynamically via require.resolve in og-image
+				'@fontsource/.+', // The og-image script finds these at runtime with `require.resolve`
 			],
 		},
 	},

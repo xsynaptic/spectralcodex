@@ -5,17 +5,18 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 interface FontsourceConfig {
-	// Font family name as referenced by `fontFamily` in the template
+	// The family name that the templates use in `fontFamily`
 	name: string;
-	// @fontsource package without the scope (*e.g.* noto-serif-tc)
+	// The @fontsource package name without its scope, such as noto-serif-tc
 	package: string;
 	variants: Array<FontVariant>;
 }
 
 interface FontVariant {
+	// This subset is loaded from its numbered slices, because the single file for it leaves out rarer characters
+	slicedSubset?: string;
 	style: 'italic' | 'normal';
-	// The named CJK subsets leave out rarer characters, which the numbered slices cover between them
-	subsets: 'numbered' | Array<string>;
+	subsets: Array<string>;
 	weight: number;
 }
 
@@ -28,7 +29,15 @@ const fontConfigs: Array<FontsourceConfig> = [
 	{
 		name: 'Noto Serif TC',
 		package: 'noto-serif-tc',
-		variants: [{ style: 'normal', subsets: 'numbered', weight: 700 }],
+		variants: [
+			{
+				slicedSubset: 'chinese-traditional',
+				style: 'normal',
+				// The `extra` file holds thousands of rare Han characters that the slices leave out
+				subsets: ['extra', 'latin-ext'],
+				weight: 700,
+			},
+		],
 	},
 	{
 		name: 'Noto Serif Thai',
@@ -38,26 +47,31 @@ const fontConfigs: Array<FontsourceConfig> = [
 	{
 		name: 'Zen Antique',
 		package: 'zen-antique',
-		variants: [{ style: 'normal', subsets: 'numbered', weight: 400 }],
+		variants: [{ slicedSubset: 'japanese', style: 'normal', subsets: ['extra'], weight: 400 }],
 	},
 ];
 
-// @fontsource packages are resolved by a computed path, so knip cannot see them; see knip.config.ts
+// The package path is computed, so knip cannot see these dependencies and knip.config.ts ignores them
 const resolver = createRequire(import.meta.url);
 
 async function getFilenames(directory: string, packageName: string, variant: FontVariant) {
-	const suffix = `-${String(variant.weight)}-${variant.style}.woff2`;
+	const suffix = `${String(variant.weight)}-${variant.style}`;
+	const named = variant.subsets.map((subset) => `${packageName}-${subset}-${suffix}.woff2`);
 
-	if (variant.subsets !== 'numbered') {
-		return variant.subsets.map((subset) => `${packageName}-${subset}${suffix}`);
-	}
+	if (!variant.slicedSubset) return named;
 
-	const numbered = new RegExp(
-		String.raw`^${packageName}-\d+-${String(variant.weight)}-${variant.style}\.woff2$`,
+	const slice = new RegExp(
+		String.raw`^${packageName}-${variant.slicedSubset}-${suffix}-\d+\.woff2$`,
 	);
 	const filenames = await fs.readdir(directory);
+	const slices = filenames.filter((filename) => slice.test(filename));
 
-	return filenames.filter((filename) => numbered.test(filename));
+	// Without this check, a release that renames the slices would quietly leave CJK titles off the cards
+	if (slices.length === 0) {
+		throw new Error(`No ${variant.slicedSubset} slices found in @fontsource/${packageName}`);
+	}
+
+	return [...slices, ...named];
 }
 
 export async function loadOpenGraphFonts(): Promise<Array<Font>> {

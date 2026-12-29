@@ -10,7 +10,7 @@ import type { OpenGraphSource } from '#og-image/generate.ts';
 import { loadOpenGraphFonts } from '#og-image/fonts.ts';
 import { createRenderer, decodeSource } from '#og-image/generate.ts';
 
-// Fonts and glyph outlines live on the renderer, so the first card builds one for every card after it
+// The renderer keeps the fonts it has loaded, so the first card builds one and every later card reuses it
 let renderCard: Promise<ReturnType<typeof createRenderer>> | undefined;
 
 async function createRenderCard() {

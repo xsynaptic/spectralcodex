@@ -22,10 +22,15 @@
 		"dev-dependency-in-production": "off",
 		"unused-dependency-override": "off",
 		"misconfigured-dependency-override": "off",
+		"unconsumed-workspace-export": "error",
+		"unused-package-import": "error",
+		"missing-package-target": "error",
 		"re-export-cycle": "error",
 		"package-cycle": "error",
 		"unused-component-prop": "error",
 		"test-only-export": "error",
+		"test-only-file": "error",
+		"low-signal-test": "error",
 		"stale-suppression": "error",
 		"missing-suppression-reason": "error",
 		"policy-violation": "error",
@@ -34,20 +39,23 @@
 		"high-cyclomatic-complexity": "error",
 		"long-file": "error",
 	},
-	// These constants belong to the e2e suite, so only tests ever import them
-	"overrides": [{ "files": ["verify/e2e/**"], "rules": { "test-only-export": "off" } }],
+	// Test helpers and the e2e suite exist for tests, so only tests ever import them
+	"overrides": [
+		{ "files": ["verify/e2e/**"], "rules": { "test-only-export": "off" } },
+		{ "files": ["verify/e2e/**", "**/*-test-utils.ts"], "rules": { "test-only-file": "off" } },
+	],
 	"health": {
-		// CRAP is off; without Istanbul data fallow would only be guessing at coverage from the module graph
+		// The CRAP score is turned off because we give fallow no coverage data, so it could only guess from the module graph
 		"maxCrap": 0,
 		"maxCognitive": 12,
 		"maxFileLines": 500,
 	},
 	"duplication": {
 		"minTokens": 40,
-		// Zero would mean no limit, so a threshold just above it fails on any clone group
+		// Fallow reads zero as no limit, so this sits just above zero to make any duplication fail
 		"threshold": 0.01,
 	},
-	// Runs only on demand; at the 0.80 default it mostly finds shared idiom rather than shared logic
+	// We only run this check by hand, and at the default of 0.80 it mostly finds code that looks alike but does different things
 	"similarCode": { "threshold": 0.9 },
 	"boundaries": {
 		// A file takes the first zone it matches, so the map zones and `shared-map` come before the catch-all `packages`

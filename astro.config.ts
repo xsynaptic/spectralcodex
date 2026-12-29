@@ -44,7 +44,7 @@ const buildAssetsPath = env.BUILD_ASSETS_PATH;
 const devServerUrl = env.DEV_SERVER_URL ?? 'http://localhost:4321/';
 const prodServerUrl = env.PROD_SERVER_URL;
 
-// `astro:env` reads an empty value as unset, so these must too or the integrations and pages disagree
+// `astro:env` reads an empty value as unset, so these have to do the same or the integrations and pages would disagree
 const contentMediaPath = env.CONTENT_MEDIA_PATH || contentMediaPathDefault;
 const customCachePath = env.CUSTOM_CACHE_PATH || customCachePathDefault;
 const imageBaseUrl = env.IMAGE_BASE_URL || imageBaseUrlDefault;
@@ -138,7 +138,7 @@ export default defineConfig({
 	experimental: {
 		contentIntellisense: true,
 	},
-	// Fallback stacks live in theme.css because they chain Chinese fonts after each Latin font
+	// The fallback fonts are listed in theme.css, because Chinese fonts have to follow each Latin font there
 	fonts: [
 		{
 			cssVariable: '--font-commissioner',
@@ -147,7 +147,7 @@ export default defineConfig({
 			optimizedFallbacks: false,
 			provider: fontProviders.google(),
 			styles: ['normal'],
-			subsets: ['latin', 'vietnamese'],
+			subsets: ['latin', 'latin-ext', 'vietnamese'],
 			weights: ['300 700'],
 		},
 		{
@@ -157,7 +157,7 @@ export default defineConfig({
 			optimizedFallbacks: false,
 			provider: fontProviders.google(),
 			styles: ['normal'],
-			subsets: ['latin', 'vietnamese'],
+			subsets: ['latin', 'latin-ext', 'vietnamese'],
 			weights: ['300 700'],
 		},
 		{
@@ -167,7 +167,7 @@ export default defineConfig({
 			optimizedFallbacks: false,
 			provider: fontProviders.fontsource(),
 			styles: ['normal', 'italic'],
-			subsets: ['latin', 'vietnamese'],
+			subsets: ['latin', 'latin-ext', 'vietnamese'],
 			weights: ['400 700'],
 		},
 	],
@@ -248,13 +248,13 @@ export default defineConfig({
 	prerenderConflictBehavior: 'error',
 	vite: {
 		build: {
-			// Inlines only the smallest client scripts; anything larger stays a separate file for cache granularity
+			// Only the smallest client scripts are inlined, so browsers can cache the larger ones separately
 			assetsInlineLimit: 1024,
 			cssTarget,
 		},
 		css: {
 			lightningcss: {
-				// MapLibre's logo control never mounts and its data-URI rules are half of maplibre-gl.css
+				// We never show MapLibre's logo control, and the images embedded in its rules make up half of maplibre-gl.css
 				unusedSymbols: ['maplibregl-ctrl-logo'],
 			},
 		},

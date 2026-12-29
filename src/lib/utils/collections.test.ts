@@ -6,12 +6,12 @@ const { getCollectionMock } = vi.hoisted(() => ({ getCollectionMock: vi.fn() }))
 
 vi.mock('astro:content', () => ({ getCollection: getCollectionMock }));
 
-// The raw collection cache is module scoped; every test needs its own module instance
+// The raw collection cache lives in the module, so every test imports a fresh copy
 async function importCollections() {
 	return import('#lib/utils/collections.ts');
 }
 
-// Minimal fixtures; only the fields the factory reads, cast to the collection entry type
+// This has only the fields that the factory reads, so it needs a cast to pass as a full entry
 function makePost(id: string): CollectionEntry<'posts'> {
 	return {
 		collection: 'posts',
@@ -102,9 +102,10 @@ describe('createCollectionData', () => {
 
 		const getPostsCollection = createCollectionData({ collection: 'posts' });
 
-		await getPostsCollection();
-		await getPostsCollection();
+		const first = await getPostsCollection();
+		const second = await getPostsCollection();
 
+		expect(second).toBe(first);
 		expect(getCollectionMock).toHaveBeenCalledTimes(1);
 	});
 });
@@ -113,11 +114,16 @@ describe('getRawCollection', () => {
 	test('caches the in-flight promise across concurrent and later calls', async () => {
 		const { getRawCollection } = await importCollections();
 
-		getCollectionMock.mockResolvedValue([makePost('alpha')]);
+		getCollectionMock.mockImplementation(() => Promise.resolve([makePost('alpha')]));
 
-		await Promise.all([getRawCollection('posts'), getRawCollection('posts')]);
-		await getRawCollection('posts');
+		const [first, concurrent] = await Promise.all([
+			getRawCollection('posts'),
+			getRawCollection('posts'),
+		]);
+		const later = await getRawCollection('posts');
 
+		expect(concurrent).toBe(first);
+		expect(later).toBe(first);
 		expect(getCollectionMock).toHaveBeenCalledTimes(1);
 	});
 

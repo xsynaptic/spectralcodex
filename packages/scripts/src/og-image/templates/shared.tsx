@@ -24,7 +24,7 @@ export function px(value: number): string {
 	return `${String(value)}px`;
 }
 
-// Gradient text needs backgroundClip, which paints only inside the line box
+// Gradient text relies on `backgroundClip`, which cuts off any part of a letter outside its line height
 export function gradientFill(gradient: string) {
 	return { backgroundClip: 'text' as const, backgroundImage: gradient, color: 'transparent' };
 }
@@ -159,8 +159,8 @@ interface BrandTokens {
 	top: number;
 }
 
-// Takumi floors the shadow blur radius and odd values lose their lower-right tail; keep every one even
-// Letter spacing trails every character, so a matching left padding re-centers the label
+// Keep every shadow blur radius even, because Takumi rounds down and an odd one loses its lower-right edge
+// Letter spacing is also added after the last character, so the same padding on the left keeps the label centered
 export function TitleSite({
 	luminance,
 	tokens,
@@ -198,7 +198,7 @@ export function TitleSite({
 	);
 }
 
-// Each script gets its own face; `lang` also drives Han unification
+// `lang` matters as well as the font, because Chinese and Japanese draw some shared characters differently
 const scriptStyles = {
 	ja: { fontFamily: 'Zen Antique', fontWeight: 400, lang: 'ja', lineHeight: 1.25 },
 	th: { fontFamily: 'Noto Serif Thai', fontWeight: 500, lang: 'th', lineHeight: 1 },
@@ -223,8 +223,8 @@ export interface TitleTokens {
 	scriptFontSize: Record<Script, number>;
 }
 
-// None of our fonts draw these, so the card shows 〇, the usual stand-in for a character that can't be typeset
-const undrawableHan = /[萐磜𦰡]/gu;
+// None of our fonts can draw this character, so the card shows 〇, the usual stand-in for a character that can't be typeset
+const undrawableHan = /磜/gu;
 
 function resolveScript({
 	titleJa,
@@ -308,7 +308,7 @@ export function TitleMultilingual({
 	);
 }
 
-// Takumi draws "..." in a face without "…", as Noto Serif Thai is
+// Takumi draws "..." when a font has no "…", which is the case for Noto Serif Thai
 const clampMarkers = new Set(['...', '…']);
 
 const wordEnd = /[\p{Script=Latin}\p{Nd}\p{Pd}]$/u;
@@ -319,7 +319,7 @@ function collectRuns(node: MeasuredNode): Array<MeasuredTextRun> {
 	return [...node.runs, ...node.children.flatMap((child) => collectRuns(child))];
 }
 
-// Takumi cuts mid-word; back off to the last whole word unless the script sets no spaces
+// Takumi can cut a title in the middle of a word, so this goes back to the last whole word in scripts that use spaces
 function backOffToWord(fitted: string, rest: string, lastLine: string) {
 	if (!wordEnd.test(fitted) || !wordStart.test(rest) || !lastLine.trim().includes(' ')) {
 		return fitted;
@@ -328,7 +328,7 @@ function backOffToWord(fitted: string, rest: string, lastLine: string) {
 	return fitted.slice(0, fitted.lastIndexOf(' '));
 }
 
-// Takumi centres a clamped line before hanging the ellipsis on it, and can keep the space before it
+// Takumi centers a shortened line before adding the ellipsis, and can leave a space in front of it, so the text is cut here instead
 // fallow-ignore-next-line test-only-export -- The text rule is tested without rendering an image
 export function getFittedText(text: string, lines: Array<string>) {
 	const marker = lines.at(-1);

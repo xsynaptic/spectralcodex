@@ -9,10 +9,10 @@ import { Renderer } from 'takumi-js/node';
 
 import { getOpenGraphElement } from '#og-image/templates/index.tsx';
 
-// High-quality output because platforms will re-encode
+// The quality is high because social platforms compress the image again
 const jpegQuality = 90;
 
-// A vertical band as [start, end] fractions of the height
+// A horizontal band of the image, given as fractions of its height
 type LuminanceZone = [start: number, end: number];
 
 const luminanceZoneTop: LuminanceZone = [0.1, 0.2];
@@ -29,9 +29,9 @@ interface ImageCropRequest {
 export interface ProcessedImage {
 	data: Buffer;
 	height: number;
-	// Mean perceived luminance of the bottom zone, 0-255
+	// The average brightness of the bottom zone, from 0 to 255
 	luminanceBottom: number;
-	// Mean perceived luminance of the top zone, 0-255
+	// The average brightness of the top zone, from 0 to 255
 	luminanceTop: number;
 	width: number;
 }
@@ -53,7 +53,7 @@ interface RawImage {
 	info: { height: number; width: number };
 }
 
-// Fonts and glyph outlines live on the renderer, so build one and reuse it for every card
+// The renderer keeps the fonts and glyph outlines it has loaded, so one is built and reused for every card
 export function createRenderer({ fonts }: { fonts: Array<Font> }) {
 	const renderer = new Renderer();
 
@@ -105,7 +105,7 @@ export function decodeSource({
 	};
 }
 
-// Ranks candidates ahead of a render, reading the same zone at a thumbnail scale
+// This reads a small copy of the image, so many candidates can be compared before any card is rendered
 export async function probeLuminanceTop(imageInput: string): Promise<number> {
 	const width = 120;
 	const height = 64;
@@ -119,7 +119,7 @@ export async function probeLuminanceTop(imageInput: string): Promise<number> {
 	return zoneLuminance(image, luminanceZoneTop);
 }
 
-// Raw RGBA hands off to Takumi without an encode, and luminance reads the same buffer
+// The crop stays as raw pixels because both Takumi and the brightness check can read them without an encoding step
 async function cropImage(
 	imageInput: string,
 	{ blur, fit, height, position, width }: ImageCropRequest,
@@ -144,7 +144,7 @@ async function cropImage(
 	};
 }
 
-// Samples every 16th pixel; the result only picks a text treatment, so precision is not the point
+// Reading every 16th pixel is precise enough, because the result only decides between light and dark text
 function zoneLuminance({ data, info }: RawImage, [start, end]: LuminanceZone): number {
 	const from = Math.floor(info.height * start) * info.width * 4;
 	const to = Math.floor(info.height * end) * info.width * 4;

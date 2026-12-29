@@ -55,14 +55,14 @@ const unmappedTemplateFiles = readdirSync(templatesUrl).filter(
 	(file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file) && !mappedTemplateFiles.has(file),
 );
 
-// A template file missing from every hash would never re-render its cards when edited
+// If a template file were missing from every hash, editing it would never re-render its cards
 if (unmappedTemplateFiles.length > 0) {
 	throw new Error(
 		`Map these files in baseTemplateFiles or variantTemplateFiles: ${unmappedTemplateFiles.join(', ')}`,
 	);
 }
 
-// Font and pipeline bumps are left out on purpose; `--clear-cache` re-renders by hand when one shows
+// Font and pipeline upgrades are left out on purpose, so run with `--clear-cache` when one changes how cards look
 const baseTemplateVersion = hashTemplateVersion({
 	files: [
 		...baseTemplateFiles.map((file) => new URL(file, templatesUrl)),
@@ -72,7 +72,7 @@ const baseTemplateVersion = hashTemplateVersion({
 	packages: ['takumi-js'],
 });
 
-// Only this variant's size goes into the hash, so adding a variant leaves existing cards alone
+// The hash includes only this variant's size, so adding another variant does not re-render existing cards
 const templateVersions = R.mapValues(variantTemplateFiles, (variants) =>
 	R.mapValues(variants, (file, variant) =>
 		hashTemplateVersion({

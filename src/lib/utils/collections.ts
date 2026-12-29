@@ -27,7 +27,6 @@ type ComputedCollectionEntry<K extends CollectionKey, C extends object> = Omit<
 	data: C & Omit<CollectionEntry<K>['data'], keyof C>;
 };
 
-// Factory for memoized collection data with computed fields
 export function createCollectionData<K extends CollectionKey, C extends object>(config: {
 	collection: K;
 	compute: CollectionComputeFunction<K, C>;
@@ -58,8 +57,8 @@ export function createCollectionData<K extends CollectionKey, C extends object>(
 		return { entries, entriesMap };
 	});
 
-	// In dev the content store can load empty if Astro's data-store module fails to parse
-	// Memoizing that empty result would strand it for the whole session; evict empties to allow for recovery
+	// In dev the content store can load empty when Astro's data-store module fails to parse
+	// Empty results are dropped from the cache, because keeping one would leave the site empty for the whole session
 	return async function () {
 		const result = await getData();
 
@@ -87,18 +86,16 @@ export function hasEntries(entry: CollectionEntryWithEntryCount) {
 	return entry.data._entryCount > 0;
 }
 
-// Sort a collection by entry count, from most to least
 export function sortByEntryCount<T extends CollectionEntryWithEntryCount>(entryA: T, entryB: T) {
 	return entryB.data._entryCount - entryA.data._entryCount;
 }
 
-// Explicit raw read for cross-collection assembly; bypasses the collection wrappers to avoid circular init
+// Files that combine several collections read from here, because the wrappers would import each other in a circle
 const rawCollectionPromises = new Map<
 	CollectionKey,
 	Promise<Array<CollectionEntry<CollectionKey>>>
 >();
 
-// Factory function to create a lookup function for collection entries by ID
 export function createCollectionLookupByIds<E extends { id: string }>(
 	label: string,
 	getData: () => Promise<CollectionResult<E>>,
@@ -133,7 +130,7 @@ export async function getRawCollection<K extends CollectionKey>(
 
 	const entries = (await promise) as Array<CollectionEntry<K>>;
 
-	// Mirror createCollectionData: evict an empty dev load so the content store can recover next call
+	// An empty result is dropped in dev for the same reason as in `createCollectionData`
 	if (import.meta.env.DEV && entries.length === 0) {
 		rawCollectionPromises.delete(collection);
 	}
