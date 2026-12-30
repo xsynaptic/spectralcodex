@@ -10,14 +10,15 @@ import { Popup, useMap } from 'react-map-gl/maplibre';
 import { useOverlay } from '#controls/controls-overlay.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { getGoogleMapsUrl, getStreetViewUrl } from '#lib/google-maps.ts';
+import { useTrackMap } from '#lib/track-hook.ts';
 
-const ContextMenuLink: FC<{ href: string; label: string; onClose: () => void }> =
-	function ContextMenuLink({ href, label, onClose }) {
+const ContextMenuLink: FC<{ href: string; label: string; onClick: () => void }> =
+	function ContextMenuLink({ href, label, onClick }) {
 		return (
 			<a
 				className="map-context-menu-item"
 				href={href}
-				onClick={onClose}
+				onClick={onClick}
 				rel="noopener noreferrer"
 				target="_blank"
 			>
@@ -31,7 +32,13 @@ const ContextMenu: FC<{ coordinates: Coordinates; onClose: () => void }> = funct
 	onClose,
 }) {
 	const { messages } = useMapConfig();
+	const trackMap = useTrackMap();
 	const coordinatesText = formatCoordinates(coordinates);
+
+	function finish(action: 'copy-coordinates' | 'google-maps' | 'street-view') {
+		trackMap({ data: { action }, name: 'map-context-action' });
+		onClose();
+	}
 
 	return (
 		<Popup
@@ -45,7 +52,7 @@ const ContextMenu: FC<{ coordinates: Coordinates; onClose: () => void }> = funct
 				className="map-context-menu-item"
 				onClick={() => {
 					void writeClipboard(coordinatesText);
-					onClose();
+					finish('copy-coordinates');
 				}}
 				title={messages.copyCoordinatesLabel}
 				type="button"
@@ -55,12 +62,16 @@ const ContextMenu: FC<{ coordinates: Coordinates; onClose: () => void }> = funct
 			<ContextMenuLink
 				href={getGoogleMapsUrl(coordinates)}
 				label={messages.openGoogleMapsLabel}
-				onClose={onClose}
+				onClick={() => {
+					finish('google-maps');
+				}}
 			/>
 			<ContextMenuLink
 				href={getStreetViewUrl(coordinates)}
 				label={messages.openStreetViewLabel}
-				onClose={onClose}
+				onClick={() => {
+					finish('street-view');
+				}}
 			/>
 		</Popup>
 	);
@@ -69,6 +80,7 @@ const ContextMenu: FC<{ coordinates: Coordinates; onClose: () => void }> = funct
 export const ContextMenuControl: FC = function ContextMenuControl() {
 	const { current: map } = useMap();
 	const [coordinates, setCoordinates] = useState<Coordinates>();
+	const trackMap = useTrackMap();
 	const { close, isOpen, open } = useOverlay('context-menu', { isClosedFromOutside: false });
 
 	const dismiss = useCallback(() => {
@@ -94,6 +106,7 @@ export const ContextMenuControl: FC = function ContextMenuControl() {
 			isLongPress = true;
 			setCoordinates({ lat: roundCoordinate(lat), lng: roundCoordinate(lng) });
 			open();
+			trackMap({ name: 'map-context-open' });
 		}
 
 		map.on('contextmenu', handleContextMenu);
@@ -107,7 +120,7 @@ export const ContextMenuControl: FC = function ContextMenuControl() {
 			map.off('touchstart', handleTouchStart);
 			map.off('touchend', handleTouchEnd);
 		};
-	}, [dismiss, map, open]);
+	}, [dismiss, map, open, trackMap]);
 
 	return isOpen && coordinates ? (
 		<ContextMenu coordinates={coordinates} onClose={dismiss} />

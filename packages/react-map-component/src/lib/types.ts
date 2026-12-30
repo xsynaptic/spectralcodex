@@ -72,6 +72,8 @@ export type MapInitialViewState = MapProps['initialViewState'];
 export type MapMessages = Record<keyof typeof defaultMapMessages, string>;
 
 export type MapTrackName =
+	| 'map-context-action'
+	| 'map-context-open'
 	| 'map-error'
 	| 'map-filter-open'
 	| 'map-load'
