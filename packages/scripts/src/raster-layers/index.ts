@@ -4,6 +4,8 @@ import { formatCount, log } from '@xsynaptic/astro-scripts';
 import path from 'node:path';
 
 import { businessMapScans } from '#raster-layers/business-map-scans.ts';
+import { businessMaps as tiledBusinessMaps } from '#raster-layers/business-maps.ts';
+import { requireUniqueIds } from '#raster-layers/edition-ids.ts';
 import { applyEditionOutlines, editionOutlines } from '#raster-layers/edition-outlines.ts';
 import { buildLayers, businessMapsLayerId } from '#raster-layers/layers.ts';
 import { createNlscSource } from '#raster-layers/nlsc-source.ts';
@@ -13,9 +15,11 @@ import { readSheetList } from '#raster-layers/sheet-list.ts';
 import { runCommand } from '#shared/command.ts';
 
 await runCommand({
-	interrupted: 'finished tiles are kept, so the next run resumes',
+	interrupted: 'downloads are kept, and no town is left with missing tiles',
 	name: 'raster-layers',
 	async run({ paths, signal }) {
+		requireUniqueIds([...tiledBusinessMaps, ...businessMapScans]);
+
 		const { rasterLayersPath, rasterSourcePath, rasterTilesPath } = getCachePaths(paths.cachePath);
 		const outputPath = path.join(rasterLayersPath, 'layers.json');
 		const nlscSource = createNlscSource({ signal, sourcePath: rasterSourcePath });

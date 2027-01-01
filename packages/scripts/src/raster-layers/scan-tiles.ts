@@ -4,14 +4,15 @@ import type { TilePosition } from '@spectralcodex/shared/map-tiles';
 import { writeFileAtomic } from '@spectralcodex/shared/files';
 import { getTilePoint, tileSize } from '@spectralcodex/shared/map-tiles';
 import { openImageSource } from '@xsynaptic/astro-image-pipeline/node';
-import { createProgress } from '@xsynaptic/astro-scripts';
-import fs from 'node:fs/promises';
+import { createProgress, log } from '@xsynaptic/astro-scripts';
 import path from 'node:path';
 
 import type { MapScan } from '#raster-layers/business-map-scans.ts';
 import type { PhotoCoverage } from '#raster-layers/photo-source.ts';
 
+import { replaceTiles } from '#raster-layers/edition-tiles.ts';
 import { fitScan } from '#raster-layers/scan-fit.ts';
+import { isExistingFile } from '#shared/files.ts';
 
 interface Image {
 	height: number;
@@ -196,13 +197,14 @@ async function placeScan(
 	const editionPath = path.join(layerPath, id);
 	let tiles = drawSharpestTiles(inset, { outline, points });
 
-	await fs.rm(editionPath, { force: true, recursive: true });
-	await Promise.all(tiles.map((tile) => saveTile(tile, editionPath)));
+	await replaceTiles(editionPath, async (folderPath) => {
+		await Promise.all(tiles.map((tile) => saveTile(tile, folderPath)));
 
-	for (let zoom = sharpestZoom; zoom > cellZoom; zoom--) {
-		tiles = await shrinkTiles(tiles);
-		await Promise.all(tiles.map((tile) => saveTile(tile, editionPath)));
-	}
+		for (let zoom = sharpestZoom; zoom > cellZoom; zoom--) {
+			tiles = await shrinkTiles(tiles);
+			await Promise.all(tiles.map((tile) => saveTile(tile, folderPath)));
+		}
+	});
 
 	return {
 		cells: tiles.map(({ column, row, zoom }) => ({ column, row, zoom })),
@@ -213,14 +215,34 @@ async function placeScan(
 	};
 }
 
+async function skipMissingScans(scans: Array<MapScan>, scansPath: string) {
+	const scansByFile = Map.groupBy(scans, (scan) => scan.file);
+	const found: Array<MapScan> = [];
+
+	for (const [file, insets] of scansByFile) {
+		if (await isExistingFile(path.join(scansPath, file))) {
+			found.push(...insets);
+			continue;
+		}
+
+		const ids = insets.map(({ id }) => id).join(', ');
+
+		log.warn(`No scan at ${path.join(scansPath, file)}, so these are left out: ${ids}`);
+	}
+
+	return found;
+}
+
 export async function placeScans(
 	scans: Array<MapScan>,
 	{ signal, ...paths }: ScanPaths & { signal: AbortSignal },
 ) {
-	const progress = createProgress({ label: 'Placing scans', total: scans.length });
+	const foundScans = await skipMissingScans(scans, paths.scansPath);
+
+	const progress = createProgress({ label: 'Placing scans', total: foundScans.length });
 	const coverage: Array<PhotoCoverage> = [];
 
-	for (const scan of scans) {
+	for (const scan of foundScans) {
 		signal.throwIfAborted();
 		coverage.push(await placeScan(scan, paths));
 		progress.tick();
