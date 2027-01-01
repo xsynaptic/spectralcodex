@@ -5,6 +5,7 @@ import { fetchMapJson } from '#data/data-query.ts';
 interface RasterYear {
 	id?: string;
 	label: string;
+	tooltip: string;
 	year: number;
 }
 

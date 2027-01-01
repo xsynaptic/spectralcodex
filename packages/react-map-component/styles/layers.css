@@ -1,16 +1,16 @@
-@property --map-years-fade {
+@property --map-layers-fade {
 	syntax: '<length>';
 	inherits: false;
 	initial-value: 0;
 }
 
-@keyframes map-years-fade {
+@keyframes map-layers-fade {
 	from {
-		--map-years-fade: 16px;
+		--map-layers-fade: 16px;
 	}
 
 	to {
-		--map-years-fade: 0;
+		--map-layers-fade: 0;
 	}
 }
 
@@ -31,6 +31,28 @@
 	gap: 8px;
 	align-items: center;
 	height: 24px;
+
+	& .map-control-switch {
+		grid-column: 3;
+	}
+}
+
+.map-layers-section .map-control-tiles {
+	overflow: auto hidden;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	border-radius: var(--map-radius-sm);
+
+	@supports (animation-timeline: scroll()) {
+		mask-image: linear-gradient(to right, #000 calc(100% - var(--map-layers-fade)), transparent);
+		mask-repeat: no-repeat;
+		animation: map-layers-fade linear both;
+		animation-timeline: scroll(self inline);
+	}
+}
+
+[data-map-points-hidden] :is(.map-pulse-ring-frame, .map-label, .map-label-count) {
+	display: none;
 }
 
 .map-layers-years,
@@ -57,15 +79,15 @@
 	}
 
 	@supports (animation-timeline: scroll()) {
-		mask-image: linear-gradient(#000 calc(100% - var(--map-years-fade)), transparent);
+		mask-image: linear-gradient(#000 calc(100% - var(--map-layers-fade)), transparent);
 		mask-repeat: no-repeat;
-		animation: map-years-fade linear both;
+		animation: map-layers-fade linear both;
 		animation-timeline: scroll(self);
 	}
 }
 
 /* The list clips anything drawn outside it, a focus ring included */
-[data-map-root] .map-layers-years .map-control-tile:focus-visible {
+[data-map-root] .map-layers-section .map-control-tile:focus-visible {
 	outline-offset: -2px;
 }
 

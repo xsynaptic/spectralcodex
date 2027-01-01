@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
 import { rasterRetryDelayMs } from '@spectralcodex/shared/constants';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 
 import type { RasterLayer } from '#layers/layers-raster-query.ts';
@@ -13,6 +13,7 @@ import { getMinMapZoom, getRasterView } from '#layers/layers-raster-factory.ts';
 import { useRasterLayers } from '#layers/layers-raster-query.ts';
 import { defaultRasterChoices, savedRasterLayer, useSavedChoices } from '#layers/layers-saved.ts';
 import { LayersSection } from '#layers/layers-section.tsx';
+import { useShownTileInView } from '#layers/layers-shown-tile.ts';
 import { rasterSlotId } from '#source/source-config.ts';
 
 const labels = {
@@ -65,8 +66,10 @@ type RasterPanelState = ReturnType<typeof useRasterPanel>;
 const RasterLayerTiles: FC<{ panel: RasterPanelState }> = function RasterLayerTiles({
 	panel: { choices, layer, layers, updateChoices },
 }) {
+	const ref = useShownTileInView([layer?.id, ...layers.map(({ id }) => id)].join(' '));
+
 	return (
-		<div aria-label={labels.section} className="map-control-tiles" role="group">
+		<div aria-label={labels.section} className="map-control-tiles" ref={ref} role="group">
 			{layers.map(({ id, label, tooltip, years }) => (
 				<ControlTile
 					isHeld={!choices.isOn && id === layer?.id}
@@ -83,34 +86,15 @@ const RasterLayerTiles: FC<{ panel: RasterPanelState }> = function RasterLayerTi
 	);
 };
 
-function useShownYearInView(shownKey: string) {
-	const ref = useRef<HTMLDivElement>(null);
-
-	useLayoutEffect(() => {
-		const list = ref.current;
-		const tile = list?.querySelector<HTMLElement>('[aria-pressed="true"], [data-held]');
-
-		if (!list || !tile) return;
-
-		const top = tile.offsetTop - list.offsetTop;
-		const isInView =
-			top >= list.scrollTop && top + tile.offsetHeight <= list.scrollTop + list.clientHeight;
-
-		if (!isInView) list.scrollTop = top + tile.offsetHeight - list.clientHeight;
-	}, [shownKey]);
-
-	return ref;
-}
-
 const RasterYearTiles: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 	function RasterYearTiles({ layer, panel: { choices, shownYear, updateChoices } }) {
 		const keys = layer.years.map(({ id, year }) => id ?? String(year));
-		const ref = useShownYearInView([shownYear?.id ?? shownYear?.year, ...keys].join(' '));
+		const ref = useShownTileInView([shownYear?.id ?? shownYear?.year, ...keys].join(' '));
 
 		return (
 			<div aria-label={labels.years} className="map-layers-years" ref={ref} role="group">
 				{layer.years.map((entry) => {
-					const { id, label, year } = entry;
+					const { id, label, tooltip, year } = entry;
 
 					return (
 						<ControlTile
@@ -126,6 +110,7 @@ const RasterYearTiles: FC<{ layer: RasterLayer; panel: RasterPanelState }> =
 									year,
 								});
 							}}
+							tooltip={tooltip}
 						/>
 					);
 				})}

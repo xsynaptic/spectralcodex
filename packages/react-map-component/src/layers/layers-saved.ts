@@ -3,7 +3,11 @@ import { useState } from 'react';
 import type { SavedState } from '#lib/saved-state.ts';
 
 import { useMapConfig } from '#lib/config.tsx';
-import { mapDataLayerStorageKeyPrefix, mapRasterStorageKeyPrefix } from '#lib/constants.ts';
+import {
+	mapDataLayerStorageKeyPrefix,
+	mapPointsStorageKeyPrefix,
+	mapRasterStorageKeyPrefix,
+} from '#lib/constants.ts';
 import { usePageHide } from '#lib/page-hide.ts';
 import { createSavedState } from '#lib/saved-state.ts';
 
@@ -21,7 +25,13 @@ export interface DataLayerChoices {
 	opacity: number;
 }
 
+interface PointsChoices {
+	isOn: boolean;
+}
+
 const defaultOpacity = 1;
+
+export const defaultPointsChoices: PointsChoices = { isOn: true };
 
 export const defaultDataLayerChoices: DataLayerChoices = {
 	isOn: false,
@@ -65,6 +75,11 @@ export const savedDataLayer = createSavedState<DataLayerChoices>({
 		opacity: parseOpacity(opacity),
 	}),
 	prefix: mapDataLayerStorageKeyPrefix,
+});
+
+export const savedPoints = createSavedState<PointsChoices>({
+	parse: ({ isOn }) => ({ isOn: isOn !== false }),
+	prefix: mapPointsStorageKeyPrefix,
 });
 
 export function useSavedChoices<Choices extends object>(

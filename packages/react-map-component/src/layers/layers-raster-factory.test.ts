@@ -17,11 +17,11 @@ function makeLayer(id: string, years: RasterLayer['years']): RasterLayer {
 	};
 }
 
-const county = { id: 'county', label: '1945 A', year: 1945 };
-const town = { id: 'town', label: '1945 B', year: 1945 };
-const later = { label: '1975', year: 1975 };
+const county = { id: 'county', label: '1945 A', tooltip: '', year: 1945 };
+const town = { id: 'town', label: '1945 B', tooltip: '', year: 1945 };
+const later = { label: '1975', tooltip: '', year: 1975 };
 const aerial = makeLayer('aerial', [county, town, later]);
-const topo = makeLayer('topo', [{ label: '1921', year: 1921 }]);
+const topo = makeLayer('topo', [{ label: '1921', tooltip: '', year: 1921 }]);
 
 const choices = { isOn: true, layerId: 'aerial', opacity: 1, topId: undefined, year: 1975 };
 const situation = { choices, layers: { data: [topo, aerial], isError: false }, zoom: 14 };
