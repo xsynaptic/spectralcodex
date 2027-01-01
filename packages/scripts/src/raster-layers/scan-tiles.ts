@@ -1,6 +1,6 @@
+import type { GeneralGcpTransformer } from '@allmaps/transform';
 import type { TilePosition } from '@spectralcodex/shared/map-tiles';
 
-import { GeneralGcpTransformer } from '@allmaps/transform';
 import { writeFileAtomic } from '@spectralcodex/shared/files';
 import { getTilePoint, tileSize } from '@spectralcodex/shared/map-tiles';
 import { openImageSource } from '@xsynaptic/astro-image-pipeline/node';
@@ -10,6 +10,8 @@ import path from 'node:path';
 
 import type { MapScan } from '#raster-layers/business-map-scans.ts';
 import type { PhotoCoverage } from '#raster-layers/photo-source.ts';
+
+import { fitScan } from '#raster-layers/scan-fit.ts';
 
 interface Image {
 	height: number;
@@ -31,6 +33,7 @@ interface ScanPaths {
 	scansPath: string;
 }
 
+const maxStretch = 1.6;
 const sharpestZoom = 18;
 const cellZoom = 14;
 const channels = 4;
@@ -96,14 +99,14 @@ function drawTile(inset: Image, transformer: GeneralGcpTransformer, position: Ti
 	return isDrawn ? pixels : undefined;
 }
 
-function drawSharpestTiles(inset: Image, points: MapScan['points']) {
+function drawSharpestTiles(inset: Image, { outline, points }: Pick<MapScan, 'outline' | 'points'>) {
 	const controlPoints = points.map(({ pixel, place }) => {
 		const [latitude, longitude] = place;
 		const { x, y } = getTilePoint({ latitude, longitude }, sharpestZoom);
 
 		return { destination: pixel, source: [x, y] satisfies [number, number] };
 	});
-	const transformer = new GeneralGcpTransformer(controlPoints, 'thinPlateSpline');
+	const transformer = fitScan(outline, controlPoints, maxStretch);
 	const seen = new Set<string>();
 	const tiles: Array<ScanTile> = [];
 	const queue = controlPoints.map(({ source }): TilePosition => ({
@@ -191,7 +194,7 @@ async function placeScan(
 ): Promise<PhotoCoverage> {
 	const inset = await readInset(path.join(scansPath, file), outline);
 	const editionPath = path.join(layerPath, id);
-	let tiles = drawSharpestTiles(inset, points);
+	let tiles = drawSharpestTiles(inset, { outline, points });
 
 	await fs.rm(editionPath, { force: true, recursive: true });
 	await Promise.all(tiles.map((tile) => saveTile(tile, editionPath)));
