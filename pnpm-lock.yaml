@@ -191,8 +191,8 @@ importers:
   .:
     dependencies:
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+        specifier: ^7.5.6
+        version: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -208,13 +208,13 @@ importers:
         version: 0.5.1
       '@astrojs/mdx':
         specifier: ^8.2.1
-        version: 8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@astrojs/node':
         specifier: ^11.2.3
-        version: 11.2.3(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(supports-color@9.4.0)
+        version: 11.2.3(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(supports-color@9.4.0)
       '@astrojs/react':
-        specifier: ^7.1.11
-        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: ^7.1.12
+        version: 7.1.12(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@astrojs/rss':
         specifier: ^4.0.20
         version: 4.0.20
@@ -223,7 +223,7 @@ importers:
         version: 3.7.8
       '@fast-check/vitest':
         specifier: ^0.6.2
-        version: 0.6.2(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))
       '@pagefind/component-ui':
         specifier: ^1.6.0
         version: 1.6.0
@@ -250,10 +250,10 @@ importers:
         version: 10.3.0(@types/node@26.6.5)
       '@stryker-mutator/vitest-runner':
         specifier: ^10.3.0
-        version: 10.3.0(@stryker-mutator/core@10.3.0(@types/node@26.6.5))(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))
+        version: 10.3.0(@stryker-mutator/core@10.3.0(@types/node@26.6.5))(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@tanstack/eslint-plugin-query':
         specifier: ^5.109.0
         version: 5.109.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
@@ -289,34 +289,34 @@ importers:
         version: 0.1.1(@playwright/test@1.66.1)
       '@xsynaptic/astro-build-logger':
         specifier: ^1.2.0
-        version: 1.2.0(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 1.2.0(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@xsynaptic/astro-font-devtools':
         specifier: ^1.1.2
-        version: 1.1.2(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 1.1.2(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@xsynaptic/astro-image-loader':
         specifier: ^1.4.1
-        version: 1.4.1(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)
+        version: 1.4.1(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)
       '@xsynaptic/astro-image-pipeline':
         specifier: ^0.17.0
-        version: 0.17.0(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))
+        version: 0.17.0(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))
       '@xsynaptic/astro-pagefind':
         specifier: ^0.3.1
-        version: 0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)
+        version: 0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(pagefind@1.6.0)
       '@xsynaptic/astro-refresh':
         specifier: ^0.2.0
-        version: 0.2.0(@playwright/test@1.66.1)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 0.2.0(@playwright/test@1.66.1)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@xsynaptic/astro-scripts':
         specifier: ^0.18.2
-        version: 0.18.2(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(satteri@0.11.7)
+        version: 0.18.2(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(satteri@0.11.7)
       '@xsynaptic/astro-sitemap-lastmod':
         specifier: ^0.3.1
-        version: 0.3.1(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 0.3.1(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@xsynaptic/astro-syndication':
         specifier: ^0.3.0
-        version: 0.3.0(@astrojs/rss@4.0.20)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 0.3.0(@astrojs/rss@4.0.20)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@xsynaptic/eslint-config':
         specifier: ^6.11.0
-        version: 6.11.0(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0)))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))
+        version: 6.11.0(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0)))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))
       '@xsynaptic/mdxlint-config':
         specifier: ^2.0.0
         version: 2.0.0(supports-color@9.4.0)
@@ -436,10 +436,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: ^8.4.6
-        version: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+        version: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -471,8 +471,8 @@ importers:
         specifier: ^0.3.4
         version: 0.3.4(unified@11.0.5)
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+        specifier: ^7.5.6
+        version: 7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
   packages/map-codec:
     dependencies:
@@ -541,17 +541,17 @@ importers:
         specifier: 2.0.1-r.2
         version: 2.0.1-r.2
       '@fontsource/lora':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/noto-serif-tc':
         specifier: ^6.0.1
         version: 6.0.1
-      '@fontsource/noto-serif-tc':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@fontsource/noto-serif-thai':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/zen-antique':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@huggingface/transformers':
         specifier: ^4.4.0
         version: 4.4.0(@types/node@26.6.5)
@@ -611,16 +611,16 @@ importers:
         version: 2.16.2
       '@xsynaptic/astro-image-pipeline':
         specifier: ^0.17.0
-        version: 0.17.0(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))
+        version: 0.17.0(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))
       '@xsynaptic/astro-scripts':
         specifier: ^0.18.2
-        version: 0.18.2(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(satteri@0.11.7)
+        version: 0.18.2(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(satteri@0.11.7)
       '@xsynaptic/unified-tools':
         specifier: ^5.1.7
         version: 5.1.7(supports-color@9.4.0)
       astro:
-        specifier: ^7.5.4
-        version: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+        specifier: ^7.5.6
+        version: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
@@ -661,17 +661,17 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       takumi-js:
-        specifier: ^2.24.2
-        version: 2.24.2(csstype@3.2.3)(react@19.3.1)
+        specifier: ^2.25.1
+        version: 2.25.1(csstype@3.2.3)(react@19.3.1)
       tsx:
-        specifier: ^4.23.16
-        version: 4.23.16
+        specifier: ^4.23.18
+        version: 4.23.18
       usearch:
         specifier: ^2.26.5
         version: 2.26.5
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -683,7 +683,7 @@ importers:
     dependencies:
       '@xsynaptic/astro-image-pipeline':
         specifier: ^0.17.0
-        version: 0.17.0(astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.6))
+        version: 0.17.0(astro@7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.6))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -845,6 +845,9 @@ packages:
   '@astrojs/internal-helpers@0.14.1':
     resolution: {integrity: sha512-Rwzc8NdRBQAaL+G2W9NyyT6BYrVuaBUPrjSF8hKCr3EG2W/74ALLy6hByL59t8XqJ4if9p1gYr8VITX6Cdtzxw==}
 
+  '@astrojs/internal-helpers@0.14.2':
+    resolution: {integrity: sha512-d/qsqQs4sg4jgWD8sRhNOYm/tLt6UNFPHR/+AL2gsZnYibPwYHeyWroPNAI+Qar5FSlsBRTFlWDQbPwZmlnpfA==}
+
   '@astrojs/language-server@2.17.3':
     resolution: {integrity: sha512-QIAFu1e/4quJMTPdmBOm+ZPXc5NDGZE4/YQjgR3EgjhGLl/tdidaWJDr5WmO2lesVc+BW1qN/xNBURmuePDG2A==}
     hasBin: true
@@ -880,16 +883,16 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/react-renderer@0.1.6':
-    resolution: {integrity: sha512-g8b18PEW2qnt6bXXG9hNehzRflYOI1qRKMSEgBEBlu9cQh/9ZCkIPZM7VgKbuIj0rw7HtAsAzykCIYrlRHb6rQ==}
+  '@astrojs/react-renderer@0.1.7':
+    resolution: {integrity: sha512-y+198MSY4I02mZcorh3Wws+gnxoitDppEdtztOdgJKz4U9VaMjGrMOAKOZSx+A+SoMiJLFIvHJ2rCh5HgZ2Wjg==}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
       '@types/react-dom': ^17.0.17 || ^18.0.6 || ^19.0.0
       react: ^17.0.2 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.2 || ^18.0.0 || ^19.0.0
 
-  '@astrojs/react@7.1.11':
-    resolution: {integrity: sha512-1Jb+QqIj5IB+UohBYnsrnPknp6JcS9Wm/U2a/b8wDrDM9bU4zhtJ0QLRxQgqxdO89qf9WT3zLdX+V2q6baZ5SQ==}
+  '@astrojs/react@7.1.12':
+    resolution: {integrity: sha512-G3DIiMK/YIbhvndooTHuKP4KykzFV3sFcV/zhJhuosIWab14PvlrNASb6S2RdTcuPUz5hldfVpmbcRx7v7j8GQ==}
     engines: {node: '>=22.23.4'}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
@@ -905,11 +908,8 @@ packages:
   '@astrojs/rss@4.0.20':
     resolution: {integrity: sha512-sCVmRCW0JabcHFx0K7KI/FTik9RRDpJUimOtJgW1YC0A6sHCIk572PcUkadVlm50IRtu8zWSvZ8ik/4rvilyEg==}
 
-  '@astrojs/runtime@0.1.5':
-    resolution: {integrity: sha512-2smueWkFk4XpGB7z9a5k5BIExf4U+1bB8fivFC2tHApTsgUeVMFNS4V90AdJJjhTdYMPPApyEnMMT786hejfrg==}
-
-  '@astrojs/runtime@0.1.6':
-    resolution: {integrity: sha512-2dSMqpnu3/M7bNoPtl+JsZFmPduGdjD15FGOJ7q3P/biFbTWQdhyri1UjZtsyYr/uICptB4Cwzgrwbgd6SRkDg==}
+  '@astrojs/runtime@0.1.8':
+    resolution: {integrity: sha512-H7No7i5EKCByhHET7d4fTYH0D/2n5DuI8zP6PMKtvTUWJG7i9uPti0qRcO3SEkGPhsihzhz0jI2MLWPqOtlFaQ==}
 
   '@astrojs/sitemap@3.7.8':
     resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
@@ -918,8 +918,8 @@ packages:
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/vite-plugin-astro@0.1.9':
-    resolution: {integrity: sha512-X3OPR5eJ4wrJYO7DmCMGBBd8BwpDJdgle25q+meh0dRl7R+UDvmasF3AWLNDZVHggFYfscOTyEm14nSF+cGzgg==}
+  '@astrojs/vite-plugin-astro@0.1.10':
+    resolution: {integrity: sha512-lgKNjQsvbKpO1kfAY99/AkqsJlBD80nE9mcDtSq61Q286kZJhd6FOCmZrN3xrpuDdc+n4F6TADMTeq+R0Okq0g==}
     peerDependencies:
       vite: ^8.3.3
 
@@ -1642,17 +1642,17 @@ packages:
     peerDependencies:
       vitest: ^4.1.0 || ^5.0.0
 
-  '@fontsource/lora@6.0.1':
-    resolution: {integrity: sha512-2d6tqOPnzYKLmcR5EI85WL/dIgwV4fB2Had3R1BAK7Icx1xGpJqOvmBaRKRSFOxjpk9sDCbQ/nFlIb5b3p9gVw==}
+  '@fontsource/lora@6.0.2':
+    resolution: {integrity: sha512-PzW/Ukd0HOSHxC1FOCLXynEcoH8tVgdM5pQ+SMLRoje5N5WKk9fU5ZV1BR7OmikyqTJa0U+sgzuO2voR1gx6xw==}
 
-  '@fontsource/noto-serif-tc@6.0.0':
-    resolution: {integrity: sha512-G5o4PX6RZix7FlfyYoF8nydQUEDdrs5fduaY17d7KyNJpBNOzBbyYlFYutj7vFrMDqvj03xlcej78XYMTuL8tw==}
+  '@fontsource/noto-serif-tc@6.0.1':
+    resolution: {integrity: sha512-NVTfVeyqO3tuDBJuXJKo8cnxdJ7LIFeOHa5du9/8r6P0lpLX41wRjz28w9vnHXgMxz5oeLCaSiwW7skGUv8D3A==}
 
-  '@fontsource/noto-serif-thai@6.0.0':
-    resolution: {integrity: sha512-+LSzk5z8FP05J3+8NQlCjkYDK/6B3C/w5hNKuMvvLCdO39ezcuyhjCmRzJykQqoqAu9IflN6E18s1UzdB8tRTw==}
+  '@fontsource/noto-serif-thai@6.0.1':
+    resolution: {integrity: sha512-4j+pMCYPl90dux1n2AYcc+A8nWZVa8LPwOnXiL+ewJXwH4l3lzBlNtJ1Pm4L6+eoRB6mPRibTdwrT7QfbDzswg==}
 
-  '@fontsource/zen-antique@6.0.0':
-    resolution: {integrity: sha512-yBa5H7pYIbYr33yV7Byj53hXKdllgXrt/2qhGunF2Ob/kOvaQCoPUeLaWg4Nhamoi42dIQT1VAoblgfVukFqEQ==}
+  '@fontsource/zen-antique@6.0.1':
+    resolution: {integrity: sha512-/SSJwYVKBVTKEwPr6HCRdZ0IRQv/HNx9UrnO7VgbNATUVoRKRsqJpFY7uvP1348qHI3SztpGppN90RrSzTHMUA==}
 
   '@huggingface/jinja@0.5.13':
     resolution: {integrity: sha512-jM17MqFily1iyT/1LD3r5w8/CZiyapVB0+7vOw48PfVtzyKsXStmHE4jVTyDAD05Tqv3un1xrS9ILUU1ugQAYQ==}
@@ -2795,60 +2795,60 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@takumi-rs/core-darwin-arm64@2.24.2':
-    resolution: {integrity: sha512-MmDWAOqKAlLWkkyB03mmA8/woM3Dalu5kQAXKxyAyvPdepLyMjYm7OKUt6pjtD3JLKHw1eEQ4WdcguZPxxyTag==}
+  '@takumi-rs/core-darwin-arm64@2.25.1':
+    resolution: {integrity: sha512-nCzOvW/9uJQQ8FCSN353s1taKVfGRp+YzZPEk7fPHJS+N1G5Oi9n9MFqrUxuNT3oAcFo8xbo3MhftiLXMpQvRA==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [darwin]
 
-  '@takumi-rs/core-darwin-x64@2.24.2':
-    resolution: {integrity: sha512-Q4fS5hrdK3omDO+iNt/uCS/pRkicjNUAi+jItMGb/xfGHESDwnGHcXQJW4/2zdWwQ4DYtAX/BlIYD8eeUQqiSw==}
+  '@takumi-rs/core-darwin-x64@2.25.1':
+    resolution: {integrity: sha512-8bw6PmmSCDIGqkMWNUHZcc5mn5gfjTsZCkmEKhmG5PjkkuzQrlLtPCAzK0gW1lblxdXy7TNO2ZHmbYAuMn0iSg==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [darwin]
 
-  '@takumi-rs/core-linux-arm64-gnu@2.24.2':
-    resolution: {integrity: sha512-AurpZ3NlhENC+CgZxR4vujL+OhW+xGKxNbR/V/CSIJIrmL4weNTYmWpQUavhAXctFpr0prk/3xcW+/keYhbHWA==}
+  '@takumi-rs/core-linux-arm64-gnu@2.25.1':
+    resolution: {integrity: sha512-J5be5YZxdN37jlgchxsgl7taTNzdv6N30b25JX7mpenXre6GUZ+jm59tip44+XllaLFKUmoaPjROEBjOStw0sA==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@takumi-rs/core-linux-arm64-musl@2.24.2':
-    resolution: {integrity: sha512-FvKg5SMj3jfoH7iU+PJnwtGAt1+BemLJIV9KVI9Pdgy7/sic4xHPU6xWR/w3bHpHlafiRKtplUtcVs77JhhLnA==}
+  '@takumi-rs/core-linux-arm64-musl@2.25.1':
+    resolution: {integrity: sha512-tUxIUtUNWPKCO1fHKxjxguA1GoyemlbeTiHBmzgHQJqok+ykMZx07BnHJIl/2o0cX22+JFDo4ml5KPqb2hz9HQ==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@takumi-rs/core-linux-x64-gnu@2.24.2':
-    resolution: {integrity: sha512-+fIassFObLjnO3aoypamS2qJXNbyktRKOone6CTsQzSAttpXqmq2r4TgGkNA5bd0g2Cet9DhdO/+wcbUAyIU6A==}
+  '@takumi-rs/core-linux-x64-gnu@2.25.1':
+    resolution: {integrity: sha512-e2i6c7rJNcW0u4J3e4VY0fDa78SpYRJvqTEK0i8JmtbCaFC853ESmiKdcpvVCeYISxpxLjAlyZX9TD/3Ix7NsQ==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@takumi-rs/core-linux-x64-musl@2.24.2':
-    resolution: {integrity: sha512-y6rpTA++0C9OqjMTMCVT7uMyb+g8M9u8dDeN5A6HytLzK4RJcYzBPaBaUPjKohLFYF9OUd4OtSIYv0iFWaAMUw==}
+  '@takumi-rs/core-linux-x64-musl@2.25.1':
+    resolution: {integrity: sha512-kE4s4azrgEbuhH0ob/j2aoo2rBBvg2dG2N31Akf2HvyIO4AOGo11yL3yBsnFvCHOfcm/xJSur8XR1GNKbtVd1g==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@takumi-rs/core-win32-arm64-msvc@2.24.2':
-    resolution: {integrity: sha512-9hKvUo4Qv9U3JSdGHS8tzH3nhfgVVitxfFeq0W6W99TfEMtnzRAx61wN8Asc5KywVMJAWNYpS2VSuMozUSlM6w==}
+  '@takumi-rs/core-win32-arm64-msvc@2.25.1':
+    resolution: {integrity: sha512-/D3hnClqEDwugbZ4XDq2hZhbD9ssLQgvastKIW+sBo1NIQ4f1bFUzBNDL1sa3hY6w9eCiRXxR73eed08zTyYzg==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [win32]
 
-  '@takumi-rs/core-win32-x64-msvc@2.24.2':
-    resolution: {integrity: sha512-Ls0cyLaYVE2npuQw4UaYl/GJIJ42J7VdANKNYNGM0/jbeZteds/qOzFaGc+sD5AU1YLXZai+OJ1mItyhU6CEXg==}
+  '@takumi-rs/core-win32-x64-msvc@2.25.1':
+    resolution: {integrity: sha512-k/lwnvJ/8XKPGzgLZlLCwV8C+ELL0Z6vfms91sX2LMGFMSfWraNY1x654B1gclonj6exbs5pT/ineXS2zlhYIA==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
 
-  '@takumi-rs/core@2.24.2':
-    resolution: {integrity: sha512-OYXfZKskp1FfFiBZUiNuyoRWPQsWNzz93T9Auw+kMtSGSlXuOGkbdVgLUzghiA3CJbaiNCXGthVije1OzQi0sQ==}
+  '@takumi-rs/core@2.25.1':
+    resolution: {integrity: sha512-559gm3I/73BvDh/1n30ujYM15gAEb4N9xylewWPbsplrm8+t3fZDCbvelCOHRpgOMnD5nk0XNg6bKL1Wfgq7QA==}
     engines: {node: '>=18'}
     peerDependencies:
       csstype: '*'
@@ -2856,8 +2856,8 @@ packages:
       csstype:
         optional: true
 
-  '@takumi-rs/helpers@2.24.2':
-    resolution: {integrity: sha512-iJHKaRRQC17xQNJPP0h5v4s67rC2thoToIpT/75JbarPetc1GVVOdInbUWz9yO0LNtIra7DRNPctHQMIO2bnkQ==}
+  '@takumi-rs/helpers@2.25.1':
+    resolution: {integrity: sha512-RJUyu1ext0xd6h9/zsOfe5acJqYQTL9og+vf2GZqhWOTmiO1QHqNal+7Ahgushiib84eznq/9Y4gUbSB78vjBA==}
     engines: {node: '>=18'}
     peerDependencies:
       preact: ^10.0.0 || ^11.0.0
@@ -2868,8 +2868,8 @@ packages:
       react:
         optional: true
 
-  '@takumi-rs/wasm@2.24.2':
-    resolution: {integrity: sha512-wzq7KGJ265xA4H8wN8o+oY6BCmqemwpNe3x/CigHNN+vhNHWjwGE1OHveGRC2ked+hyeUyI8Z52KsPJknk8HsQ==}
+  '@takumi-rs/wasm@2.25.1':
+    resolution: {integrity: sha512-MMPr4SZ8l7XnIMTYRzTWCMkllQqkauRPNc66exCksVAI8z4vlmwboE/hiEhVmHk8vdkddr5QFbmONt50cKKN9g==}
     engines: {node: '>=20.19'}
     peerDependencies:
       csstype: '*'
@@ -3563,8 +3563,8 @@ packages:
   astro-seo@1.2.0:
     resolution: {integrity: sha512-ZqS2ZLKJ9GZwcONho9W95xkGBWuPpikTsMBzjuq/6CKtKUEgMDbSZkoLwoZsmLVq/p52T4z7JwgjC3AtMg7Trg==}
 
-  astro@7.5.4:
-    resolution: {integrity: sha512-q+je61ewsDfRQDfDWuK2SUetcvRPvmu93o8w89wuk7NePVxePsj9bthwViUsTmeLIdJ3rtBiPu8sAPdx/fGdaw==}
+  astro@7.5.6:
+    resolution: {integrity: sha512-CC+N9N1BkeJuFybLovXL/to3Fzspf1ZlUfS8E0Q28tDtZDaJ8PHVbQViduFgmwojnIHA0pfFyj018EL0v6IR3A==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -6388,8 +6388,8 @@ packages:
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
-  takumi-js@2.24.2:
-    resolution: {integrity: sha512-wJIxh4wSNEOC8sscvyI+p+L8UmpVyuDxqd1KhkS8/LYUc7o6SZs7uOxgaBw8iRon8hkWA751V1Nb1a/2D4rBvA==}
+  takumi-js@2.25.1:
+    resolution: {integrity: sha512-B+QtA9BteVjQmFuTTVmyfbQPiljIPzcK8aoEWkOn7SitZfW4kLTXxXLg/C7cPzN3SliFk3USjHOBzowV7VFTjA==}
     engines: {node: '>=20.19'}
 
   tapable@2.3.3:
@@ -6462,8 +6462,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsx@4.23.16:
-    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+  tsx@4.23.18:
+    resolution: {integrity: sha512-nnoZb/d0N0Ix36f3lezKPIpiT2LGhUkEHuxApoHhHr4O6qujuljcjdTKmkqPFUAUABUn5pT0BArUZVPMKDK5Wg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -7230,6 +7230,17 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
+  '@astrojs/internal-helpers@0.14.2':
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      picomatch: 4.0.7
+      retext-smartypants: 6.2.0
+      shiki: 4.6.1
+      smol-toml: 1.9.1
+      unified: 11.0.5
+      yaml: 2.9.1
+
   '@astrojs/language-server@2.17.3(prettier-plugin-astro@1.1.2(prettier@3.10.3))(prettier@3.10.3)(typescript@6.0.3)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.4
@@ -7262,17 +7273,17 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/markdown-satteri': 0.5.1
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       es-module-lexer: 3.0.5
 
-  '@astrojs/node@11.2.3(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(supports-color@9.4.0)':
+  '@astrojs/node@11.2.3(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(supports-color@9.4.0)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       send: 1.2.1(supports-color@9.4.0)
     transitivePeerDependencies:
       - supports-color
@@ -7281,13 +7292,13 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/react-renderer@0.1.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@astrojs/react-renderer@0.1.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.5
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.8
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
-      '@vitejs/plugin-react': 6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitejs/plugin-react': 6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       entities: 9.0.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -7298,14 +7309,14 @@ snapshots:
       - oxc-transform-react
       - vite
 
-  '@astrojs/react@7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@astrojs/react@7.1.12(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/react-renderer': 0.1.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/react-renderer': 0.1.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
-      '@vitejs/plugin-react': 6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      '@vitejs/plugin-react': 6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -7319,12 +7330,7 @@ snapshots:
       piccolore: 0.1.3
       zod: 4.6.7
 
-  '@astrojs/runtime@0.1.5':
-    dependencies:
-      '@oslojs/encoding': 1.1.0
-      clsx: 2.1.1
-
-  '@astrojs/runtime@0.1.6':
+  '@astrojs/runtime@0.1.8':
     dependencies:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
@@ -7341,32 +7347,32 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vite-plugin-astro@0.1.9(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.10(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.74.0)
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.8
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.4.5
       rolldown: 1.5.0
       smol-toml: 1.9.1
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@typescript-eslint/types'
 
-  '@astrojs/vite-plugin-astro@0.1.9(@typescript-eslint/types@8.76.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.10(@typescript-eslint/types@8.76.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.76.0)
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.8
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.4.5
       rolldown: 1.5.0
       smol-toml: 1.9.1
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@typescript-eslint/types'
@@ -8025,18 +8031,18 @@ snapshots:
   '@fallow-cli/win32-x64-msvc@4.1.0':
     optional: true
 
-  '@fast-check/vitest@0.6.2(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))':
+  '@fast-check/vitest@0.6.2(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       fast-check: 4.11.0
-      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
 
-  '@fontsource/lora@6.0.1': {}
+  '@fontsource/lora@6.0.2': {}
 
-  '@fontsource/noto-serif-tc@6.0.0': {}
+  '@fontsource/noto-serif-tc@6.0.1': {}
 
-  '@fontsource/noto-serif-thai@6.0.0': {}
+  '@fontsource/noto-serif-thai@6.0.1': {}
 
-  '@fontsource/zen-antique@6.0.0': {}
+  '@fontsource/zen-antique@6.0.1': {}
 
   '@huggingface/jinja@0.5.13': {}
 
@@ -8858,14 +8864,14 @@ snapshots:
 
   '@stryker-mutator/util@10.3.0': {}
 
-  '@stryker-mutator/vitest-runner@10.3.0(@stryker-mutator/core@10.3.0(@types/node@26.6.5))(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))':
+  '@stryker-mutator/vitest-runner@10.3.0(@stryker-mutator/core@10.3.0(@types/node@26.6.5))(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@stryker-mutator/api': 10.3.0
       '@stryker-mutator/core': 10.3.0(@types/node@26.6.5)
       '@stryker-mutator/util': 10.3.0
       semver: 7.8.6
       tslib: 2.8.1
-      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
 
   '@tailwindcss/node@4.3.5':
     dependencies:
@@ -8928,61 +8934,61 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
-  '@takumi-rs/core-darwin-arm64@2.24.2':
+  '@takumi-rs/core-darwin-arm64@2.25.1':
     optional: true
 
-  '@takumi-rs/core-darwin-x64@2.24.2':
+  '@takumi-rs/core-darwin-x64@2.25.1':
     optional: true
 
-  '@takumi-rs/core-linux-arm64-gnu@2.24.2':
+  '@takumi-rs/core-linux-arm64-gnu@2.25.1':
     optional: true
 
-  '@takumi-rs/core-linux-arm64-musl@2.24.2':
+  '@takumi-rs/core-linux-arm64-musl@2.25.1':
     optional: true
 
-  '@takumi-rs/core-linux-x64-gnu@2.24.2':
+  '@takumi-rs/core-linux-x64-gnu@2.25.1':
     optional: true
 
-  '@takumi-rs/core-linux-x64-musl@2.24.2':
+  '@takumi-rs/core-linux-x64-musl@2.25.1':
     optional: true
 
-  '@takumi-rs/core-win32-arm64-msvc@2.24.2':
+  '@takumi-rs/core-win32-arm64-msvc@2.25.1':
     optional: true
 
-  '@takumi-rs/core-win32-x64-msvc@2.24.2':
+  '@takumi-rs/core-win32-x64-msvc@2.25.1':
     optional: true
 
-  '@takumi-rs/core@2.24.2(csstype@3.2.3)(react@19.3.1)':
+  '@takumi-rs/core@2.25.1(csstype@3.2.3)(react@19.3.1)':
     dependencies:
-      '@takumi-rs/helpers': 2.24.2(react@19.3.1)
+      '@takumi-rs/helpers': 2.25.1(react@19.3.1)
     optionalDependencies:
-      '@takumi-rs/core-darwin-arm64': 2.24.2
-      '@takumi-rs/core-darwin-x64': 2.24.2
-      '@takumi-rs/core-linux-arm64-gnu': 2.24.2
-      '@takumi-rs/core-linux-arm64-musl': 2.24.2
-      '@takumi-rs/core-linux-x64-gnu': 2.24.2
-      '@takumi-rs/core-linux-x64-musl': 2.24.2
-      '@takumi-rs/core-win32-arm64-msvc': 2.24.2
-      '@takumi-rs/core-win32-x64-msvc': 2.24.2
+      '@takumi-rs/core-darwin-arm64': 2.25.1
+      '@takumi-rs/core-darwin-x64': 2.25.1
+      '@takumi-rs/core-linux-arm64-gnu': 2.25.1
+      '@takumi-rs/core-linux-arm64-musl': 2.25.1
+      '@takumi-rs/core-linux-x64-gnu': 2.25.1
+      '@takumi-rs/core-linux-x64-musl': 2.25.1
+      '@takumi-rs/core-win32-arm64-msvc': 2.25.1
+      '@takumi-rs/core-win32-x64-msvc': 2.25.1
       csstype: 3.2.3
     transitivePeerDependencies:
       - preact
       - react
 
-  '@takumi-rs/helpers@2.24.2(react@19.3.1)':
+  '@takumi-rs/helpers@2.25.1(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 
-  '@takumi-rs/wasm@2.24.2(csstype@3.2.3)(react@19.3.1)':
+  '@takumi-rs/wasm@2.25.1(csstype@3.2.3)(react@19.3.1)':
     dependencies:
-      '@takumi-rs/helpers': 2.24.2(react@19.3.1)
+      '@takumi-rs/helpers': 2.25.1(react@19.3.1)
     optionalDependencies:
       csstype: 3.2.3
     transitivePeerDependencies:
@@ -9428,12 +9434,12 @@ snapshots:
       - its-fine
       - react-reconciler
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
-  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))':
+  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@typescript-eslint/scope-manager': 8.74.0
       '@typescript-eslint/utils': 8.74.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
@@ -9441,19 +9447,19 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
       typescript: 6.0.3
-      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -9518,20 +9524,20 @@ snapshots:
     optionalDependencies:
       '@playwright/test': 1.66.1
 
-  '@xsynaptic/astro-build-logger@1.2.0(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@xsynaptic/astro-build-logger@1.2.0(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       zod: 4.6.7
 
-  '@xsynaptic/astro-font-devtools@1.1.2(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@xsynaptic/astro-font-devtools@1.1.2(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       unifont: 1.1.0
       zod: 4.6.7
 
-  '@xsynaptic/astro-image-loader@1.4.1(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)':
+  '@xsynaptic/astro-image-loader@1.4.1(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(exiftool-vendored@39.6.0)(sharp@0.35.6(@types/node@26.6.5))(zod@4.6.7)':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       p-limit: 7.3.3
       picomatch: 4.0.7
       tinyglobby: 0.2.17
@@ -9540,51 +9546,51 @@ snapshots:
       exiftool-vendored: 39.6.0
       sharp: 0.35.6(@types/node@26.6.5)
 
-  '@xsynaptic/astro-image-pipeline@0.17.0(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))':
+  '@xsynaptic/astro-image-pipeline@0.17.0(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.5))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       p-limit: 7.3.3
       sharp: 0.35.6(@types/node@26.6.5)
       zod: 4.6.7
 
-  '@xsynaptic/astro-image-pipeline@0.17.0(astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.6))':
+  '@xsynaptic/astro-image-pipeline@0.17.0(astro@7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.6))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       p-limit: 7.3.3
       sharp: 0.35.6(@types/node@26.6.6)
       zod: 4.6.7
 
-  '@xsynaptic/astro-pagefind@0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(pagefind@1.6.0)':
+  '@xsynaptic/astro-pagefind@0.3.1(@pagefind/component-ui@1.6.0)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(pagefind@1.6.0)':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       pagefind: 1.6.0
       sirv: 3.0.2
       zod: 4.6.7
     optionalDependencies:
       '@pagefind/component-ui': 1.6.0
 
-  '@xsynaptic/astro-refresh@0.2.0(@playwright/test@1.66.1)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@xsynaptic/astro-refresh@0.2.0(@playwright/test@1.66.1)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
     optionalDependencies:
       '@playwright/test': 1.66.1
 
-  '@xsynaptic/astro-scripts@0.18.2(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(satteri@0.11.7)':
+  '@xsynaptic/astro-scripts@0.18.2(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))(satteri@0.11.7)':
     dependencies:
       chalk: 6.0.1
       ky: 2.3.0
       ora: 10.0.0
     optionalDependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       satteri: 0.11.7
 
-  '@xsynaptic/astro-sitemap-lastmod@0.3.1(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@xsynaptic/astro-sitemap-lastmod@0.3.1(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
-  '@xsynaptic/astro-syndication@0.3.0(@astrojs/rss@4.0.20)(astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@xsynaptic/astro-syndication@0.3.0(@astrojs/rss@4.0.20)(astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
-      astro: 7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      astro: 7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       hast-util-from-html: 2.1.0
       hast-util-sanitize: 5.0.2
       hast-util-to-html: 9.0.7
@@ -9592,12 +9598,12 @@ snapshots:
     optionalDependencies:
       '@astrojs/rss': 4.0.20
 
-  '@xsynaptic/eslint-config@6.11.0(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0)))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))':
+  '@xsynaptic/eslint-config@6.11.0(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0)))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))':
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))
       '@eslint/config-helpers': 0.7.0
       '@eslint/js': 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))
-      '@vitest/eslint-plugin': 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))
+      '@vitest/eslint-plugin': 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)))
       eslint-plugin-astro: 3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0)))(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))
       eslint-plugin-perfectionist: 5.14.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3)
       eslint-plugin-unicorn: 81.0.2(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(typescript@6.0.3)
@@ -9839,14 +9845,14 @@ snapshots:
 
   astro-seo@1.2.0: {}
 
-  astro@7.5.4(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  astro@7.5.6(@types/node@26.6.5)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.74.0)
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.8
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -9889,8 +9895,8 @@ snapshots:
       unifont: 1.1.0
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
@@ -9929,14 +9935,14 @@ snapshots:
       - uploadthing
       - yaml
 
-  astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  astro@7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.74.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.74.0)
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.8
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(@typescript-eslint/types@8.74.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -9979,8 +9985,8 @@ snapshots:
       unifont: 1.1.0
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vite: 8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
@@ -10019,14 +10025,14 @@ snapshots:
       - uploadthing
       - yaml
 
-  astro@7.5.4(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  astro@7.5.6(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.76.0)
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.6
+      '@astrojs/runtime': 0.1.8
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(@typescript-eslint/types@8.76.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(@typescript-eslint/types@8.76.0)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -10069,8 +10075,8 @@ snapshots:
       unifont: 1.1.0
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vite: 8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
@@ -13744,11 +13750,11 @@ snapshots:
 
   tailwindcss@4.3.5: {}
 
-  takumi-js@2.24.2(csstype@3.2.3)(react@19.3.1):
+  takumi-js@2.25.1(csstype@3.2.3)(react@19.3.1):
     dependencies:
-      '@takumi-rs/core': 2.24.2(csstype@3.2.3)(react@19.3.1)
-      '@takumi-rs/helpers': 2.24.2(react@19.3.1)
-      '@takumi-rs/wasm': 2.24.2(csstype@3.2.3)(react@19.3.1)
+      '@takumi-rs/core': 2.25.1(csstype@3.2.3)(react@19.3.1)
+      '@takumi-rs/helpers': 2.25.1(react@19.3.1)
+      '@takumi-rs/wasm': 2.25.1(csstype@3.2.3)(react@19.3.1)
     transitivePeerDependencies:
       - csstype
       - preact
@@ -13799,7 +13805,7 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsx@4.23.16:
+  tsx@4.23.18:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
@@ -14117,7 +14123,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -14130,10 +14136,10 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.16
+      tsx: 4.23.18
       yaml: 2.9.1
 
-  vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -14146,17 +14152,17 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.16
+      tsx: 4.23.18
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
+  vitefu@1.1.4(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
-  vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.5)(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -14167,7 +14173,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.5
