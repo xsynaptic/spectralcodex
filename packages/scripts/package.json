@@ -34,6 +34,7 @@
 		"webmentions": "node --env-file-if-exists=../../.env --env-file-if-exists=../../deploy/.env ./src/webmentions/index.ts"
 	},
 	"devDependencies": {
+		"@allmaps/transform": "1.0.0-beta.53",
 		"@duckdb/node-api": "2.0.1-r.2",
 		"@fontsource/lora": "^6.0.2",
 		"@fontsource/noto-serif-tc": "^6.0.1",

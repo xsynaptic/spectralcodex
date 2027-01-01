@@ -92,6 +92,14 @@ test('saves a blank tile, so that it is asked for once', async () => {
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
+test('never asks the network for a tile of an edition kept only on this computer', async () => {
+	const request = getRequest('scan').map((tile) => ({ ...tile, url: undefined }));
+
+	expect(await createTileStore({ onFailure, tilesPath }).getTile(request, signal)).toHaveLength(0);
+	expect(fetchMock).not.toHaveBeenCalled();
+	expect(onFailure).not.toHaveBeenCalled();
+});
+
 test('tries a tile twice, then leaves the source alone for 30 seconds', async () => {
 	const store = createTileStore({ onFailure, tilesPath });
 
@@ -241,4 +249,30 @@ test('stacks the nearest year on top, and fills its gaps from the next', async (
 			.raw()
 			.toBuffer()),
 	]).toEqual([...red, ...green, ...blue]);
+});
+
+test('clears what lies outside the outline, and keeps the saved tile whole', async () => {
+	const image = await drawTile(255);
+
+	fetchMock.mockImplementation(() => Promise.resolve(new Response(image)));
+
+	const outline = [
+		{ x: -10, y: -10 },
+		{ x: 128, y: -10 },
+		{ x: 128, y: 300 },
+		{ x: -10, y: 300 },
+	];
+	const store = createTileStore({ onFailure, tilesPath });
+	const clipped = await store.getTile(
+		getRequest('1').map((tile) => ({ ...tile, outline })),
+		signal,
+	);
+	const pixels = await openImageSource(clipped ?? new Uint8Array())
+		.raw()
+		.toBuffer();
+
+	expect(pixels[100 * 4 + 3]).toBe(255);
+	expect(pixels[200 * 4 + 3]).toBe(0);
+	expect(await store.getTile(getRequest('1'), signal)).toEqual(image);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });

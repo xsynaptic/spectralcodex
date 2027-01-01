@@ -5,7 +5,7 @@ const RasterIdSchema = z.string().regex(/^[a-z\d-]+$/);
 const RasterEditionSchema = z.object({
 	id: RasterIdSchema,
 	note: z.string(),
-	tileSet: z.string(),
+	tileSet: z.string().optional(),
 	year: z.number(),
 	yearLabel: z.string(),
 });
@@ -18,6 +18,9 @@ const RasterAreaSchema = z.object({
 const RasterLayerSchema = z.object({
 	areas: z.array(RasterAreaSchema),
 	attribution: z.string(),
+	editionOutlines: z
+		.record(RasterIdSchema, z.array(z.tuple([z.number(), z.number()])).min(3))
+		.optional(),
 	fillsFromWiderZoom: z.boolean().optional(),
 	id: RasterIdSchema,
 	label: z.string(),

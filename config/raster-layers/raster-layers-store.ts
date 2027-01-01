@@ -7,10 +7,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import pLimit from 'p-limit';
 
-import type { TileRegion } from '#config/raster-layers/raster-layers-images.ts';
+import type { TilePoint, TileRegion } from '#config/raster-layers/raster-layers-images.ts';
 
 import {
 	blankTile,
+	clipTile,
 	enlargeRegion,
 	isBlank,
 	stackTiles,
@@ -19,11 +20,12 @@ import {
 interface TileAddress {
 	path: string;
 	region?: TileRegion;
-	url: string;
+	url: string | undefined;
 }
 
 export interface TileRequest extends TileAddress {
 	edition: RasterEdition;
+	outline?: Array<TilePoint> | undefined;
 	widerTiles: Array<TileAddress>;
 }
 
@@ -102,7 +104,11 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 
 		if (savedBytes) return savedBytes;
 
-		const bytes = await limit(() => requestTile(tile.url, demand));
+		const { url } = tile;
+
+		if (!url) return blankTile;
+
+		const bytes = await limit(() => requestTile(url, demand));
 
 		if (bytes) await writeFileAtomic(filePath, bytes);
 
@@ -169,9 +175,15 @@ export function createTileStore({ onFailure, tilesPath }: TileStoreOptions) {
 		return blankTile;
 	}
 
+	async function getClippedTile({ outline, ...tile }: TileRequest, signal: AbortSignal) {
+		const bytes = await getFilledTile(tile, signal);
+
+		return outline && bytes && bytes.length > 0 ? clipTile(bytes, outline) : bytes;
+	}
+
 	return {
 		async getTile(tiles: Array<TileRequest>, signal: AbortSignal) {
-			const answers = await Promise.all(tiles.map((tile) => getFilledTile(tile, signal)));
+			const answers = await Promise.all(tiles.map((tile) => getClippedTile(tile, signal)));
 			const images: Array<Uint8Array> = [];
 
 			for (const bytes of answers) {

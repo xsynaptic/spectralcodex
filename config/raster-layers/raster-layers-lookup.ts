@@ -7,9 +7,10 @@ import type {
 } from '@spectralcodex/shared/schemas';
 
 import { atlasRasterLayersPath } from '@spectralcodex/shared/constants';
-import { getTileBounds, tileSize } from '@spectralcodex/shared/map-tiles';
+import { getTileBounds, getTilePoint, tileSize } from '@spectralcodex/shared/map-tiles';
 import * as R from 'remeda';
 
+import type { TilePoint } from '#config/raster-layers/raster-layers-images.ts';
 import type { TileRequest } from '#config/raster-layers/raster-layers-store.ts';
 
 type Bounds = RasterArea['bounds'];
@@ -58,6 +59,12 @@ function getOverlappingEditions(areas: Array<RasterArea>, year: number) {
 	);
 }
 
+function getTooltip(editions: Array<RasterEdition>) {
+	return R.uniqueBy(editions, ({ id }) => id)
+		.map(({ id, note }) => `${note} [${id}]`)
+		.join('\n');
+}
+
 function getYears(areas: Array<RasterArea>): RasterLayer['years'] {
 	const editions = areas.flatMap((area) => area.editions);
 	const years = R.unique(editions.map(({ year }) => year)).toSorted((a, b) => a - b);
@@ -66,11 +73,16 @@ function getYears(areas: Array<RasterArea>): RasterLayer['years'] {
 		const label = getYearLabel(editions, year);
 		const overlapping = getOverlappingEditions(areas, year);
 
-		if (overlapping.length === 0) return [{ label, year }];
+		if (overlapping.length === 0) {
+			const tooltip = getTooltip(editions.filter((edition) => edition.year === year));
 
-		return overlapping.map(({ id }, index) => ({
-			id,
+			return [{ label, tooltip, year }];
+		}
+
+		return overlapping.map((edition, index) => ({
+			id: edition.id,
 			label: `${label} ${String.fromCodePoint(firstLetterCode + index)}`,
+			tooltip: getTooltip([edition]),
 			year,
 		}));
 	});
@@ -105,7 +117,7 @@ function getTileAddress(
 ) {
 	return {
 		path: [definition.id, id, zoom, column, row].join('/'),
-		url: fillTileUrl(definition.tileUrl, { tileSet, x: column, y: row, z: zoom }),
+		url: tileSet && fillTileUrl(definition.tileUrl, { tileSet, x: column, y: row, z: zoom }),
 	};
 }
 
@@ -141,6 +153,26 @@ function getWiderTiles(
 	return widerTiles;
 }
 
+function getOutline(
+	{ editionOutlines }: RasterLayerDefinition,
+	{ id }: RasterEdition,
+	{ column, row, zoom }: TilePosition,
+) {
+	return editionOutlines?.[id]?.map(([longitude, latitude]): TilePoint => {
+		const point = getTilePoint({ latitude, longitude }, zoom);
+
+		return { x: (point.x - column) * tileSize, y: (point.y - row) * tileSize };
+	});
+}
+
+function isOutlineInTile(outline: Array<TilePoint> | undefined) {
+	if (!outline) return true;
+
+	return [outline.map(({ x }) => x), outline.map(({ y }) => y)].every(
+		(values) => Math.min(...values) < tileSize && Math.max(...values) > 0,
+	);
+}
+
 function getTileRequests(
 	definition: RasterLayerDefinition,
 	{ position, topId, year }: { position: TilePosition; topId: string; year: number },
@@ -160,8 +192,10 @@ function getTileRequests(
 		R.map((edition): TileRequest => ({
 			...getTileAddress(definition, edition, position),
 			edition,
+			outline: getOutline(definition, edition, position),
 			widerTiles: getWiderTiles(definition, edition, position),
 		})),
+		R.filter(({ outline }) => isOutlineInTile(outline)),
 	);
 }
 

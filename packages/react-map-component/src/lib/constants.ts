@@ -4,6 +4,7 @@ export const fetchTimeoutMs = 10_000;
 export const mapDataLayerStorageKeyPrefix = 'scx-map-data-layer:';
 export const mapFilterStorageKeyPrefix = 'scx-map-filter:';
 export const mapMissedViewsStorageKeyPrefix = 'scx-map-missed-views:';
+export const mapPointsStorageKeyPrefix = 'scx-map-points:';
 export const mapRasterStorageKeyPrefix = 'scx-map-raster:';
 export const mapScopeStorageKeyPrefix = 'scx-map-scope:';
 export const mapViewportStorageKeyPrefix = 'scx-map-viewport:';
@@ -18,6 +19,7 @@ export const mapActiveAttribute = 'data-active';
 export const mapSettledAttribute = 'data-map-settled';
 export const mapInsetProperty = '--map-inset-bottom';
 export const mapPageHiddenProperty = '--map-page-hidden';
+export const mapPointPreviewProperty = '--map-point-preview';
 export const mapPopupEasePaddingPx = 180;
 
 export function getHostControlClassName(name: MapHostControlName) {

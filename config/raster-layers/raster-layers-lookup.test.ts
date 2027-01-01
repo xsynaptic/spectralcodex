@@ -64,14 +64,16 @@ function getYearsOf(areas: Array<Array<string>>) {
 
 test('letters the photos of one year that overlap, in the order of their IDs', () => {
 	expect(getYearsOf([['town', 'county'], ['town'], ['town', 'port']])).toEqual([
-		{ id: 'county', label: '1945 A', year: 1945 },
-		{ id: 'port', label: '1945 B', year: 1945 },
-		{ id: 'town', label: '1945 C', year: 1945 },
+		{ id: 'county', label: '1945 A', tooltip: 'county [county]', year: 1945 },
+		{ id: 'port', label: '1945 B', tooltip: 'port [port]', year: 1945 },
+		{ id: 'town', label: '1945 C', tooltip: 'town [town]', year: 1945 },
 	]);
 });
 
 test('keeps one tile for a year whose sheets only sit side by side', () => {
-	expect(getYearsOf([['north'], ['south']])).toEqual([{ label: '1945', year: 1945 }]);
+	expect(getYearsOf([['north'], ['south']])).toEqual([
+		{ label: '1945', tooltip: 'north [north]\nsouth [south]', year: 1945 },
+	]);
 });
 
 test('gives no letter to a sheet that overlaps nothing in a year that is split', () => {
@@ -168,4 +170,53 @@ test('puts the photo that was picked on top of the others from its year', () => 
 	expect(
 		findTiles([definition], '/survey/1950/7/64/63', 'c')?.map(({ edition }) => edition.id),
 	).toEqual(['c', 'a', 'b']);
+});
+
+test('asks for an edition only where its outline reaches, given in pixels of the tile', () => {
+	const trimmed = {
+		...survey,
+		areas: [
+			{
+				bounds: [-180, -85, 180, 85] satisfies [number, number, number, number],
+				editions: [{ id: 'b', note: 'Reprint', tileSet: 'b', year: 1970, yearLabel: '1970' }],
+			},
+		],
+		editionOutlines: {
+			b: [
+				[0, 0],
+				[90, 0],
+				[90, 66],
+				[0, 66],
+			] satisfies Array<[number, number]>,
+		},
+		minZoom: 0,
+	};
+
+	const [tile] = findTiles([trimmed], '/survey/1970/1/1/0') ?? [];
+
+	expect(tile?.outline?.[0]).toEqual({ x: 0, y: 256 });
+	expect(tile?.outline?.[1]?.x).toBe(128);
+	expect(findTiles([trimmed], '/survey/1970/1/0/0')).toEqual([]);
+});
+
+test('gives no address to an edition without a tile set, nor to its wider tiles', () => {
+	const scanned = {
+		...survey,
+		areas: [
+			{
+				bounds: [-180, -85, 180, 85] satisfies [number, number, number, number],
+				editions: [{ id: 'scan', note: 'Scan', year: 1929, yearLabel: '1929' }],
+			},
+		],
+		fillsFromWiderZoom: true,
+		minZoom: 0,
+	};
+	const [tile] = findTiles([scanned], '/survey/1929/2/1/1') ?? [];
+
+	expect(tile?.path).toBe('survey/scan/2/1/1');
+	expect([tile, ...(tile?.widerTiles ?? [])].map((address) => address?.url)).toEqual([
+		undefined,
+		undefined,
+		undefined,
+	]);
 });

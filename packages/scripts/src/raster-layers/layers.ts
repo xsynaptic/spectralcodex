@@ -22,6 +22,8 @@ import { sinicaTileUrl } from '#raster-layers/photo-source.ts';
 import { getMountainSheetId, getSheetCenter, getSheets } from '#raster-layers/sheet-grid.ts';
 import { isImageryAt } from '#raster-layers/tiles.ts';
 
+export const businessMapsLayerId = 'sinica-business-maps';
+
 const lastListedYear = 97;
 const yearMissingAtLowZoom = 91;
 
@@ -98,8 +100,8 @@ function getPhotoAreas(photos: Array<PhotoCoverage>) {
 	const areas = new Map<string, RasterArea>();
 	const smallestFirst = R.sortBy(photos, ({ cells }) => cells.length);
 
-	for (const { cells, id, note, tileSet, year, yearLabel } of smallestFirst) {
-		const edition: RasterEdition = { id, note, tileSet, year, yearLabel };
+	for (const { cells, ...photo } of smallestFirst) {
+		const edition: RasterEdition = R.pick(photo, ['id', 'note', 'tileSet', 'year', 'yearLabel']);
 
 		for (const cell of cells) {
 			const key = [cell.column, cell.row].join('-');
@@ -114,11 +116,13 @@ function getPhotoAreas(photos: Array<PhotoCoverage>) {
 }
 
 export function buildLayers({
+	businessMaps,
 	imagery,
 	listedEditions,
 	maps,
 	photos,
 }: {
+	businessMaps: Array<PhotoCoverage>;
 	imagery: { maps: Array<YearImagery>; oldAerialPhoto: Array<TileAlpha> };
 	listedEditions: Array<ListedEdition>;
 	maps: Array<PhotoCoverage>;
@@ -163,6 +167,16 @@ export function buildLayers({
 			label: 'Topo',
 			maxZoom: 16,
 			tooltip: 'Topographic maps at 1:25,000 scale',
+		},
+		{
+			...sinicaOptions,
+			areas: getPhotoAreas(businessMaps),
+			attribution: `${sinicaOptions.attribution}, <a href="https://collections.nmth.gov.tw" target="_blank">NMTH</a>`,
+			id: businessMapsLayerId,
+			label: 'Business',
+			maxZoom: 19,
+			minZoom: 14,
+			tooltip: 'Japanese-era business maps naming the shops of single towns',
 		},
 		{
 			...nlscOptions,
