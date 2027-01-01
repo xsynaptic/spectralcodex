@@ -11,6 +11,7 @@ describe('resolveClick', () => {
 		canOpen: true,
 		hit: click,
 		isPageHidden: false,
+		isPointPreview: false,
 		pointUrl: '/some-location/',
 		scopeUrl: undefined,
 		targetIds: [],
@@ -53,6 +54,34 @@ describe('resolveClick', () => {
 
 		expect(resolveClick(target)).toEqual({ isEased: false, kind: 'popup', pointId });
 		expect(resolveClick({ ...target, isPageHidden: true })).toEqual(open);
+	});
+
+	test('with only the map showing, a click on another Point opens its popup', () => {
+		const popup = { isEased: true, kind: 'popup', pointId };
+		const mapOnly = { ...hosted, isPointPreview: true };
+
+		expect(resolveClick(mapOnly)).toEqual(popup);
+		expect(resolveClick({ ...mapOnly, isPageHidden: true, targetIds: ['other'] })).toEqual(popup);
+	});
+
+	test('with the Sheet at half, a click on another Point opens its page', () => {
+		expect(resolveClick({ ...hosted, isPageHidden: true, targetIds: ['other'] })).toEqual(open);
+	});
+
+	test("with the Sheet lowered, a click on any of the open page's own Points opens that page", () => {
+		const lowered = { ...hosted, isPageHidden: true, isPointPreview: true };
+
+		expect(resolveClick({ ...lowered, ...loneTarget })).toEqual(open);
+		expect(resolveClick({ ...lowered, ...oneOfTwoTargets })).toEqual(open);
+	});
+
+	test('with only the map showing, a search pick and a popup link still open the page', () => {
+		const mapOnly = { ...hosted, isPointPreview: true };
+
+		expect(resolveClick({ ...mapOnly, hit: { ...click, isPick: true } })).toEqual(open);
+		expect(resolveClick({ ...mapOnly, hit: { kind: 'link', url: '/some-location/' } })).toEqual(
+			open,
+		);
 	});
 
 	test('a search pick opens the page even when its Point is one of several Targets', () => {

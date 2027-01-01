@@ -333,6 +333,7 @@ describe('the Scope over any walk through the Atlas', () => {
 					canOpen: true,
 					hit: { kind: 'link', url },
 					isPageHidden: false,
+					isPointPreview: false,
 					pointUrl: undefined,
 					scopeUrl: state.scope?.url,
 					targetIds: state.view.targetIds ?? [],

@@ -243,6 +243,10 @@
 		height: 100lvh;
 	}
 
+	:root[data-atlas-page='map'] .atlas-shell {
+		--map-point-preview: 1;
+	}
+
 	:root[data-atlas][data-atlas-page='pane'] {
 		/* Every rest change keeps the scroll offset itself; Gecko and WebKit anchoring follow the moving pane and undo it on settle */
 		overflow-anchor: none;
@@ -341,6 +345,7 @@
 		/* A click on the open Location then brings its page back rather than opening a popup; half sets it too */
 		&[data-atlas-sheet='lowered'] .atlas-shell {
 			--map-page-hidden: 1;
+			--map-point-preview: 1;
 		}
 	}
 

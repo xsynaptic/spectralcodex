@@ -17,6 +17,8 @@ export const paths = {
 	chronologyIndex: '/chronology/',
 	chronologyYear: '/chronology/2019/',
 	locationMultiPoint: '/budai-saltworks/',
+	// Within a phone screen's width of `locationSinglePoint` at street zoom
+	locationNearSinglePoint: '/tainan-martial-arts-hall/',
 	locationOutsideScopes: '/budai-haishan-theater/',
 	locationsIndex: '/locations/',
 	locationsIndexPage2: '/locations/2/',

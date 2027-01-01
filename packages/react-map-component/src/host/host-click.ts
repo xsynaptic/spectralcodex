@@ -10,7 +10,7 @@ import type { MapClickHit } from '#host/host-click-factory.ts';
 
 import { useReadMapRows } from '#data/data-query.ts';
 import { resolveClick } from '#host/host-click-factory.ts';
-import { isHostPageHidden } from '#host/host-inset.ts';
+import { isHostPageHidden, isHostPointPreview, readHostInset } from '#host/host-inset.ts';
 import { getCameraEase, getCameraZoom } from '#lib/camera.ts';
 import { useMapConfig } from '#lib/config.tsx';
 import { mapPopupEasePaddingPx } from '#lib/constants.ts';
@@ -36,12 +36,18 @@ function easeToPopup(
 		setPopupVisible(true);
 	});
 
+	const container = map.getContainer();
+	const { isNarrow } = getPopupLayout(container.clientWidth);
+
+	// MapLibre keeps this padding after the ease, so it has to include the Sheet's inset for the page that opens next
+	const inset = readHostInset(container);
+
 	map.easeTo({
 		center: getPopupCoordinates(row),
 		duration: 150,
-		padding: getPopupLayout(map.getContainer().clientWidth).isNarrow
-			? { bottom: mapPopupEasePaddingPx, left: 0, right: 0, top: 0 }
-			: { bottom: 0, left: 0, right: mapPopupEasePaddingPx, top: 0 },
+		padding: isNarrow
+			? { bottom: Math.max(inset, mapPopupEasePaddingPx), left: 0, right: 0, top: 0 }
+			: { bottom: inset, left: 0, right: mapPopupEasePaddingPx, top: 0 },
 	});
 }
 
@@ -64,6 +70,7 @@ export function useClickResolver() {
 				canOpen: host.isHosted,
 				hit,
 				isPageHidden: isHostPageHidden(map.getContainer()),
+				isPointPreview: isHostPointPreview(map.getContainer()),
 				pointUrl: row?.properties.url,
 				scopeUrl: state.scope?.url,
 				targetIds: selectTargetIds(state),

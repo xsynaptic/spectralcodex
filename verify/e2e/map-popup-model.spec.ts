@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { MapDirectoryColumns } from '@spectralcodex/map-codec';
 
-import { decodeMapDirectory } from '@spectralcodex/map-codec';
 import {
 	defaultMapMessages,
 	mapPopupEasePaddingPx,
@@ -9,7 +7,7 @@ import {
 } from '@spectralcodex/react-map-component/constants';
 
 import { paths } from '#e2e/constants.ts';
-import { expectMapSettled } from '#e2e/map.ts';
+import { expectMapSettled, getPointCoordinates } from '#e2e/map.ts';
 import { expect, test, visit } from '#e2e/test.ts';
 import { readWitnessPath } from '#e2e/witness.ts';
 
@@ -45,18 +43,8 @@ function readObserved(page: Page) {
 		});
 }
 
-async function getPlaceCoordinates(page: Page) {
-	const response = await page.request.get('/api/map/map-directory.json');
-	const rows = decodeMapDirectory((await response.json()) as MapDirectoryColumns);
-	const row = rows.find(({ properties }) => properties.url === paths.locationSinglePoint);
-
-	if (!row) throw new Error(`No Point for ${paths.locationSinglePoint} in the Map Directory`);
-
-	return row.geometry.coordinates;
-}
-
 async function saveCameraOverPlace(page: Page) {
-	const [longitude, latitude] = await getPlaceCoordinates(page);
+	const [longitude, latitude] = await getPointCoordinates(page, paths.locationSinglePoint);
 	const mapId = paths.regionDetail.replaceAll(/^\/|\/$/g, '');
 
 	await page.addInitScript(

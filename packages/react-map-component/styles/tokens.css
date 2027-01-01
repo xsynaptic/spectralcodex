@@ -16,6 +16,12 @@
 	initial-value: 0;
 }
 
+@property --map-point-preview {
+	syntax: '<integer>';
+	inherits: true;
+	initial-value: 0;
+}
+
 :where([data-map-root]) {
 	--map-color-neutral-200: #e5e5e5;
 	--map-color-neutral-300: #d4d4d4;

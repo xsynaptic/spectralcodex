@@ -11,6 +11,7 @@ export interface MapClickInput {
 	canOpen: boolean;
 	hit: MapClickHit;
 	isPageHidden: boolean;
+	isPointPreview: boolean;
 	pointUrl: string | undefined;
 	scopeUrl: string | undefined;
 	targetIds: ReadonlyArray<string>;
@@ -20,14 +21,23 @@ function getOpenOutcome(url: string, scopeUrl: string | undefined) {
 	return { isScopeRestored: url === scopeUrl, kind: 'open', url } as const;
 }
 
-function getPointPage(
-	{ canOpen, isPageHidden, pointUrl }: MapClickInput,
-	{ isLoneTarget, isPick, isTarget }: { isLoneTarget: boolean; isPick: boolean; isTarget: boolean },
+function isPopupFirst(
+	{ isPageHidden, isPointPreview }: MapClickInput,
+	{ isLoneTarget, isTarget }: { isLoneTarget: boolean; isTarget: boolean },
 ) {
-	if (!canOpen || !pointUrl) return;
-	if (isTarget && !isLoneTarget && !isPageHidden && !isPick) return;
+	if (!isTarget) return isPointPreview;
 
-	return pointUrl;
+	return !isLoneTarget && !isPageHidden;
+}
+
+function getPointPage(
+	input: MapClickInput,
+	{ isPick, ...target }: { isLoneTarget: boolean; isPick: boolean; isTarget: boolean },
+) {
+	if (!input.canOpen || !input.pointUrl) return;
+	if (!isPick && isPopupFirst(input, target)) return;
+
+	return input.pointUrl;
 }
 
 function resolvePointClick(
