@@ -7,6 +7,7 @@ import {
 	atlasFlagAttribute,
 	atlasFlagStorageKey,
 	atlasFromAttribute,
+	atlasMapStylesheetSelector,
 	atlasPage,
 	atlasPaneLayoutProperty,
 	atlasPaneMainSelector,
@@ -43,6 +44,13 @@ export function readAtlasScreen(): AtlasScreen {
 	const layout = readAtlasLayout();
 
 	return layout === 'sheet' ? { layout, rest: readSheetRest() } : { layout };
+}
+
+// Astro removes a stylesheet from the head during a page swap unless the new page's head links to the same file, so this adds the map's link to the new page
+function keepMapStylesheet(incomingHead: HTMLHeadElement) {
+	const link = document.head.querySelector(atlasMapStylesheetSelector);
+
+	if (link) incomingHead.append(link.cloneNode());
 }
 
 function dispatchSync() {
@@ -167,6 +175,8 @@ export function startAtlasMode() {
 		prepareSheetArrival(event, incomingLayout === 'sheet');
 
 		updateHeroSizes(incomingLayout === 'split', event.newDocument);
+
+		keepMapStylesheet(event.newDocument.head);
 
 		void clearFromWhenFinished(event.viewTransition);
 

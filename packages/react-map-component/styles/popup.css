@@ -91,6 +91,12 @@
 	border-bottom-right-radius: 0;
 }
 
+.maplibregl-popup:not(.map-popup-narrow) .maplibregl-popup-content {
+	max-height: calc(
+		100cqh - 2 * var(--map-control-margin) - max(var(--map-inset-bottom), var(--map-cover-bottom))
+	);
+}
+
 .map-popup-frame {
 	position: relative;
 	display: flex;

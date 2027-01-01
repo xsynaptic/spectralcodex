@@ -22,7 +22,7 @@ import {
 import { paths } from '#e2e/constants.ts';
 import { expectMapSettled, mapLoadTimeout } from '#e2e/map.ts';
 import { expect, test, visit } from '#e2e/test.ts';
-import { atlasFlagAttribute } from '#lib/atlas/atlas-constants.ts';
+import { atlasFlagAttribute, atlasMapStylesheetSelector } from '#lib/atlas/atlas-constants.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 const t = getTranslations();
@@ -41,7 +41,7 @@ test.describe('on a wide viewport', () => {
 		{ tag: '@smoke' },
 		async ({ page }) => {
 			const { canvas, close, root, shell } = getAtlas(page);
-			const atlasStylesheet = shell.locator('link[rel="stylesheet"]');
+			const atlasStylesheet = page.locator(`head ${atlasMapStylesheetSelector}`);
 
 			await visit(page, paths.regionDetail);
 			await expect(atlasStylesheet).toHaveCount(0);
@@ -54,6 +54,7 @@ test.describe('on a wide viewport', () => {
 			const paneTitle = await openInPane(page, getPreviewLink(page));
 
 			await expectSameCanvas(canvas);
+			await expect(atlasStylesheet).toHaveCount(1);
 
 			await shell.getByRole('button', { name: t('atlas.expand.label') }).click();
 			await page.waitForURL(`**${atlasPath}`);

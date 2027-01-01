@@ -5,7 +5,12 @@ import { mapSyncEventName, mapViewAttribute } from '@spectralcodex/react-map-com
 import { addMissedView } from '@spectralcodex/react-map-component/missed-views';
 import { trackMap } from '@spectralcodex/react-map-component/track';
 
-import { atlasFlagAttribute, atlasPageAttribute } from '#lib/atlas/atlas-constants.ts';
+import {
+	atlasFlagAttribute,
+	atlasMapStylesheetAttribute,
+	atlasMapStylesheetSelector,
+	atlasPageAttribute,
+} from '#lib/atlas/atlas-constants.ts';
 import { isAtlasMapShown, readAtlasFlags } from '#lib/atlas/atlas-layout-factory.ts';
 
 // Serialized into the `client:atlas` value; a directive takes one string
@@ -28,11 +33,15 @@ const atlasDirective: ClientDirective = (load, options, element) => {
 	const { css, missedViewsKey } = JSON.parse(options.value) as AtlasDirectiveOptions;
 
 	function loadStylesheet() {
+		// On every page swap, Astro briefly connects the new page's copy of this island before putting the existing one back, so this can run when the stylesheet is already loaded
+		if (document.head.querySelector(atlasMapStylesheetSelector)) return;
+
 		return new Promise<void>((resolve) => {
 			const link = document.createElement('link');
 
 			link.rel = 'stylesheet';
 			link.href = css;
+			link.toggleAttribute(atlasMapStylesheetAttribute, true);
 			link.addEventListener('load', () => {
 				resolve();
 			});
@@ -40,7 +49,8 @@ const atlasDirective: ClientDirective = (load, options, element) => {
 				resolve();
 			});
 
-			element.before(link);
+			// Safari reloads a stylesheet when its link element is moved. Astro moves the map's shell on every page swap, so a link inside the shell would leave the map unstyled for a moment each time
+			document.head.append(link);
 		});
 	}
 
