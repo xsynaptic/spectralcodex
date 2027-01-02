@@ -36,8 +36,7 @@ const {
 	...props
 } = Astro.props;
 
-// This controls how the component is rendered; feeds require a less complex output
-const { isFeed } = Astro.locals;
+const { imageTitleOverride, isFeed } = Astro.locals;
 
 const slotContents = await renderSlot(Astro.slots, 'default');
 
@@ -71,6 +70,8 @@ async function getImageProps() {
 
 	if (!imageEntry) return;
 
+	const imageTitle = imageTitleOverride ?? imageEntry.data.title;
+
 	const { width } = getImageInferredWidth({
 		context,
 		height: imageEntry.data.height,
@@ -81,13 +82,14 @@ async function getImageProps() {
 		aspectRatioString: getAspectRatio(imageEntry.data.width, imageEntry.data.height),
 		imageEntry,
 		imageProps: {
-			alt: getImageAlt(imageEntry.data.title),
+			alt: getImageAlt(imageTitle),
 			imageSource: getImageSource(imageEntry),
 			preset: isFeed ? 'feed' : 'content',
 			priority,
 			sizes: getImageLayoutSizesProp(layout, priority, context),
 			width: isFeed ? getImageFeedWidth(imageEntry.data) : width,
 		} satisfies ImageComponentProps,
+		imageTitle,
 		placeholderProps: { imageId } satisfies ImagePlaceholderProps,
 	};
 }
@@ -115,7 +117,7 @@ function getFigureClass() {
 		<ImagePlaceholder placeholderProps={image.placeholderProps}>
 			<Image style={{ aspectRatio: image.aspectRatioString }} {...image.imageProps} />
 			{showMetadata && context !== ImageContextEnum.Carousel ? (
-				<ImageMetadata entry={image.imageEntry} />
+				<ImageMetadata entry={image.imageEntry} title={image.imageTitle} />
 			) : undefined}
 		</ImagePlaceholder>
 		{caption ? (

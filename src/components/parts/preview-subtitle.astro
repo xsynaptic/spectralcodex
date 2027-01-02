@@ -8,7 +8,7 @@ import DateDisplay from '#components/parts/date-display.astro';
 import DividedItem from '#components/parts/divided-item.astro';
 import { MicroformatClassNames } from '#components/types.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
-import { getContentPath, getSitePath } from '#lib/utils/routing.ts';
+import { getContentPath } from '#lib/utils/routing.ts';
 import { formatNumber } from '#lib/utils/text.ts';
 
 interface Props extends PreviewOptions {
@@ -17,17 +17,7 @@ interface Props extends PreviewOptions {
 	showMicroformats?: boolean | undefined;
 }
 
-const {
-	item,
-	regions,
-	showCollection,
-	showDate,
-	showLocations,
-	showMicroformats = false,
-	showPosts,
-} = Astro.props;
-
-const indexUrl = getSitePath(item.collection);
+const { item, regions, showDate, showLocations, showMicroformats = false, showPosts } = Astro.props;
 
 const t = getTranslations();
 
@@ -41,17 +31,6 @@ const counts = [
 ].filter((count) => count.isShown && count.number > 0);
 ---
 
-{showCollection ? (
-	<DividedItem>
-		{indexUrl ? (
-			<Anchor class="font-semibold" href={indexUrl} showDarkMode={false}>
-				{t(`collection.${item.collection}.labelSingular`)}
-			</Anchor>
-		) : (
-			<div class="font-semibold">{t(`collection.${item.collection}.labelSingular`)}</div>
-		)}
-	</DividedItem>
-) : undefined}
 {regions && regions.length > 0 ? (
 	<DividedItem>
 		{regions.map((region) => (

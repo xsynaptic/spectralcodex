@@ -15,13 +15,9 @@ const { class: className, hasHeroImage, ...props } = Astro.props;
 const title = await renderSlot(Astro.slots, 'header-title');
 const titleMultilingual = await renderSlot(Astro.slots, 'header-title-multilingual');
 const subtitle = await renderSlot(Astro.slots, 'header-subtitle');
-const caption = await renderSlot(Astro.slots, 'header-caption');
 
 const skipLinkTarget = hasHeroImage ? { id: 'main-content', tabindex: -1 } : undefined;
 const sheetStart = hasHeroImage ? undefined : { 'data-atlas-sheet-start': '' };
-
-const titleCaption = hasHeroImage ? caption : undefined;
-const subtitleCaption = hasHeroImage ? undefined : caption;
 ---
 
 <div
@@ -42,10 +38,7 @@ const subtitleCaption = hasHeroImage ? undefined : caption;
 		/>
 	) : undefined}
 	<div
-		class:list={[
-			'bg-clip-padding pb-0 sm:pb-2',
-			titleCaption ? 'flex items-baseline-last justify-between gap-4' : undefined,
-		]}
+		class="bg-clip-padding pb-0 sm:pb-2"
 		{...skipLinkTarget}
 		{...(titleMultilingual ? undefined : sheetStart)}
 	>
@@ -53,7 +46,6 @@ const subtitleCaption = hasHeroImage ? undefined : caption;
 			as="h1"
 			class:list={[
 				'-ml-0.5 pb-2 font-display text-2xl leading-[1.125] font-semibold',
-				titleCaption ? 'flex-1' : undefined,
 				hasHeroImage
 					? '-mb-1 sm:-mb-3 sm:text-3xl sm:drop-shadow-sm md:text-4xl lg:text-5xl'
 					: 'mb-0 sm:-mb-2 md:text-3xl lg:text-4xl',
@@ -62,17 +54,6 @@ const subtitleCaption = hasHeroImage ? undefined : caption;
 		>
 			{title ? <Fragment set:html={title} /> : undefined}
 		</TextWash>
-		{titleCaption ? (
-			<div class="divided-hero contents text-sm">
-				<Fragment set:html={titleCaption} />
-			</div>
-		) : undefined}
 	</div>
-	{subtitle || subtitleCaption ? (
-		<ContentHeaderSubtitle
-			caption={subtitleCaption}
-			hasHeroImage={hasHeroImage}
-			subtitle={subtitle}
-		/>
-	) : undefined}
+	{subtitle ? <ContentHeaderSubtitle hasHeroImage={hasHeroImage} subtitle={subtitle} /> : undefined}
 </div>

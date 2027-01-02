@@ -1,11 +1,9 @@
 import type { CollectionEntry } from 'astro:content';
 
-import { isLinkUrlMatch } from '@spectralcodex/shared/links';
-import pMemoize from 'p-memoize';
-
-import type { ResourceAssociation } from '#lib/collections/resources/resources-association.ts';
-
-import { buildResourceAssociation } from '#lib/collections/resources/resources-association.ts';
+import {
+	buildResourceAssociation,
+	createResourceMatcher,
+} from '#lib/collections/resources/resources-association.ts';
 import { createCollectionData, getRawCollection } from '#lib/utils/collections.ts';
 import { collectUnlistedLocationIds, countContent } from '#lib/utils/content-policy.ts';
 
@@ -17,29 +15,31 @@ type ResolveResourceLinks = Awaited<ReturnType<typeof createResolveResourceLinks
 
 type ResolveResourceSources = Awaited<ReturnType<typeof createResolveResourceSourcesFunction>>;
 
-// Raw reads; this runs during resources provisioning, and the match rule reads frontmatter only
-export const getResourceAssociation = pMemoize(async (): Promise<ResourceAssociation> => {
-	const [resources, locations, posts] = await Promise.all([
-		getRawCollection('resources'),
-		getRawCollection('locations'),
-		getRawCollection('posts'),
-	]);
-
-	return buildResourceAssociation(resources, locations, posts);
-});
-
 export const getResourcesCollection = createCollectionData({
 	collection: 'resources',
 	async compute() {
-		const { locationIdsByResourceId, postIdsByResourceId } = await getResourceAssociation();
-		const unlistedLocationIds = collectUnlistedLocationIds(await getRawCollection('locations'));
+		const [resources, locations, posts] = await Promise.all([
+			getRawCollection('resources'),
+			getRawCollection('locations'),
+			getRawCollection('posts'),
+		]);
+
+		const { locationIdsByResourceId, postIdsByResourceId } = buildResourceAssociation(
+			resources,
+			locations,
+			posts,
+		);
+		const unlistedLocationIds = collectUnlistedLocationIds(locations);
 
 		return function computeResource(entry: CollectionEntry<'resources'>) {
-			return countContent({
-				locations: locationIdsByResourceId.get(entry.id) ?? [],
-				posts: postIdsByResourceId.get(entry.id) ?? [],
-				unlistedLocationIds,
-			});
+			const _locations = locationIdsByResourceId.get(entry.id) ?? [];
+			const _posts = postIdsByResourceId.get(entry.id) ?? [];
+
+			return {
+				_locations,
+				_posts,
+				...countContent({ locations: _locations, posts: _posts, unlistedLocationIds }),
+			};
 		};
 	},
 	label: 'Resources',
@@ -47,6 +47,7 @@ export const getResourcesCollection = createCollectionData({
 
 export async function createResolveResourceLinksFunction() {
 	const { entries } = await getResourcesCollection();
+	const matchResource = createResourceMatcher(entries);
 
 	return function resolveResourceLinks(
 		entry: CollectionEntry<'locations' | 'posts' | 'regions' | 'resources' | 'themes'>,
@@ -59,7 +60,7 @@ export async function createResolveResourceLinksFunction() {
 		return entryLinks
 			?.map((entryLink) => {
 				if (typeof entryLink === 'string') {
-					const resource = entries.find((entry) => isLinkUrlMatch(entryLink, entry.data.match));
+					const resource = matchResource(entryLink);
 
 					return resource ? { id: resource.id, ...resource.data, url: entryLink } : undefined;
 				}

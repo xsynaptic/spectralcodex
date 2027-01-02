@@ -31,7 +31,7 @@ interface Props {
 	entry: ComputedEntry<'regions'>;
 	mapData: MapComponentData;
 	page: Page<CatalogItem>;
-	regionsOption?: RegionsOption;
+	regionsOption: RegionsOption;
 }
 
 const { backlinksCount, catalogItems, catalogItemsCount, entry, mapData, page, regionsOption } =
@@ -59,13 +59,9 @@ const atlas = await getAtlasScopePage(entry);
 	</Fragment>
 	<ContentProse entry={entry} />
 	<SectionShare entry={entry} />
-	<RegionsRelated entry={entry} limit={regionsOption?.termsRelatedLimit}>
-		{regionsOption?.termsChildrenLabel ? (
-			<Fragment slot="regions-children-title">{regionsOption.termsChildrenLabel}</Fragment>
-		) : undefined}
-		{regionsOption?.termsSiblingsLabel ? (
-			<Fragment slot="regions-siblings-title">{regionsOption.termsSiblingsLabel}</Fragment>
-		) : undefined}
+	<RegionsRelated entry={entry}>
+		<Fragment slot="regions-children-title">{regionsOption.termsChildrenLabel}</Fragment>
+		<Fragment slot="regions-siblings-title">{regionsOption.termsSiblingsLabel}</Fragment>
 	</RegionsRelated>
 	<SectionMap
 		class="atlas-inline-map"

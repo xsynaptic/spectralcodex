@@ -5,7 +5,6 @@ import type { CollectionKey } from 'astro:content';
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 
 import ContentSection from '#components/content/content-section.astro';
-import PreviewColumn from '#components/parts/preview-column.astro';
 import PreviewGrid from '#components/parts/preview-grid.astro';
 import { getSimilarContentFunction } from '#components/sections/section-similar.ts';
 import { sendEventAttributes } from '#lib/analytics/analytics-events.ts';
@@ -13,28 +12,15 @@ import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 interface Props extends HTMLAttributes<'div'> {
 	entry: ComputedEntry<CollectionKey>;
-	limit?: number | undefined;
-	showPreviews?: boolean | undefined;
-	threshold?: number;
-	visibleCount?: number;
 }
 
-const {
-	entry,
-	limit = 10,
-	showPreviews,
-	threshold = 0.5,
-	visibleCount = 4,
-	...props
-} = Astro.props;
+const { entry, ...props } = Astro.props;
+
+const visibleCount = 4;
 
 const getSimilarContent = await getSimilarContentFunction();
 
-const similarContentItems = getSimilarContent({
-	id: entry.id,
-	limit,
-	threshold,
-});
+const similarContentItems = getSimilarContent(entry.id);
 
 // An odd count leaves a hole in the two-column grid above the summary
 const visibleItems = similarContentItems.slice(0, visibleCount);
@@ -49,16 +35,12 @@ const t = getTranslations();
 	sectionTitle={t('section.similar')}
 	{...props}
 >
-	{showPreviews ? (
-		<PreviewGrid
-			items={visibleItems}
-			showDate={true}
-			showRegion={true}
-			showTitleMultilingual={true}
-		/>
-	) : (
-		<PreviewColumn items={visibleItems} />
-	)}
+	<PreviewGrid
+		items={visibleItems}
+		showDate={true}
+		showRegion={true}
+		showTitleMultilingual={true}
+	/>
 	{moreItems.length > 0 ? (
 		<details class="group">
 			<summary
@@ -67,17 +49,13 @@ const t = getTranslations();
 			>
 				{t('section.similar.more')}
 			</summary>
-			{showPreviews ? (
-				<PreviewGrid
-					class="mt-5 md:mt-2 lg:mt-5"
-					items={moreItems}
-					showDate={true}
-					showRegion={true}
-					showTitleMultilingual={true}
-				/>
-			) : (
-				<PreviewColumn items={moreItems} />
-			)}
+			<PreviewGrid
+				class="mt-5 md:mt-2 lg:mt-5"
+				items={moreItems}
+				showDate={true}
+				showRegion={true}
+				showTitleMultilingual={true}
+			/>
 		</details>
 	) : undefined}
 </ContentSection>

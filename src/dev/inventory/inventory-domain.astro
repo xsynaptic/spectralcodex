@@ -170,7 +170,7 @@ const sampleChronologyMonth = sampleChronologyMonths[1];
 		source="components/regions/regions-related.astro"
 	>
 		{sampleRelatedRegion ? (
-			<RegionsRelated entry={sampleRelatedRegion} limit={6} />
+			<RegionsRelated entry={sampleRelatedRegion} />
 		) : (
 			<p class={captionClass}>No Region has both children and siblings.</p>
 		)}

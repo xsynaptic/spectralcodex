@@ -6,7 +6,6 @@ export type DividerContent = 'chevron' | 'dot' | 'slash';
 
 export type DividerWeight = 'thin';
 
-// Meta component types
 export interface MetaProps {
 	article?: {
 		authors?: Array<string>;
@@ -44,9 +43,7 @@ export const NoticeBoxSeverityEnum = {
 
 export type NoticeBoxSeverity = (typeof NoticeBoxSeverityEnum)[keyof typeof NoticeBoxSeverityEnum];
 
-// Preview display options
 export interface PreviewOptions {
-	showCollection?: boolean | undefined;
 	showDate?: boolean | undefined;
 	showDescription?: boolean | undefined;
 	showLocations?: boolean | undefined;
@@ -55,7 +52,6 @@ export interface PreviewOptions {
 	showTitleMultilingual?: boolean | undefined;
 }
 
-// Microformats used in this project are defined here as an enum
 export const MicroformatClassNames = {
 	Author: 'p-author',
 	Card: 'h-card',

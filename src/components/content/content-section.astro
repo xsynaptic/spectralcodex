@@ -8,20 +8,11 @@ interface Props extends HTMLAttributes<'div'> {
 	fillViewport?: boolean | undefined;
 	marginSmall?: boolean | undefined;
 	sectionTitle?: string | undefined;
-	titleLarge?: boolean | undefined;
 }
 
-const {
-	class: className,
-	fillViewport,
-	marginSmall,
-	sectionTitle,
-	titleLarge,
-	...props
-} = Astro.props;
+const { class: className, fillViewport, marginSmall, sectionTitle, ...props } = Astro.props;
 
 const title = sectionTitle ?? (await renderSlot(Astro.slots, 'section-title'));
-const subtitle = await renderSlot(Astro.slots, 'section-subtitle');
 const description = await renderSlot(Astro.slots, 'section-description');
 const children = await renderSlot(Astro.slots, 'default');
 ---
@@ -35,14 +26,8 @@ const children = await renderSlot(Astro.slots, 'default');
 		]}
 		{...props}
 	>
-		{title || subtitle || description ? (
-			<ContentSectionHeader
-				description={description}
-				fillViewport={fillViewport}
-				subtitle={subtitle}
-				title={title}
-				titleLarge={titleLarge}
-			/>
+		{title || description ? (
+			<ContentSectionHeader description={description} fillViewport={fillViewport} title={title} />
 		) : undefined}
 		<Fragment set:html={children} />
 	</div>

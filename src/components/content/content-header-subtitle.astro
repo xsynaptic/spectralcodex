@@ -1,11 +1,10 @@
 ---
 interface Props {
-	caption: string | undefined;
 	hasHeroImage: boolean | undefined;
-	subtitle: string | undefined;
+	subtitle: string;
 }
 
-const { caption, hasHeroImage, subtitle } = Astro.props;
+const { hasHeroImage, subtitle } = Astro.props;
 ---
 
 <div
@@ -17,14 +16,5 @@ const { caption, hasHeroImage, subtitle } = Astro.props;
 	]}
 	data-pagefind-ignore
 >
-	{subtitle ? (
-		<div class="contents">
-			<Fragment set:html={subtitle} />
-		</div>
-	) : undefined}
-	{caption ? (
-		<div class="flex flex-1 flex-nowrap items-end justify-end gap-1">
-			<Fragment set:html={caption} />
-		</div>
-	) : undefined}
+	<Fragment set:html={subtitle} />
 </div>

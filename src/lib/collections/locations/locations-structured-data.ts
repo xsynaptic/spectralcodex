@@ -2,7 +2,7 @@ import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 import type { Thing } from '#lib/utils/seo-structured-data.ts';
 
 import {
-	createFirstRegionByReferenceFunction,
+	createPrimaryRegionFunction,
 	createRegionAncestorsFunction,
 } from '#lib/collections/regions/regions-data.ts';
 import { isGeometryHidden } from '#lib/utils/content-policy.ts';
@@ -15,10 +15,10 @@ export async function getLocationStructuredData(
 ): Promise<Array<Thing>> {
 	if (isGeometryHidden(entry)) return [];
 
-	const getFirstRegionByReference = await createFirstRegionByReferenceFunction();
+	const getPrimaryRegion = await createPrimaryRegionFunction();
 	const getRegionAncestors = await createRegionAncestorsFunction();
 
-	const regionPrimary = getFirstRegionByReference(entry.data.regions);
+	const regionPrimary = getPrimaryRegion(entry.data.regions);
 	const regionAncestors = regionPrimary ? getRegionAncestors(regionPrimary).toReversed() : [];
 
 	return [

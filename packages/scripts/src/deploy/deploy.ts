@@ -92,9 +92,13 @@ await runCommand({
 			() => deployApp({ dryRun: isDryRun }),
 			() => deployCaddy({ dryRun: isDryRun, rootPath }),
 			async () => {
-				if (!isDryRun) await verifyEdge({ config, paths, shouldSampleImages: true });
+				try {
+					if (!isDryRun) await verifyEdge({ config, paths, shouldSampleImages: true });
+				} finally {
+					// The new build is already live, so the edge has to drop the old pages even when a check fails
+					await invokeCacheRefresh({ dryRun: isDryRun });
+				}
 			},
-			() => invokeCacheRefresh({ dryRun: isDryRun }),
 		];
 
 		for (const step of steps) {

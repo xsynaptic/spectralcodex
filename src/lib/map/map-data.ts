@@ -8,7 +8,7 @@ import type { MapBbox, MapBoundsOptions } from '#lib/map/map-bounds.ts';
 import type { MapDatasetName } from '#lib/map/map-directory.ts';
 import type { MapScopeEntry } from '#lib/map/map-entry-rules.ts';
 
-import { createFirstRegionByReferenceFunction } from '#lib/collections/regions/regions-data.ts';
+import { createRegionsByIdsFunction } from '#lib/collections/regions/regions-data.ts';
 import { getMapLanguages } from '#lib/i18n/i18n-utils.ts';
 import { imageBaseUrl } from '#lib/image/image-url.ts';
 import { getMapBounds } from '#lib/map/map-bounds.ts';
@@ -51,11 +51,8 @@ export async function createMapDataFunction() {
 
 	return function getMapData({
 		boundsBuffer,
-		boundsBufferPercentage,
 		dataset = 'shared',
 		limitBounds,
-		limitsBuffer,
-		limitsBufferPercentage,
 		rule,
 		targetIds,
 		...props
@@ -65,10 +62,7 @@ export async function createMapDataFunction() {
 		const targetRows = targetIds ? selectMapRows(rows, { ids: targetIds, type: 'ids' }) : [];
 		const mapBounds = getMapBounds(rows, {
 			boundsBuffer,
-			boundsBufferPercentage,
 			limitBounds,
-			limitsBuffer,
-			limitsBufferPercentage,
 			targetRows,
 		});
 
@@ -76,7 +70,6 @@ export async function createMapDataFunction() {
 
 		const mapProps = {
 			imageBaseUrl,
-			isDev: import.meta.env.DEV,
 			protomapsApiKey: MAP_PROTOMAPS_API_KEY,
 			...mapBounds,
 			...props,
@@ -92,7 +85,7 @@ export async function createMapDataFunction() {
 export async function createEntryMapDataFunction() {
 	const getMapData = await createMapDataFunction();
 	const getEntryMapRule = await createEntryMapRuleFunction();
-	const getFirstRegionByReference = await createFirstRegionByReferenceFunction();
+	const getRegionsByIds = await createRegionsByIdsFunction();
 	const { divisionUrlById } = await getMapDirectoryData();
 
 	return function getEntryMapData(entry: MapScopeEntry): MapComponentData {
@@ -109,10 +102,13 @@ export async function createEntryMapDataFunction() {
 			});
 		}
 
+		// An Entry spanning countries has no Primary Region to take the language from
+		const regions = getRegionsByIds(entry.data.regions?.map(({ id }) => id) ?? []);
+
 		return getMapData({
 			mapId: `${entry.collection}/${entry.id}`,
 			rule: getEntryMapRule(entry),
-			...getMapLanguages(getFirstRegionByReference(entry.data.regions)?.data._langCode),
+			...getMapLanguages(regions.find(({ data }) => data._langCode)?.data._langCode),
 		});
 	};
 }

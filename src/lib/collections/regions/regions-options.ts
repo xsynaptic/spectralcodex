@@ -1,9 +1,8 @@
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 export interface RegionsOption {
-	termsChildrenLabel?: string;
-	termsRelatedLimit?: number;
-	termsSiblingsLabel?: string;
+	termsChildrenLabel: string;
+	termsSiblingsLabel: string;
 }
 
 export function getRegionsOptions(depth: number): RegionsOption {
@@ -14,7 +13,6 @@ export function getRegionsOptions(depth: number): RegionsOption {
 		case 1: {
 			return {
 				termsChildrenLabel: t('collection.regions.depth.1.labelChildren'),
-				termsRelatedLimit: 100,
 				termsSiblingsLabel: t('collection.regions.depth.1.labelSiblings'),
 			};
 		}
@@ -22,7 +20,6 @@ export function getRegionsOptions(depth: number): RegionsOption {
 		case 2: {
 			return {
 				termsChildrenLabel: t('collection.regions.depth.2.labelChildren'),
-				termsRelatedLimit: 100,
 				termsSiblingsLabel: t('collection.regions.depth.2.labelSiblings'),
 			};
 		}
@@ -30,7 +27,6 @@ export function getRegionsOptions(depth: number): RegionsOption {
 		default: {
 			return {
 				termsChildrenLabel: t('collection.regions.depth.3.labelChildren'),
-				termsRelatedLimit: 100,
 				termsSiblingsLabel: t('collection.regions.depth.3.labelSiblings'),
 			};
 		}

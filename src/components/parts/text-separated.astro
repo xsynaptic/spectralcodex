@@ -2,25 +2,22 @@
 import { renderSlot } from '#lib/utils/astro.ts';
 
 interface Props {
-	final?: string | undefined;
 	index: number;
-	penultimate?: string | undefined;
-	separator?: string | undefined;
 	total: number;
 }
 
-const { final = '.', index, penultimate = 'and ', separator = ', ', total } = Astro.props;
+const { index, total } = Astro.props;
 
 const content = await renderSlot(Astro.slots, 'default');
 
 let suffix = '';
 
 if (index <= total - 2 && total > 2) {
-	suffix = index === total - 2 ? `${separator}${penultimate}` : separator;
+	suffix = index === total - 2 ? ', and ' : ', ';
 } else if (index === total - 2) {
-	suffix = ` ${penultimate}`;
+	suffix = ' and ';
 } else if (index === total - 1) {
-	suffix = final;
+	suffix = '.';
 }
 ---
 

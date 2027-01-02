@@ -21,6 +21,7 @@ import { getImageByIdFunction, getImageSource } from '#lib/collections/images/im
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { getImageFeaturedIds } from '#lib/image/image-featured.ts';
 import { createImageUrlFunction } from '#lib/image/image-url.ts';
+import { getImageTitleOverride } from '#lib/utils/content-policy.ts';
 import { getDescriptionRenderedText } from '#lib/utils/description-data.ts';
 import { getAbsoluteUrl, getBasePath, getContentPath } from '#lib/utils/routing.ts';
 import { createEntryCardFunction } from '#lib/utils/seo-cards.ts';
@@ -70,6 +71,7 @@ async function createPhotosFunction() {
 	const t = getTranslations();
 
 	return function getPhotos(entry: ShareDialogPhotoEntry, id: string) {
+		const imageTitleOverride = getImageTitleOverride(entry);
 		const imageSources = getImageFeaturedIds(entry.data.imageFeatured).flatMap((imageId) => {
 			const imageEntry = getImageById(imageId);
 
@@ -88,7 +90,7 @@ async function createPhotosFunction() {
 
 			return [
 				{
-					alt: sanitizeImageAltAttribute(imageEntry.data.title),
+					alt: sanitizeImageAltAttribute(imageTitleOverride ?? imageEntry.data.title),
 					filename: `${filenamePrefix}-${id}-${number}.${imagePresets.content.format}`,
 					height: Math.round((previewWidth * imageSource.height) / imageSource.width),
 					id: `photo-${number}`,

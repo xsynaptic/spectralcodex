@@ -1,4 +1,4 @@
-import type { CollectionKey, ReferenceDataEntry } from 'astro:content';
+import type { CollectionKey } from 'astro:content';
 
 import { createSqliteCache } from '@spectralcodex/shared/cache';
 import { getPublicId } from '@spectralcodex/shared/entries';
@@ -16,7 +16,10 @@ import { createWordCountFunction } from '#lib/catalog/catalog-word-count.ts';
 import { getLocationsCollection } from '#lib/collections/locations/locations-data.ts';
 import { getPagesCollection } from '#lib/collections/pages/pages-data.ts';
 import { getPostsCollection } from '#lib/collections/posts/posts-data.ts';
-import { getRegionsCollection, getRegionsTree } from '#lib/collections/regions/regions-data.ts';
+import {
+	createPrimaryRegionFunction,
+	getRegionsCollection,
+} from '#lib/collections/regions/regions-data.ts';
 import { getSeriesCollection } from '#lib/collections/series/series-data.ts';
 import { getThemesCollection } from '#lib/collections/themes/themes-data.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
@@ -29,7 +32,7 @@ let wordCountFunction: ReturnType<typeof createWordCountFunction> | undefined;
 
 type CatalogEntry = ComputedEntry<CatalogCollectionKey>;
 
-type RegionPrimaryIdFunction = Awaited<ReturnType<typeof getRegionPrimaryIdFunction>>;
+type RegionPrimaryIdFunction = (regions: Array<{ id: string }> | undefined) => string | undefined;
 
 // Counts only; check-links owns the URL-capturing twin and the two agree on every entry
 // Escaped parens truncate a match without splitting it, so a truncated URL cannot skew the count
@@ -45,20 +48,6 @@ function getLinksExternalCount(entry: ComputedEntry<CollectionKey>): number {
 	return linksExternalCount;
 }
 
-// Find the common ancestor of a set of regions so there's only one in the catalog
-async function getRegionPrimaryIdFunction() {
-	const regionsTree = await getRegionsTree();
-
-	return function getRegionPrimaryId(regions: Array<ReferenceDataEntry<'regions'>> | undefined) {
-		if (regions && regions.length > 0) {
-			return regions.length > 1
-				? regionsTree.commonAncestorOf(regions.map(({ id }) => id))
-				: regions.at(0)?.id;
-		}
-		return;
-	};
-}
-
 function isUnlisted(entry: CatalogEntry) {
 	return entry.collection === 'locations' && !isListed(entry.data);
 }
@@ -72,7 +61,6 @@ function getWordCount(entry: ComputedEntry<CollectionKey>) {
 	return wordCountFunction(entry);
 }
 
-// Content backlinks; discovered from the <Link id="..."> MDX component in body content
 const backlinkLinkPattern = /<Link id="([^"]+)"/g;
 
 function aggregateSeriesWordCounts(
@@ -93,7 +81,6 @@ function aggregateSeriesWordCounts(
 	}
 }
 
-// This function does all the heavy lifting and should only run once
 async function buildCatalogItems(): Promise<Array<CatalogItem>> {
 	const startTime = performance.now();
 
@@ -113,12 +100,11 @@ async function buildCatalogItems(): Promise<Array<CatalogItem>> {
 		...series,
 	];
 
-	// Regions require some special handling; this will calculate a common ancestor if necessary
-	const getRegionPrimaryId = await getRegionPrimaryIdFunction();
+	const getPrimaryRegion = await createPrimaryRegionFunction();
+	const getRegionPrimaryId: RegionPrimaryIdFunction = (regions) => getPrimaryRegion(regions)?.id;
 
 	const catalogItemsById = new Map<string, CatalogItem>();
 
-	// Note: name collisions between all these collections is prohibited and will throw an error
 	for (const entry of catalogEntries) {
 		if (catalogItemsById.has(entry.id)) {
 			throw new Error(
@@ -129,7 +115,6 @@ async function buildCatalogItems(): Promise<Array<CatalogItem>> {
 		catalogItemsById.set(entry.id, createCatalogItem(entry, getRegionPrimaryId));
 	}
 
-	// Now run through everything again and generate backlinks from <Link> components
 	for (const entry of catalogEntries) {
 		generateContentBacklinksFromMdxComponents(entry, catalogItemsById);
 	}
@@ -152,7 +137,7 @@ function createCatalogItem(
 	const imageFeatured = 'imageFeatured' in data ? data.imageFeatured : undefined;
 
 	return {
-		backlinks: new Set<string>(), // Populated by the backlink pass
+		backlinks: new Set<string>(),
 		collection: entry.collection,
 		dateCreated: data.dateCreated,
 		dateRecorded: 'dateRecorded' in data ? data.dateRecorded : undefined,
@@ -181,7 +166,6 @@ function generateContentBacklinksFromMdxComponents(
 	if (!entry.body?.includes('<Link ')) return;
 
 	for (const [, backlinkId] of entry.body.matchAll(backlinkLinkPattern)) {
-		// Skip self-links and invalid backlinks
 		if (!backlinkId || backlinkId === entry.id) continue;
 
 		const backlinkSet = catalogItemsById.get(backlinkId)?.backlinks;

@@ -25,7 +25,6 @@ export function getImageFeaturedGroup({
 	return enrichImageFeaturedObjects(getImageFeaturedObjects(imageFeatured), getCaption);
 }
 
-// Rather than accepting image featured items directly from frontmatter this handles catalog items
 export function getImageFeaturedGroupByCatalog({
 	hero = false,
 	items,
@@ -80,17 +79,12 @@ export function getImageFeaturedIds(imageFeatured: ImageFeatured | undefined) {
 	return getImageFeaturedObjects(imageFeatured).map((item) => item.id);
 }
 
-// Get the first image featured item from a set or array
 export function getImageFeaturedId({
 	imageFeatured,
-	shuffle = false,
 }: {
 	imageFeatured: ImageFeatured | undefined;
-	shuffle?: boolean;
 }): string | undefined {
-	const ids = getImageFeaturedIds(imageFeatured);
-
-	return shuffle ? R.sample(ids, 1)[0] : ids[0];
+	return getImageFeaturedIds(imageFeatured)[0];
 }
 
 // The hero-flagged image is not necessarily the first featured image
@@ -139,7 +133,6 @@ function getImageFeaturedObjects(
 	return imageFeatured.map((item) => (isImageFeaturedObject(item) ? item : { id: item }));
 }
 
-// Type guard for array items
 function isImageFeaturedObject(item: ImageFeaturedItem): item is ImageFeaturedObject {
 	return typeof item === 'object' && 'id' in item;
 }

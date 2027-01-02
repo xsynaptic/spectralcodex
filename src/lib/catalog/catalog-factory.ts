@@ -16,6 +16,7 @@ export interface Catalog {
 	resolve: <T extends CatalogCollectionKey = CatalogCollectionKey>(
 		entries: Array<ComputedEntry<T>>,
 	) => Array<CatalogItem<T>>;
+	resolveIds: (ids: ReadonlyArray<string>) => Array<CatalogItem>;
 }
 
 export function createCatalog(items: ReadonlyArray<CatalogItem>): Catalog {
@@ -58,15 +59,16 @@ export function createCatalog(items: ReadonlyArray<CatalogItem>): Catalog {
 	function resolve<T extends CatalogCollectionKey = CatalogCollectionKey>(
 		entries: Array<ComputedEntry<T>>,
 	): Array<CatalogItem<T>> {
-		return entries.map(({ collection, id }) => {
+		return resolveIds(entries.map(({ id }) => id)) as Array<CatalogItem<T>>;
+	}
+
+	function resolveIds(ids: ReadonlyArray<string>): Array<CatalogItem> {
+		return ids.map((id) => {
 			const item = itemsById.get(id);
 
-			if (!item) {
-				throw new Error(
-					`[Catalog] Catalog item for "${id}" in the "${collection}" collection was not found!`,
-				);
-			}
-			return item as CatalogItem<T>;
+			if (!item) throw new Error(`[Catalog] Catalog item for "${id}" was not found!`);
+
+			return item;
 		});
 	}
 
@@ -80,5 +82,5 @@ export function createCatalog(items: ReadonlyArray<CatalogItem>): Catalog {
 		return items;
 	}
 
-	return { all, backlinksOf, byCollection, getById, getCaption, resolve };
+	return { all, backlinksOf, byCollection, getById, getCaption, resolve, resolveIds };
 }

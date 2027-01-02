@@ -1,4 +1,4 @@
-import type { CollectionEntry, ReferenceDataEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 
 import pMemoize from 'p-memoize';
 
@@ -44,28 +44,24 @@ export const getRegionsCollection = createCollectionData({
 	label: 'Regions',
 });
 
-// Transform an array of strings into collection entries
 export const createRegionsByIdsFunction = createCollectionLookupByIds(
 	'Regions',
 	getRegionsCollection,
 );
 
-// Return the first region from an array of region references
-export async function createFirstRegionByReferenceFunction() {
+export async function createPrimaryRegionFunction() {
 	const { entriesMap } = await getRegionsCollection();
+	const regionsTree = await getRegionsTree();
 
-	return function getFirstRegionByReference(
-		regions: Array<ReferenceDataEntry<'regions'>> | undefined,
+	return function getPrimaryRegion(
+		regions: Array<{ id: string }> | undefined,
 	): ComputedEntry<'regions'> | undefined {
-		if (!regions) return;
-
-		const regionId = regions.at(0)?.id;
+		const regionId = regionsTree.commonAncestorOf(regions?.map(({ id }) => id) ?? []);
 
 		return regionId ? entriesMap.get(regionId) : undefined;
 	};
 }
 
-// References are not the complete entry; they still need to be fetched from the collection
 export async function createRegionAncestorsByIdFunction() {
 	const { entriesMap } = await getRegionsCollection();
 	const getRegionAncestors = await createRegionAncestorsFunction();

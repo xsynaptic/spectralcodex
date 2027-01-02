@@ -5,7 +5,7 @@ import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 
 import Anchor from '#components/parts/anchor.astro';
 import TextMultilingual from '#components/parts/text-multilingual.astro';
-import { createFirstRegionByReferenceFunction } from '#lib/collections/regions/regions-data.ts';
+import { createPrimaryRegionFunction } from '#lib/collections/regions/regions-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
 import { getContentPath } from '#lib/utils/routing.ts';
@@ -23,7 +23,7 @@ const { locations } = Astro.props;
 
 const t = getTranslations();
 
-const getFirstRegionByReference = await createFirstRegionByReferenceFunction();
+const getPrimaryRegion = await createPrimaryRegionFunction();
 
 const columns: Array<Column> = [
 	{ label: 'Title' },
@@ -71,7 +71,7 @@ const scrollRegionProps = { 'aria-label': caption, role: 'region' as const, tabi
 			</thead>
 			<tbody class:list={['divide-y', 'divide-primary-200 dark:divide-primary-700']}>
 				{locations.map((entry) => {
-					const region = getFirstRegionByReference(entry.data.regions);
+					const region = getPrimaryRegion(entry.data.regions);
 					const titleMultilingual = getMultilingualContent({
 						data: entry.data,
 						prop: 'title',

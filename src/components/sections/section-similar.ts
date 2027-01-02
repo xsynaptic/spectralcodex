@@ -10,6 +10,10 @@ import type { CatalogItem } from '#lib/catalog/catalog-types.ts';
 import { getCatalog } from '#lib/catalog/catalog-data.ts';
 import { isListed } from '#lib/utils/content-policy.ts';
 
+const similarItemsLimit = 12;
+
+const similarScoreMin = 0.5;
+
 async function loadDataFile(filePath: string) {
 	const resolvedFilePath = path.join(process.cwd(), filePath);
 
@@ -29,7 +33,7 @@ const SimilarContentItemSchema = z
 			.object({
 				collection: z.string(),
 				id: z.string(),
-				score: z.number(), // Float
+				score: z.number(),
 			})
 			.array(),
 	)
@@ -40,17 +44,7 @@ async function createSimilarContentFunction() {
 
 	const catalog = await getCatalog();
 
-	return function getSimilarContent({
-		hasImageFeatured = true,
-		id,
-		limit = 10,
-		threshold = 0.5,
-	}: {
-		hasImageFeatured?: boolean;
-		id: string;
-		limit?: number | undefined;
-		threshold?: number;
-	}): Array<CatalogItem> {
+	return function getSimilarContent(id: string): Array<CatalogItem> {
 		if (!similarContentData) return [];
 
 		const similarItem = similarContentData[id];
@@ -58,12 +52,12 @@ async function createSimilarContentFunction() {
 		if (!similarItem) return [];
 
 		return similarItem
-			.filter((item) => item.score >= threshold)
+			.filter((item) => item.score >= similarScoreMin)
 			.map((item) => catalog.getById(item.id))
 			.filter((item) => item !== undefined)
 			.filter(isListed)
-			.filter((item) => (hasImageFeatured ? !!item.imageId : !item.imageId))
-			.slice(0, limit);
+			.filter((item) => !!item.imageId)
+			.slice(0, similarItemsLimit);
 	};
 }
 

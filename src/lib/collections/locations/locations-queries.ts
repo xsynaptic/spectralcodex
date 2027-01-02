@@ -7,7 +7,7 @@ import { getCatalog } from '#lib/catalog/catalog-data.ts';
 import { isEditorialEntry, sortCatalogByDate } from '#lib/catalog/catalog-utils.ts';
 import { getLocationsCollection } from '#lib/collections/locations/locations-data.ts';
 import { createPostsByIdsFunction } from '#lib/collections/posts/posts-data.ts';
-import { createFirstRegionByReferenceFunction } from '#lib/collections/regions/regions-data.ts';
+import { createPrimaryRegionFunction } from '#lib/collections/regions/regions-data.ts';
 import { LanguageCodeEnum } from '#lib/i18n/i18n-types.ts';
 import { getMapLanguages, getMultilingualContent } from '#lib/i18n/i18n-utils.ts';
 import { createMapDataFunction } from '#lib/map/map-data.ts';
@@ -20,10 +20,10 @@ const locationNearbyRadiusKmMax = 3;
 const locationNearbyRadiusNeighborCount = 5;
 
 export async function createLocationEntryDisplayFunction() {
-	const getFirstRegionByReference = await createFirstRegionByReferenceFunction();
+	const getPrimaryRegion = await createPrimaryRegionFunction();
 
 	return function getLocationEntryDisplay(entry: ComputedEntry<'locations'>) {
-		const regionPrimary = getFirstRegionByReference(entry.data.regions);
+		const regionPrimary = getPrimaryRegion(entry.data.regions);
 		const regionLangCode = regionPrimary?.data._langCode;
 
 		const titleResult = getMultilingualContent({
@@ -52,13 +52,13 @@ export async function createLocationEntryDisplayFunction() {
 
 export async function createQueryLocationsEntryFunction() {
 	const getPostsByIds = await createPostsByIdsFunction();
-	const getFirstRegionByReference = await createFirstRegionByReferenceFunction();
+	const getPrimaryRegion = await createPrimaryRegionFunction();
 	const catalog = await getCatalog();
 	const getMapData = await createMapDataFunction();
 	const { boundsByRootId, globalRule } = await getMapDirectoryData();
 
 	return function queryLocationsEntry(entry: ComputedEntry<'locations'>) {
-		const regionPrimary = getFirstRegionByReference(entry.data.regions);
+		const regionPrimary = getPrimaryRegion(entry.data.regions);
 
 		const mapData = getMapData({
 			boundsBuffer: getLocationNearbyRadius(entry.data._nearby),

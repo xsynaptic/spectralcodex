@@ -16,9 +16,10 @@ import { formatStringTemplate } from '#lib/utils/text.ts';
 
 interface Props extends HTMLAttributes<'div'> {
 	entry: ComputedEntry<'images'>;
+	title: string;
 }
 
-const { entry, ...props } = Astro.props;
+const { entry, title, ...props } = Astro.props;
 
 const t = getTranslations();
 
@@ -37,8 +38,8 @@ const downloadUrl = downloadWidth ? getImageUrl(downloadWidth) : undefined;
 	<details class="meta-details" data-meta-image={entry.id}>
 		<summary
 			aria-label={
-				entry.data.title
-					? formatStringTemplate(t('collection.images.metadata.label'), { title: entry.data.title })
+				title
+					? formatStringTemplate(t('collection.images.metadata.label'), { title })
 					: t('collection.images.metadata.title')
 			}
 			class="meta-show"

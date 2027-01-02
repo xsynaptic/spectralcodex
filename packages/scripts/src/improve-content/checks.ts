@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
-import { getLinkUrls, isLinkUrlMatch } from '@spectralcodex/shared/links';
+import { getLinkUrls } from '@spectralcodex/shared/links';
 
 export type CheckFn = (
 	entries: Array<LocationEntry>,
@@ -28,7 +28,7 @@ export const checks: Record<string, CheckFn> = {
 		entries.filter(
 			(entry) =>
 				(entry.body ?? '').trim().length < threshold &&
-				getLinkUrls(entry.data.links).some((linkUrl) => isLinkUrlMatch(linkUrl, 'wikipedia.org')),
+				getLinkUrls(entry.data.links).some((linkUrl) => linkUrl.includes('wikipedia.org')),
 		),
 	'theme-missing': (entries) => entries.filter((entry) => !entry.data.themes?.length),
 };

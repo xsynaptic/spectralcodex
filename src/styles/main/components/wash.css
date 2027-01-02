@@ -27,11 +27,6 @@
 	--wash-to: light-dark(var(--color-primary-600), var(--color-primary-300));
 }
 
-.wash-primary-bright {
-	--wash-from: var(--color-primary-50);
-	--wash-to: var(--color-primary-200);
-}
-
 .wash-primary-featured {
 	--wash-from: light-dark(var(--color-primary-800), var(--color-primary-100));
 	--wash-to: light-dark(var(--color-primary-600), var(--color-primary-300));
@@ -42,24 +37,9 @@
 	}
 }
 
-.wash-highlight {
-	--wash-from: var(--color-highlight-600);
-	--wash-to: var(--color-highlight-800);
-}
-
-.wash-highlight-bright {
-	--wash-from: var(--color-highlight-50);
-	--wash-to: var(--color-highlight-200);
-}
-
 .wash-accent {
 	--wash-from: light-dark(var(--color-accent-500), var(--color-accent-300));
 	--wash-to: light-dark(var(--color-accent-600), var(--color-accent-500));
-}
-
-.wash-accent-bright {
-	--wash-from: var(--color-accent-100);
-	--wash-to: var(--color-accent-300);
 }
 
 .wash-accent-featured {

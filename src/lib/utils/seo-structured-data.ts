@@ -17,7 +17,7 @@ export type Thing = Article | BreadcrumbList | Person | Place | WebSite;
 
 interface Article extends IdReference {
 	'@type': (typeof SchemaTypeEnum)['Article'];
-	author: IdReference;
+	author: Person;
 	dateModified?: string;
 	datePublished: string;
 	description?: string;
@@ -101,7 +101,7 @@ export function buildArticleSchema(props: {
 		...(props.imageUrl ? { image: props.imageUrl } : {}),
 		datePublished: props.dateCreated.toISOString(),
 		...(props.dateUpdated ? { dateModified: props.dateUpdated.toISOString() } : {}),
-		author: { '@id': ids.person() },
+		author: buildAuthorSchema(),
 	};
 }
 

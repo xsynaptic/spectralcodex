@@ -39,6 +39,13 @@ export function getEffectiveLocationData(data: CollectionEntry<'locations'>['dat
 	return contentPolicy.applyOverrides ? applyLocationOverride(data) : data;
 }
 
+// A photo's own title can name the place an Override withholds, so the Entry's title stands in for it
+export function getImageTitleOverride(entry: CollectionEntry<'locations' | 'posts'>) {
+	if (entry.collection !== 'locations' || !entry.data.override) return;
+
+	return contentPolicy.applyOverrides ? entry.data.title : undefined;
+}
+
 export function countContent({
 	locations,
 	posts,

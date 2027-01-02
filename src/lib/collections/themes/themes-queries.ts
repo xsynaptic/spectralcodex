@@ -3,41 +3,20 @@ import * as R from 'remeda';
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 
 import { getCatalog } from '#lib/catalog/catalog-data.ts';
-import { buildEntryCatalogItems } from '#lib/catalog/catalog-utils.ts';
-import { createLocationsByIdsFunction } from '#lib/collections/locations/locations-data.ts';
-import { createPostsByIdsFunction } from '#lib/collections/posts/posts-data.ts';
+import { getMemberListing } from '#lib/catalog/catalog-utils.ts';
 import { getThemesCollection } from '#lib/collections/themes/themes-data.ts';
 import { createEntryMapDataFunction } from '#lib/map/map-data.ts';
 import { hasEntries, sortByEntryCount } from '#lib/utils/collections.ts';
-import { isListed, isListedQuality } from '#lib/utils/content-policy.ts';
 
 export async function createQueryThemesEntryFunction() {
 	const { entries: themes } = await getThemesCollection();
 
-	const getLocationsByTheme = await createLocationsByThemeFunction();
-	const getPostsByTheme = await createPostsByThemeFunction();
 	const catalog = await getCatalog();
 	const getEntryMapData = await createEntryMapDataFunction();
 
 	return function queryThemesEntry(entry: ComputedEntry<'themes'>) {
-		const locationsFiltered = getLocationsByTheme(entry);
-		const locationsListed = locationsFiltered.filter(({ data }) => isListed(data));
-
-		const postsFiltered = getPostsByTheme(entry);
-
-		const featuredCandidates = catalog.resolve([
-			...R.pipe(
-				locationsListed,
-				R.filter((location) => isListedQuality(location.data)),
-			),
-			...postsFiltered,
-		]);
-
-		const restCandidates = catalog.resolve([...locationsListed, ...postsFiltered]);
-
-		const { catalogItems, catalogItemsCount, catalogItemsFiltered } = buildEntryCatalogItems(
-			featuredCandidates,
-			restCandidates,
+		const listing = getMemberListing(
+			catalog.resolveIds([...entry.data._locations, ...entry.data._posts]),
 		);
 
 		const mapData = getEntryMapData(entry);
@@ -53,9 +32,7 @@ export async function createQueryThemesEntryFunction() {
 
 		return {
 			backlinksCount,
-			catalogItems,
-			catalogItemsCount,
-			catalogItemsFiltered,
+			...listing,
 			mapData,
 			relatedThemeIds,
 		};
@@ -74,22 +51,4 @@ export async function queryThemesIndex() {
 		R.sort(sortByEntryCount),
 		catalog.resolve,
 	);
-}
-
-async function createLocationsByThemeFunction() {
-	const getLocationsByIds = await createLocationsByIdsFunction();
-
-	return function getLocationsByTheme(
-		entry: ComputedEntry<'themes'>,
-	): Array<ComputedEntry<'locations'>> {
-		return getLocationsByIds(entry.data._locations);
-	};
-}
-
-async function createPostsByThemeFunction() {
-	const getPostsByIds = await createPostsByIdsFunction();
-
-	return function getPostsByTheme(entry: ComputedEntry<'themes'>): Array<ComputedEntry<'posts'>> {
-		return getPostsByIds(entry.data._posts);
-	};
 }

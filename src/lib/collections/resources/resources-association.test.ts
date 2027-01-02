@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 
-import { buildResourceAssociation } from '#lib/collections/resources/resources-association.ts';
+import {
+	buildResourceAssociation,
+	createResourceMatcher,
+} from '#lib/collections/resources/resources-association.ts';
 
 function makeContent(
 	id: string,
@@ -13,7 +16,42 @@ function makeResource(id: string, match?: Array<string> | string) {
 	return { data: { match }, id };
 }
 
+describe('createResourceMatcher', () => {
+	const broad = makeResource('broad', 'openmuseum.tw');
+	const narrow = makeResource('narrow', ['unrelated.example.org', 'tfai.openmuseum.tw']);
+
+	test.each([
+		['broad first', [broad, narrow]],
+		['narrow first', [narrow, broad]],
+	])('prefers the most specific pattern, %s', (_, resources) => {
+		const matchResource = createResourceMatcher(resources);
+
+		expect(matchResource('https://tfai.openmuseum.tw/muse/1')?.id).toBe('narrow');
+		expect(matchResource('https://openmuseum.tw/muse/1')?.id).toBe('broad');
+		expect(matchResource('https://example.com/')).toBeUndefined();
+	});
+
+	test('finds an address inside an archived link', () => {
+		const matchResource = createResourceMatcher([broad]);
+
+		expect(matchResource('https://web.archive.org/web/2020/https://openmuseum.tw/')?.id).toBe(
+			'broad',
+		);
+	});
+});
+
 describe('buildResourceAssociation', () => {
+	test('credits a link to the most specific resource only', () => {
+		const association = buildResourceAssociation(
+			[makeResource('broad', 'openmuseum.tw'), makeResource('narrow', 'tfai.openmuseum.tw')],
+			[makeContent('some-place', { links: ['https://tfai.openmuseum.tw/muse/1'] })],
+			[],
+		);
+
+		expect(association.locationIdsByResourceId.get('narrow')).toEqual(['some-place']);
+		expect(association.locationIdsByResourceId.get('broad')).toEqual([]);
+	});
+
 	test('one matching link among several is enough', () => {
 		const association = buildResourceAssociation(
 			[makeResource('taipei-times', 'taipeitimes.com')],

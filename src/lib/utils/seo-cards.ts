@@ -11,7 +11,10 @@ import { stripDiacritics } from '@spectralcodex/shared/text';
 import type { MultilingualContent } from '#lib/i18n/i18n-types.ts';
 import type { DescriptionEntry } from '#lib/utils/description.ts';
 
-import { getRegionsCollection } from '#lib/collections/regions/regions-data.ts';
+import {
+	createPrimaryRegionFunction,
+	getRegionsCollection,
+} from '#lib/collections/regions/regions-data.ts';
 import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 import { LanguageCodeEnum } from '#lib/i18n/i18n-types.ts';
 import { formatTitleMultilingual } from '#lib/i18n/i18n-utils.ts';
@@ -50,19 +53,16 @@ type IndexCardKey = keyof typeof indexCardBlur;
 
 export async function createEntryCardFunction() {
 	const { entriesMap: regionsMap } = await getRegionsCollection();
-
-	function getRootFirstAncestors(regionId: string) {
-		return regionsMap.get(regionId)?.data._ancestors.toReversed() ?? [];
-	}
+	const getPrimaryRegion = await createPrimaryRegionFunction();
 
 	function getRegionChain(entry: CardEntry) {
-		if (entry.collection === 'regions') return getRootFirstAncestors(entry.id);
+		if (entry.collection === 'regions') {
+			return regionsMap.get(entry.id)?.data._ancestors.toReversed() ?? [];
+		}
 
-		const regionId = entry.data.regions?.[0]?.id;
+		const region = getPrimaryRegion(entry.data.regions);
 
-		if (!regionId) return [];
-
-		return [...getRootFirstAncestors(regionId), regionId];
+		return region ? [...region.data._ancestors.toReversed(), region.id] : [];
 	}
 
 	return function getEntryCard(entry: CardEntry): PageOpenGraphCard {

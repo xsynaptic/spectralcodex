@@ -6,9 +6,6 @@ import { geoBounds } from 'd3-geo';
 
 export interface MapBoundsOptions {
 	boundsBuffer?: number | undefined;
-	boundsBufferPercentage?: number | undefined;
-	limitsBuffer?: number | undefined;
-	limitsBufferPercentage?: number | undefined;
 }
 
 interface MapBoundsInput extends MapBoundsOptions {
@@ -19,11 +16,13 @@ interface MapBoundsInput extends MapBoundsOptions {
 export type MapBbox = [number, number, number, number];
 
 const mapBoundsBufferMin = 1;
+const mapBoundsBufferPercentage = 10;
 const mapLimitsBufferMin = 10;
+const mapLimitsBufferPercentage = 100;
 
 interface BboxBufferOptions {
 	bufferPercentage: number;
-	explicitBuffer: number | undefined;
+	explicitBuffer?: number | undefined;
 	minBuffer: number;
 }
 
@@ -31,10 +30,7 @@ export function getMapBounds(
 	rows: ReadonlyArray<MapSourceItem>,
 	{
 		boundsBuffer,
-		boundsBufferPercentage = 10,
 		limitBounds = getBoundsWithoutOutliers(rows),
-		limitsBuffer,
-		limitsBufferPercentage = 100,
 		targetRows = [],
 	}: MapBoundsInput = {},
 ): undefined | { bounds: MapBbox; maxBounds: MapBbox } {
@@ -44,13 +40,12 @@ export function getMapBounds(
 	if (!limitNaturalBounds || frameRows.length === 0) return;
 
 	const bounds = getBufferedBbox(getNaturalBounds(frameRows), {
-		bufferPercentage: boundsBufferPercentage,
+		bufferPercentage: mapBoundsBufferPercentage,
 		explicitBuffer: boundsBuffer,
 		minBuffer: mapBoundsBufferMin,
 	});
 	const maxBounds = getBufferedBbox(limitNaturalBounds, {
-		bufferPercentage: limitsBufferPercentage,
-		explicitBuffer: limitsBuffer,
+		bufferPercentage: mapLimitsBufferPercentage,
 		minBuffer: mapLimitsBufferMin,
 	});
 

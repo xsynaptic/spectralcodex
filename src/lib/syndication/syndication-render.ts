@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 
 import type { ComputedEntry } from '#lib/collections/collections-types.ts';
 
+import { getImageTitleOverride } from '#lib/utils/content-policy.ts';
 import { stripFootnotes } from '#lib/utils/text.ts';
 
 const syndicationSchemaWithoutSpans = {
@@ -22,8 +23,11 @@ export async function createRenderSyndicationContentFunction() {
 
 	return async function renderSyndicationContent(entry: ComputedEntry<'locations' | 'posts'>) {
 		const { Content } = await render(entry);
+		const html = await renderFeed(Content, {
+			locals: { imageTitleOverride: getImageTitleOverride(entry) },
+		});
 
-		return prepareSyndicationHtml(stripFootnotes(await renderFeed(Content)), {
+		return prepareSyndicationHtml(stripFootnotes(html), {
 			schema: syndicationSchemaWithoutSpans,
 			site,
 		});

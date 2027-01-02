@@ -72,10 +72,3 @@ export function makeListingLocations() {
 		makeEntry('locations', 'no-image', { dateCreated: new Date(2020, 0, 1), entryQuality: 2 }),
 	];
 }
-
-export function createLookupByIds<T extends CollectionKey>(entries: Array<ComputedEntry<T>>) {
-	const entriesById = new Map(entries.map((entry) => [entry.id, entry] as const));
-
-	return (ids: Array<string>) =>
-		ids.map((id) => entriesById.get(id)).filter((entry) => entry !== undefined);
-}

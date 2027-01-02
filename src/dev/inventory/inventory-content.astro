@@ -79,14 +79,13 @@ const sampleItem = sampleItems[0];
 	>
 		<ContentSection>
 			<Fragment slot="section-title">Default title</Fragment>
-			<Fragment slot="section-subtitle">A subtitle beneath it</Fragment>
 			<Fragment slot="section-description">
 				<p>A description, rendered through the prose surface.</p>
 			</Fragment>
 			<p class={captionClass}>Section children</p>
 		</ContentSection>
-		<ContentSection marginSmall={true} titleLarge={true}>
-			<Fragment slot="section-title">titleLarge with marginSmall</Fragment>
+		<ContentSection marginSmall={true}>
+			<Fragment slot="section-title">marginSmall</Fragment>
 			<p class={captionClass}>Section children</p>
 		</ContentSection>
 		<ContentSection fillViewport={true}>
@@ -122,12 +121,7 @@ const sampleItem = sampleItems[0];
 						<TextMultilingual content={sampleTitleChinese} />
 					</Fragment>
 					<Fragment slot="preview-subtitle">
-						<PreviewSubtitle
-							item={sampleItem}
-							showCollection={true}
-							showDate={true}
-							showLocations={true}
-						/>
+						<PreviewSubtitle item={sampleItem} showDate={true} showLocations={true} />
 					</Fragment>
 					<Fragment slot="preview-description">
 						<Fragment set:html={renderMarkdownInline(sampleItem.description ?? '')} />
@@ -145,7 +139,6 @@ const sampleItem = sampleItems[0];
 		<div class="content-column">
 			<PreviewGrid
 				items={sampleItems}
-				showCollection={true}
 				showDate={true}
 				showDescription={true}
 				showLocations={true}

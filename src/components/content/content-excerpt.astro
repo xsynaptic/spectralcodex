@@ -26,10 +26,8 @@ const { class: className, entryUrl, imageId, showDivider, ...props } = Astro.pro
 
 const title = await renderSlot(Astro.slots, 'excerpt-title');
 const subtitle = await renderSlot(Astro.slots, 'excerpt-subtitle');
-const description = await renderSlot(Astro.slots, 'excerpt-description');
 const content = await renderSlot(Astro.slots, 'default');
 
-// Generate the excerpt
 const excerptSplit = content?.split(contentExcerptIdentifier) ?? [];
 const excerptContent = excerptSplit[0] ? stripFootnotes(excerptSplit[0]) : undefined;
 const hasExcerpt = excerptSplit.length > 1;
@@ -53,7 +51,7 @@ const readMoreHtml = title
 ---
 
 <article class:list={[className, MicroformatClassNames.Entry]} {...props}>
-	<header class:list={['content-column', description ? undefined : 'mb-2']}>
+	<header class="content-column mb-2">
 		<h2 class="mb-1 text-2xl font-bold lg:text-3xl">
 			<Anchor
 				anchorColor="title"
@@ -72,11 +70,6 @@ const readMoreHtml = title
 			>
 				<Fragment set:html={subtitle} />
 			</div>
-		) : undefined}
-		{description ? (
-			<Prose>
-				<Fragment set:html={description} />
-			</Prose>
 		) : undefined}
 	</header>
 	{imageProps && placeholderProps ? (

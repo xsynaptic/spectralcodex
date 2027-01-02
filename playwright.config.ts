@@ -58,7 +58,7 @@ export default defineConfig({
 				webServer: {
 					command: `pnpm astro preview --port ${String(localPort)}`,
 					env: { ASTRO_PREVIEW_BACKGROUND: '0' },
-					reuseExistingServer: true,
+					reuseExistingServer: false,
 					url: localUrl,
 				},
 			}),

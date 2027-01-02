@@ -13,7 +13,6 @@ export interface MapComponentProps extends Partial<Pick<MapOptions, 'interactive
 	controls?: ReadonlyArray<MapHostControlName> | undefined;
 	host?: MapHostOptions | undefined;
 	imageBaseUrl?: string | undefined;
-	isDev?: boolean | undefined;
 	isObjectiveFilterEnabled?: boolean | undefined;
 	languages?: Array<string> | undefined;
 	layers?: MapLayersOptions | undefined;

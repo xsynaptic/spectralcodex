@@ -14,7 +14,6 @@ import { getPagination } from '#lib/utils/pagination.ts';
 interface Props extends HTMLAttributes<'div'> {
 	items?: Array<CatalogItem>;
 	page?: Page<CatalogItem>;
-	previewOptions?: PreviewOptions | undefined;
 	sectionTitle?: string;
 	showMicroformats?: boolean | undefined;
 }
@@ -23,13 +22,12 @@ const {
 	class: className,
 	items,
 	page,
-	previewOptions,
 	sectionTitle,
 	showMicroformats = false,
 	...props
 } = Astro.props;
 
-const defaultPreviewOptions: PreviewOptions = {
+const previewOptions: PreviewOptions = {
 	showDate: true,
 	showRegion: true,
 	showTitleMultilingual: true,
@@ -48,21 +46,11 @@ const t = getTranslations();
 >
 	{page ? (
 		<>
-			<PreviewGrid
-				items={page.data}
-				showMicroformats={showMicroformats}
-				{...defaultPreviewOptions}
-				{...previewOptions}
-			/>
+			<PreviewGrid items={page.data} showMicroformats={showMicroformats} {...previewOptions} />
 			<PaginationControls class="mt-4 md:mt-8" pagination={getPagination(page)} />
 		</>
 	) : undefined}
 	{items ? (
-		<PreviewGrid
-			items={items}
-			showMicroformats={showMicroformats}
-			{...defaultPreviewOptions}
-			{...previewOptions}
-		/>
+		<PreviewGrid items={items} showMicroformats={showMicroformats} {...previewOptions} />
 	) : undefined}
 </ContentSection>

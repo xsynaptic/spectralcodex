@@ -9,12 +9,13 @@ import { formatNumber, formatStringTemplate } from '#lib/utils/text.ts';
 
 interface Props {
 	count?: number | undefined;
-	countThreshold?: number | undefined;
 	items: Array<CatalogItem>;
 	url?: string | undefined;
 }
 
-const { count, countThreshold = 10, items, url, ...props } = Astro.props;
+const { count, items, url, ...props } = Astro.props;
+
+const countThreshold = 10;
 
 const t = getTranslations();
 

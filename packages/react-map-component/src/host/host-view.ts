@@ -8,7 +8,7 @@ import { useMapConfig } from '#lib/config.tsx';
 import { mapSyncEventName } from '#lib/constants.ts';
 import { useMapStore } from '#store/store.tsx';
 
-export function parseMapView(value: string | undefined, isDev = false): MapView {
+export function parseMapView(value: string | undefined): MapView {
 	if (!value) return {};
 
 	try {
@@ -18,7 +18,7 @@ export function parseMapView(value: string | undefined, isDev = false): MapView 
 
 		return view;
 	} catch (error) {
-		if (isDev) console.warn('[Map] Malformed host view:', error);
+		if (import.meta.env.DEV) console.warn('[Map] Malformed host view:', error);
 
 		return {};
 	}

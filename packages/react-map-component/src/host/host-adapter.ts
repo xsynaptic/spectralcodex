@@ -18,7 +18,6 @@ function send(name: MapHostControlName) {
 export function createMapHost({
 	controls = [],
 	host,
-	isDev,
 	mapId,
 	scopeVersion,
 	targetIds,
@@ -49,14 +48,14 @@ export function createMapHost({
 			document.dispatchEvent(new CustomEvent(mapPrefetchEventName, { detail: { url } }));
 		},
 		readMissedViews: () =>
-			readMissedViewKeys({ mapId, scopeVersion }).map((viewKey) => parseMapView(viewKey, isDev)),
+			readMissedViewKeys({ mapId, scopeVersion }).map((viewKey) => parseMapView(viewKey)),
 		readView: () => {
 			const viewKey =
 				typeof document === 'undefined'
 					? undefined
 					: (document.documentElement.getAttribute(mapViewAttribute) ?? undefined);
 
-			return { view: parseMapView(viewKey, isDev), viewKey };
+			return { view: parseMapView(viewKey), viewKey };
 		},
 		send,
 	};

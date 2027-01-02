@@ -1,6 +1,6 @@
 import type { ContentLink } from '@spectralcodex/shared/links';
 
-import { getLinkUrls, isLinkUrlMatch } from '@spectralcodex/shared/links';
+import { getLinkUrls } from '@spectralcodex/shared/links';
 
 export interface ResourceAssociation {
 	locationIdsByResourceId: Map<string, Array<string>>;
@@ -23,8 +23,21 @@ interface ResourceLike {
 	id: string;
 }
 
-// Entry identity across raw and computed reads is not guaranteed; IDs resolve via entriesMap
-// Array order follows content-collection order, which the per-resource scans this replaced produced
+// Longest pattern first, because one Resource's address can contain another's: `tfai.openmuseum.tw` contains `openmuseum.tw`
+export function createResourceMatcher<Resource extends ResourceLike>(
+	resources: ReadonlyArray<Resource>,
+) {
+	const candidates = resources
+		.flatMap((resource) =>
+			[resource.data.match ?? []].flat().map((pattern) => ({ pattern, resource })),
+		)
+		.toSorted((a, b) => b.pattern.length - a.pattern.length);
+
+	return function matchResource(linkUrl: string): Resource | undefined {
+		return candidates.find(({ pattern }) => linkUrl.includes(pattern))?.resource;
+	};
+}
+
 export function buildResourceAssociation(
 	resources: ReadonlyArray<ResourceLike>,
 	locations: ReadonlyArray<ContentLike>,
@@ -32,6 +45,7 @@ export function buildResourceAssociation(
 ): ResourceAssociation {
 	const locationIdsByResourceId = new Map<string, Array<string>>();
 	const postIdsByResourceId = new Map<string, Array<string>>();
+	const matchResource = createResourceMatcher(resources);
 
 	for (const resource of resources) {
 		locationIdsByResourceId.set(resource.id, []);
@@ -43,19 +57,16 @@ export function buildResourceAssociation(
 		idsByResourceId: Map<string, Array<string>>,
 	) {
 		for (const entry of content) {
-			const linkUrls = getLinkUrls(entry.data.links);
-			const sourceIds = getSourceIds(entry.data.sources);
+			const resourceIds = getSourceIds(entry.data.sources);
 
-			if (linkUrls.length === 0 && sourceIds.size === 0) continue;
+			for (const linkUrl of getLinkUrls(entry.data.links)) {
+				const resource = matchResource(linkUrl);
 
-			for (const resource of resources) {
-				const hasLinkMatch = linkUrls.some((linkUrl) =>
-					isLinkUrlMatch(linkUrl, resource.data.match),
-				);
+				if (resource) resourceIds.add(resource.id);
+			}
 
-				if (hasLinkMatch || sourceIds.has(resource.id)) {
-					idsByResourceId.get(resource.id)?.push(entry.id);
-				}
+			for (const resourceId of resourceIds) {
+				idsByResourceId.get(resourceId)?.push(entry.id);
 			}
 		}
 	}

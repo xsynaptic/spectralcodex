@@ -8,18 +8,19 @@ import { getTranslations } from '#lib/i18n/i18n-translations.ts';
 
 interface Props {
 	entry: ComputedEntry<'regions'>;
-	limit?: number | undefined;
 }
 
-const { entry, limit = 12 } = Astro.props;
+const { entry } = Astro.props;
+
+const regionsLimit = 100;
 
 // Only show alternate titles above this depth; saves space for top-level regions
 const showTitleAltDepth = 2;
 
 const getRegionsRelatedByIds = await createRegionsRelatedFunction();
 
-const regionChildren = getRegionsRelatedByIds(entry.data._children, limit);
-const regionSiblings = getRegionsRelatedByIds(entry.data._siblings, limit);
+const regionChildren = getRegionsRelatedByIds(entry.data._children, regionsLimit);
+const regionSiblings = getRegionsRelatedByIds(entry.data._siblings, regionsLimit);
 
 const getRegionAncestors = await createRegionAncestorsFunction();
 

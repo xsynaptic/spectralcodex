@@ -126,7 +126,7 @@ const imageGroupContexts = [
 					placeholderProps={sampleImage.placeholderProps}
 				>
 					<Image {...sampleImage.imageProps} />
-					<ImageMetadata entry={sampleImage.entry} />
+					<ImageMetadata entry={sampleImage.entry} title={sampleImage.entry.data.title} />
 				</ImagePlaceholder>
 			</Specimen>
 			{imageGroupContexts.map(({ context, note }) => (

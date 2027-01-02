@@ -33,9 +33,7 @@ const anchorColorsOnLight = ['accent', 'highlight', 'primary', 'title'] as const
 
 const anchorColorOnDark = 'primary-bright';
 
-const washColorsOnLight = ['primary', 'accent', 'highlight'] as const;
-
-const washColorsOnDark = ['primary-bright', 'accent-bright', 'highlight-bright'] as const;
+const washColorsOnLight = ['primary', 'accent'] as const;
 
 const washColorsFeatured = ['primary-featured', 'accent-featured'] as const;
 
@@ -77,7 +75,7 @@ const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-prim
 	</Specimen>
 	<Specimen
 		name="text-wash"
-		note="Bright variants want a dark ground; the featured pair swaps at <code>sm</code>."
+		note="The featured pair swaps to a dark ground at <code>sm</code>."
 		source="components/parts/text-wash.astro"
 	>
 		<div class="flex flex-col gap-4">
@@ -89,11 +87,6 @@ const cellClass = 'border-b border-primary-200 py-1.5 align-top dark:border-prim
 				))}
 			</div>
 			<div class="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-xs bg-primary-800 px-5 py-4">
-				{washColorsOnDark.map((washColor) => (
-					<TextWash class="text-2xl font-semibold" washColor={washColor}>
-						{washColor}
-					</TextWash>
-				))}
 				{washColorsFeatured.map((washColor) => (
 					<TextWash class="text-2xl font-semibold" washColor={washColor}>
 						{washColor}

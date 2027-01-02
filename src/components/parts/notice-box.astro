@@ -31,10 +31,9 @@ const severityClasses = {
 
 interface Props extends HTMLAttributes<'div'> {
 	severity: NoticeBoxSeverity;
-	showIcon?: boolean;
 }
 
-const { class: className, role = 'note', severity, showIcon = true, ...props } = Astro.props;
+const { class: className, role = 'note', severity, ...props } = Astro.props;
 
 const t = getTranslations();
 ---
@@ -48,12 +47,10 @@ const t = getTranslations();
 	role={role}
 	{...props}
 >
-	{showIcon ? (
-		<div class="notice-icon border-r px-1 py-1">
-			<span class="sr-only">{t(severityLabelKeys[severity])}</span>
-			<Icon name={severityIcons[severity]} size={20} />
-		</div>
-	) : undefined}
+	<div class="notice-icon border-r px-1 py-1">
+		<span class="sr-only">{t(severityLabelKeys[severity])}</span>
+		<Icon name={severityIcons[severity]} size={20} />
+	</div>
 	<div class="py-1 pr-2 pl-1 text-sm">
 		<slot />
 	</div>

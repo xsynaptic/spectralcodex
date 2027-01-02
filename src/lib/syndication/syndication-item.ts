@@ -17,6 +17,7 @@ import { getImageFeedWidth } from '#lib/image/image-layout.ts';
 import { createImageUrlFunction } from '#lib/image/image-url.ts';
 import { createRenderSyndicationContentFunction } from '#lib/syndication/syndication-render.ts';
 import { getSyndicationTags } from '#lib/syndication/syndication-tags.ts';
+import { getImageTitleOverride } from '#lib/utils/content-policy.ts';
 import { getDescriptionRenderedText } from '#lib/utils/description-data.ts';
 import { getAbsoluteUrl, getContentPath } from '#lib/utils/routing.ts';
 import { sanitizeImageAltAttribute } from '#lib/utils/text.ts';
@@ -45,7 +46,7 @@ async function createSyndicationImageFunction() {
 		if (size.height === undefined) return;
 
 		return {
-			alt: sanitizeImageAltAttribute(imageEntry.data.title),
+			alt: sanitizeImageAltAttribute(getImageTitleOverride(entry) ?? imageEntry.data.title),
 			height: size.height,
 			type: imageContentTypes[imagePresets.feed.format],
 			url: createImageUrlFunction({ imageSource, preset: 'feed' })(size.width),

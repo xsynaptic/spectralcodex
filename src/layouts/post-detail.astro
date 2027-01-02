@@ -85,6 +85,6 @@ const atlas = await getAtlasScopePage(entry);
 	<SectionSeries entry={entry} />
 	<SectionBacklinks backlinks={backlinks} />
 	<SectionWebmentions entry={entry} />
-	<SectionSimilar entry={entry} limit={12} showPreviews={true} />
+	<SectionSimilar entry={entry} />
 	<SectionDateList dates={entry.data.dateRecorded} sectionTitle={t('section.dateRecorded')} />
 </ContentEntryArticle>

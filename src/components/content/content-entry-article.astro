@@ -57,9 +57,6 @@ const hasHeroImage = !!imageFeaturedHeroGroup && imageFeaturedHeroGroup.length >
 				<slot name="header-subtitle" />
 				<ContentDate dateCreated={entry.data.dateCreated} dateUpdated={entry.data.dateUpdated} />
 			</Fragment>
-			<Fragment slot="header-caption">
-				<slot name="header-caption" />
-			</Fragment>
 		</ContentEntryHeader>
 		<slot />
 		<SectionAuthor showAuthor={false} />
