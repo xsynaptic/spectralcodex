@@ -56,7 +56,7 @@ services:
 
   # Umami analytics
   umami:
-    image: ghcr.io/umami-software/umami:3.5.0
+    image: ghcr.io/umami-software/umami:3.6.0
     container_name: umami
     init: true
     mem_limit: 512m
