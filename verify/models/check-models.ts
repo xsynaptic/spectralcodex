@@ -1,12 +1,19 @@
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { text } from 'node:stream/consumers';
 
 import type { ModelClaims } from './claims.ts';
 
 import { claims } from './claims.ts';
+import {
+	composeArguments,
+	concurrentRuns,
+	modelsDirectory,
+	runTlc,
+	tlcExitCode,
+	workersPerRun,
+} from './run-tlc.ts';
 
 interface CheckResult {
 	isPassed: boolean;
@@ -22,27 +29,6 @@ interface ExpressionRow {
 	start: number;
 }
 
-interface TlcRun {
-	cfg: Array<string>;
-	flags?: Array<string>;
-	label: string;
-	model: string;
-	module: string;
-}
-
-const modelsDirectory = import.meta.dirname;
-const composeArguments = ['compose', '-f', path.join(modelsDirectory, 'compose.yaml')];
-
-// Each container's JVM may take a quarter of Docker's memory, so a fifth at once could run it out
-const concurrentRuns = 4;
-
-const tlcExitCode = {
-	deadlock: 11,
-	holds: 0,
-	invariantBroken: 12,
-	propertyBroken: 13,
-} as const;
-
 const coverageRowPattern = /^<(\w+) line [^>]*>: \d+:(\d+)$/gm;
 const expressionRowPattern =
 	/^\s+\|*line (\d+), col (\d+) to line (\d+), col (\d+) of module (\w+): (\d+)$/gm;
@@ -55,54 +41,6 @@ const contractSizePattern = /<<\s*"contract",\s*(\d+)\s*>>/;
 const reachedPattern = /<<\s*"reached",/g;
 // Progress lines repeat this phrase with thousands separators; only the final summary starts a line
 const finalCountPattern = /^\d+ states generated, (\d+) distinct states found/m;
-
-async function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }: TlcRun) {
-	const configFile = `${model}-${label}.cfg`;
-
-	writeFileSync(path.join(runDirectory, configFile), `${cfg.join('\n')}\n`);
-
-	const tlc = spawn(
-		'docker',
-		[
-			...composeArguments,
-			'run',
-			'--rm',
-			'-q',
-			'-v',
-			`${runDirectory}:/cfg:ro`,
-			'tlc',
-			'-workers',
-			'1',
-			'-fp',
-			'0',
-			// The models mount is read-only, so the files TLC writes stay in the container
-			'-metadir',
-			'/tmp/tlc',
-			...flags,
-			'-config',
-			`/cfg/${configFile}`,
-			`${model}/${module}.tla`,
-		],
-		{ stdio: ['ignore', 'pipe', 'pipe'] },
-	);
-
-	const [stdout, stderr, status] = await Promise.all([
-		text(tlc.stdout),
-		text(tlc.stderr),
-		new Promise<null | number>((resolve, reject) => {
-			tlc.once('error', reject);
-			tlc.once('close', resolve);
-		}),
-	]);
-	const output = `${stdout}${stderr}`;
-
-	if (status === tlcExitCode.holds) return { output, status, verdict: 'holds' } as const;
-	if (status === tlcExitCode.invariantBroken || status === tlcExitCode.propertyBroken) {
-		return { output, status, verdict: 'breaks' } as const;
-	}
-
-	return { output, status, verdict: 'error' } as const;
-}
 
 function getToolError(
 	model: string,
@@ -145,6 +83,7 @@ function readCoverage(output: string) {
 	return { deadActions, deadExpressions, isInitCovered };
 }
 
+// Assumes no TLA+ line runs past 10,000 columns
 function toPosition(line: string | undefined, column: string | undefined): number {
 	return Number(line) * 10_000 + Number(column);
 }
@@ -262,6 +201,8 @@ async function checkHolds(
 		label: 'holds',
 		model,
 		module: 'spec',
+		// A contract keeps its count in a TLC register, and each worker has its own copy, so more than one worker would miscount
+		workers: contract === undefined ? workersPerRun : 1,
 	});
 
 	if (run.verdict === 'error') return getToolError(model, 'holds', run);
@@ -297,9 +238,11 @@ async function checkMutant(
 			// The holds run owns deadlock; a mutant is judged only on its rule
 			'CHECK_DEADLOCK FALSE',
 		],
+		// Two claims can share a mutant and run at the same time, so the rule is in the name to give each its own config file
 		label: `mutant-${mutant}-${rule}`,
 		model,
 		module: 'mutants',
+		rule,
 	});
 
 	if (run.verdict === 'error') return getToolError(model, `mutant ${mutant}`, run);
@@ -327,6 +270,7 @@ async function checkFinding(
 		label: `finding-${rule}`,
 		model,
 		module: 'spec',
+		rule,
 	});
 
 	if (run.verdict === 'error') return getToolError(model, `finding ${rule}`, run);
@@ -346,6 +290,7 @@ async function checkWitness(runDirectory: string, model: string): Promise<CheckR
 		label: 'witness',
 		model,
 		module: 'witness',
+		rule: 'PathNotReplayed',
 	});
 
 	if (run.verdict === 'error') return getToolError(model, 'witness', run);
