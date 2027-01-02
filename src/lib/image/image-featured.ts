@@ -4,8 +4,6 @@ import type {
 	ImageFeaturedObject,
 } from '@spectralcodex/shared/schemas';
 
-import * as R from 'remeda';
-
 import type {
 	CatalogCaption,
 	CatalogItem,
@@ -28,15 +26,13 @@ export function getImageFeaturedGroup({
 export function getImageFeaturedGroupByCatalog({
 	hero = false,
 	items,
-	shuffle = false,
 }: {
 	hero?: boolean;
 	items: Array<CatalogItem> | undefined;
-	shuffle?: boolean;
 }): Array<ImageFeaturedWithCaption> | undefined {
 	if (!items || items.length === 0) return;
 
-	const itemsWithImages = items.flatMap((item) => {
+	return items.flatMap((item) => {
 		const id = hero ? item.imageHeroId : item.imageId;
 
 		if (!id) return [];
@@ -54,8 +50,6 @@ export function getImageFeaturedGroupByCatalog({
 			},
 		];
 	});
-
-	return shuffle ? R.shuffle(itemsWithImages) : itemsWithImages;
 }
 
 // Post-like policy: heroes are opt-in via "hero: true" and authored order

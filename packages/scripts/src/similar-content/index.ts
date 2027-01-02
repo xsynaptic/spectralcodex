@@ -1,4 +1,5 @@
 import type { ContentEntry } from '@xsynaptic/astro-scripts';
+import type { Matches } from 'usearch';
 
 import { pipeline } from '@huggingface/transformers';
 import { createSqliteCache } from '@spectralcodex/shared/cache';
@@ -19,7 +20,7 @@ import {
 import { sanitizeMdx } from '@xsynaptic/unified-tools';
 import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { Index, MetricKind, ScalarKind } from 'usearch';
+import { BatchMatches, exactSearch, MetricKind } from 'usearch';
 
 import type { SimilarContentMetadata } from '#similar-content/metadata.ts';
 
@@ -61,41 +62,11 @@ const modelKey = 'mpnet' satisfies keyof typeof ModelsEnum;
 
 type FeatureExtractor = Awaited<ReturnType<typeof pipeline<'feature-extraction'>>>;
 
-interface SimilarContentIndex {
-	index: Index;
-	keyToEmbedding: Map<bigint, SimilarContentEmbedding>;
-}
-
-interface SimilarContentQueryOptions extends SimilarContentIndex {
-	candidateCount: number;
+interface SimilarContentRankOptions {
+	embeddings: Array<SimilarContentEmbedding>;
+	matches: Matches;
 	minScore: number;
 	resultCount: number;
-}
-
-// usearch needs numeric BigInt keys, so an embedding is addressed by its position in the array
-function buildSimilarContentIndex(
-	embeddings: Array<SimilarContentEmbedding>,
-	options: { candidateCount: number; dimensions: number },
-): SimilarContentIndex {
-	const index = new Index({
-		connectivity: 16,
-		dimensions: options.dimensions,
-		expansion_add: 128,
-		expansion_search: options.candidateCount * 2, // 2x improves recall without significant slowdown
-		metric: MetricKind.Cos,
-		multi: false,
-		quantization: ScalarKind.F32,
-	});
-	const keyToEmbedding = new Map<bigint, SimilarContentEmbedding>();
-
-	for (const [position, embedding] of embeddings.entries()) {
-		const key = BigInt(position);
-
-		keyToEmbedding.set(key, embedding);
-		index.add(key, embedding.vector);
-	}
-
-	return { index, keyToEmbedding };
 }
 
 function calculateSimilarities(
@@ -108,23 +79,24 @@ function calculateSimilarities(
 		throw new Error('No embeddings to process');
 	}
 
-	// Over-fetch candidates for re-ranking
-	// expansion_search must be >= candidateCount or usearch silently loses recall
-	const candidateCount = Math.max(resultCount * 3, 50);
+	const dimensions = firstVector.length;
+	const vectors = new Float32Array(embeddings.length * dimensions);
 
-	const { index, keyToEmbedding } = buildSimilarContentIndex(embeddings, {
-		candidateCount,
-		dimensions: firstVector.length,
-	});
+	for (const [position, embedding] of embeddings.entries()) {
+		vectors.set(embedding.vector, position * dimensions);
+	}
+
+	// Over-fetch candidates for re-ranking
+	const candidateCount = Math.min(Math.max(resultCount * 3, 50), embeddings.length);
 
 	const queryStart = performance.now();
+	const matches = exactSearch(vectors, vectors, dimensions, candidateCount, MetricKind.Cos);
 	const result: SimilarContentResult = {};
 
-	for (const current of embeddings) {
-		result[current.id] = querySimilarItems(current, {
-			candidateCount,
-			index,
-			keyToEmbedding,
+	for (const [position, current] of embeddings.entries()) {
+		result[current.id] = rankSimilarItems(current, {
+			embeddings,
+			matches: matches instanceof BatchMatches ? matches.get(position) : matches,
 			minScore,
 			resultCount,
 		});
@@ -279,19 +251,15 @@ async function getContentEntries(): Promise<Array<EmbeddableEntry>> {
 	return entries;
 }
 
-function querySimilarItems(
+function rankSimilarItems(
 	current: SimilarContentEmbedding,
-	options: SimilarContentQueryOptions,
+	{ embeddings, matches, minScore, resultCount }: SimilarContentRankOptions,
 ): Array<SimilarContentItem> {
-	const { candidateCount, index, keyToEmbedding, minScore, resultCount } = options;
-
-	const { distances, keys } = index.search(current.vector, candidateCount, 0);
-
 	const candidates: Array<SimilarContentItem> = [];
 
-	for (const [position, key] of keys.entries()) {
-		const distance = distances[position];
-		const other = keyToEmbedding.get(key);
+	for (const [rank, key] of matches.keys.entries()) {
+		const distance = matches.distances[rank];
+		const other = embeddings[Number(key)];
 
 		if (!other || other.id === current.id) continue;
 

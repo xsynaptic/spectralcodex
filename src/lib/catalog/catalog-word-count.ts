@@ -23,7 +23,7 @@ export function createWordCountFunction({ cache }: { cache: Cache<number> }) {
 				body: entry.body,
 				description,
 				mdxComponents,
-				version: 1,
+				version: 2,
 			},
 		});
 
