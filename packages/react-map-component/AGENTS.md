@@ -24,7 +24,6 @@ Location knowledge (Status and its records) enters the package only through the 
 - Every click and search pick goes through `resolveClick` in `host/host-click-factory.ts`. The host only routes the URL it gets back.
 - The pulse ring marks only the page being read; a selected Point shows as its enlarged symbol under the popup.
 - The Sheet is a pane translated over the document, keeping its rest and the reader's scroll as two offsets; one built on the document's scroll failed on phones.
-- Links that navigate within the site carry no `data-umami-event`, because umami turns those clicks into full page loads, which unload the Atlas map.
 
 ## Search
 

@@ -1,7 +1,8 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { text } from 'node:stream/consumers';
 
 import type { ModelClaims } from './claims.ts';
 
@@ -32,6 +33,9 @@ interface TlcRun {
 const modelsDirectory = import.meta.dirname;
 const composeArguments = ['compose', '-f', path.join(modelsDirectory, 'compose.yaml')];
 
+// Each container's JVM may take a quarter of Docker's memory, so a fifth at once could run it out
+const concurrentRuns = 4;
+
 const tlcExitCode = {
 	deadlock: 11,
 	holds: 0,
@@ -52,12 +56,12 @@ const reachedPattern = /<<\s*"reached",/g;
 // Progress lines repeat this phrase with thousands separators; only the final summary starts a line
 const finalCountPattern = /^\d+ states generated, (\d+) distinct states found/m;
 
-function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }: TlcRun) {
+async function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }: TlcRun) {
 	const configFile = `${model}-${label}.cfg`;
 
 	writeFileSync(path.join(runDirectory, configFile), `${cfg.join('\n')}\n`);
 
-	const result = spawnSync(
+	const tlc = spawn(
 		'docker',
 		[
 			...composeArguments,
@@ -79,13 +83,18 @@ function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }:
 			`/cfg/${configFile}`,
 			`${model}/${module}.tla`,
 		],
-		{ encoding: 'utf8', maxBuffer: 1 << 26 },
+		{ stdio: ['ignore', 'pipe', 'pipe'] },
 	);
 
-	if (result.error) throw result.error;
-
-	const output = `${result.stdout}${result.stderr}`;
-	const { status } = result;
+	const [stdout, stderr, status] = await Promise.all([
+		text(tlc.stdout),
+		text(tlc.stderr),
+		new Promise<null | number>((resolve, reject) => {
+			tlc.once('error', reject);
+			tlc.once('close', resolve);
+		}),
+	]);
+	const output = `${stdout}${stderr}`;
 
 	if (status === tlcExitCode.holds) return { output, status, verdict: 'holds' } as const;
 	if (status === tlcExitCode.invariantBroken || status === tlcExitCode.propertyBroken) {
@@ -236,10 +245,14 @@ function getHoldsLine(model: string, { contract, holds, properties }: ModelClaim
 	return `${model}: ${holding} over ${states} states, every action enabled${exact}`;
 }
 
-function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaims): CheckResult {
+async function checkHolds(
+	runDirectory: string,
+	model: string,
+	modelClaims: ModelClaims,
+): Promise<CheckResult> {
 	const { contract, holds, properties } = modelClaims;
 	const invariants = contract === undefined ? holds : [...holds, contract];
-	const run = runTlc(runDirectory, {
+	const run = await runTlc(runDirectory, {
 		cfg: [
 			'SPECIFICATION Spec',
 			...getRuleLines('INVARIANT', invariants),
@@ -271,12 +284,12 @@ function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaim
 	};
 }
 
-function checkMutant(
+async function checkMutant(
 	runDirectory: string,
 	model: string,
 	{ keyword, mutant, replace, rule }: ModelClaims['mutants'][number] & { keyword: string },
-): CheckResult {
-	const run = runTlc(runDirectory, {
+): Promise<CheckResult> {
+	const run = await runTlc(runDirectory, {
 		cfg: [
 			'SPECIFICATION Spec',
 			`${keyword} ${rule}`,
@@ -284,7 +297,7 @@ function checkMutant(
 			// The holds run owns deadlock; a mutant is judged only on its rule
 			'CHECK_DEADLOCK FALSE',
 		],
-		label: `mutant-${mutant}`,
+		label: `mutant-${mutant}-${rule}`,
 		model,
 		module: 'mutants',
 	});
@@ -300,12 +313,12 @@ function checkMutant(
 	return { isPassed: true, line: `${model}: mutant ${mutant} breaks ${rule}` };
 }
 
-function checkFinding(
+async function checkFinding(
 	runDirectory: string,
 	model: string,
 	{ isTemporal = false, rule }: ModelClaims['findings'][number],
-): CheckResult {
-	const run = runTlc(runDirectory, {
+): Promise<CheckResult> {
+	const run = await runTlc(runDirectory, {
 		cfg: [
 			'SPECIFICATION Spec',
 			`${isTemporal ? 'PROPERTY' : 'INVARIANT'} ${rule}`,
@@ -327,8 +340,8 @@ function checkFinding(
 	return { isPassed: true, line: `${model}: finding ${rule} still breaks` };
 }
 
-function checkWitness(runDirectory: string, model: string): CheckResult {
-	const run = runTlc(runDirectory, {
+async function checkWitness(runDirectory: string, model: string): Promise<CheckResult> {
+	const run = await runTlc(runDirectory, {
 		cfg: ['SPECIFICATION WitnessSpec', 'INVARIANT PathNotReplayed', 'CHECK_DEADLOCK FALSE'],
 		label: 'witness',
 		model,
@@ -399,20 +412,34 @@ function* checkModel(runDirectory: string, model: string, modelClaims: ModelClai
 	}
 }
 
-function reportModel(runDirectory: string, model: string, modelClaims: ModelClaims | undefined) {
-	let failures = 0;
+function* checkModels(runDirectory: string) {
+	for (const model of models) {
+		yield* checkModel(runDirectory, model, claimsByModel.get(model));
+	}
+}
 
-	for (const result of checkModel(runDirectory, model, modelClaims)) {
-		console.log(`${result.isPassed ? 'ok  ' : 'FAIL'} ${result.line}`);
+// A check starts when a worker takes it from the generator, so the number of workers caps how many run at once
+async function runChecks(checks: ReturnType<typeof checkModels>) {
+	const started: Array<Promise<CheckResult>> = [];
 
-		if (result.isPassed) continue;
+	async function work() {
+		for (const check of checks) {
+			const result = Promise.resolve(check);
 
-		failures += 1;
-
-		if (result.output) console.log(result.output.split('\n').slice(-30).join('\n'));
+			started.push(result);
+			await result;
+		}
 	}
 
-	return failures;
+	await Promise.all(Array.from({ length: concurrentRuns }, work));
+
+	return Promise.all(started);
+}
+
+function reportResult({ isPassed, line, output }: CheckResult) {
+	console.log(`${isPassed ? 'ok  ' : 'FAIL'} ${line}`);
+
+	if (!isPassed && output) console.log(output.split('\n').slice(-30).join('\n'));
 }
 
 const claimsByModel = new Map<string, ModelClaims>(Object.entries(claims));
@@ -429,14 +456,13 @@ const build = spawnSync('docker', [...composeArguments, 'build', '-q'], {
 if (build.status !== 0) throw new Error('The TLC image failed to build');
 
 const runDirectory = mkdtempSync(path.join(tmpdir(), 'check-models-'));
-let failures = 0;
 
 try {
-	for (const model of models) {
-		failures += reportModel(runDirectory, model, claimsByModel.get(model));
-	}
+	const results = await runChecks(checkModels(runDirectory));
+
+	for (const result of results) reportResult(result);
+
+	process.exitCode = results.every((result) => result.isPassed) ? 0 : 1;
 } finally {
 	rmSync(runDirectory, { force: true, recursive: true });
 }
-
-process.exitCode = failures > 0 ? 1 : 0;

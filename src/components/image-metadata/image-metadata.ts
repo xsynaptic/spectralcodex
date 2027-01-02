@@ -16,7 +16,6 @@ document.addEventListener(
 	{ capture: true },
 );
 
-// Not `data-umami-event`: on a link the tracker holds navigation until its beacon returns
 document.addEventListener('click', ({ target }) => {
 	if (!(target instanceof Element)) return;
 

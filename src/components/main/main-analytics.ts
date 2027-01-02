@@ -2,7 +2,6 @@ import {
 	mapSearchEndEventName,
 	mapTrackEventName,
 } from '@spectralcodex/react-map-component/constants';
-import { recordTraversalPageviews } from '@xsynaptic/analytics/umami';
 import {
 	normalizeSearchQuery,
 	searchToggleSearchEndEventName,
@@ -45,5 +44,3 @@ document.addEventListener(
 		sendEvent('map-search-empty', { query: reportedQuery, ...scope });
 	},
 );
-
-recordTraversalPageviews();

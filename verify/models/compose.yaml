@@ -16,6 +16,8 @@ services:
         FROM gcr.io/distroless/java21-debian13@sha256:29750d2a367acdc928604e0e188e7ca8025ee29b0e6d19eae15a72e4e43dc8fe
         COPY --from=build /src/tlatools/org.lamport.tlatools/dist/tla2tools.jar /opt/tla2tools.jar
         ENTRYPOINT ["java", "-XX:+UseParallelGC", "-DTLA-Library=/models", "-cp", "/opt/tla2tools.jar", "tlc2.TLC"]
+    # Concurrent runs would otherwise race to create the project's network
+    network_mode: none
     working_dir: /models
     volumes:
       - .:/models:ro
