@@ -1,6 +1,7 @@
 ---- MODULE spec ----
 \* One map, one popup; MapLibre's camera as its movement scheduler runs it
 \* Models packages/react-map-component/src/host/host-click.ts
+\* Models packages/react-map-component/src/host/host-click-factory.ts
 \* Models packages/react-map-component/src/store/store-factory.ts
 \* Models packages/react-map-component/src/host/host-inset.ts
 \* Models packages/react-map-component/src/targets/targets.tsx

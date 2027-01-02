@@ -14,9 +14,11 @@ afterEach(() => {
 });
 
 test('keeps the missed views in order, and a sync on the same page adds nothing', () => {
-	for (const viewKey of ['region', 'temple', 'temple', 'region']) addMissedView(key, viewKey);
+	for (const viewKey of ['region', 'temple', 'temple', 'region', 'region', 'temple']) {
+		addMissedView(key, viewKey);
+	}
 
-	expect(readMissedViewKeys(key)).toEqual(['region', 'temple', 'region']);
+	expect(readMissedViewKeys(key)).toEqual(['region', 'temple', 'region', 'temple']);
 
 	clearMissedViews(key);
 	expect(readMissedViewKeys(key)).toEqual([]);

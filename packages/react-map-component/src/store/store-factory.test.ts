@@ -187,13 +187,14 @@ describe('pin', () => {
 		return store;
 	}
 
-	test('stays while the reader opens menus, filters and expands clusters', () => {
+	test('stays while the reader opens menus, filters, expands clusters and clicks a lone Target', () => {
 		const store = createPinStore();
 		const { applyClick, setFilter, setOverlay } = store.getState().actions;
 
 		setOverlay('filter', true);
 		setFilter({ rating: 2 });
 		applyClick({ center: [0, 0], clusterId: 1, kind: 'expand-cluster' });
+		applyClick({ kind: 'none' });
 		expect(store.getState().pin).toEqual(center);
 	});
 
@@ -319,7 +320,19 @@ describe('surface rules over any sequence of steps', () => {
 		expect(after).toEqual(isLayersKept ? before : { kind: 'none' });
 	}
 
-	test('surfaces open only through their openers, hide only when told, and every other click dismisses all but the layers panel', () => {
+	function expectStepsToCloseOnlyTheirOwn(before: MapSurface, after: MapSurface, next: Step) {
+		if (next.kind === 'close' || next.kind === 'filter') {
+			expect(after).toEqual(before.kind === 'popup' ? { kind: 'none' } : before);
+		}
+
+		if (next.kind === 'overlay' && !next.isOpen) {
+			const isOwn = getIdentity(before) === `overlay ${next.overlay}`;
+
+			expect(after).toEqual(isOwn ? { kind: 'none' } : before);
+		}
+	}
+
+	test('surfaces open only through their openers, hide only when told, close only by their own steps, and every other click dismisses all but the layers panel', () => {
 		fc.assert(
 			fc.property(fc.array(step, { maxLength: 24 }), (steps) => {
 				const store = createMapStore();
@@ -335,6 +348,7 @@ describe('surface rules over any sequence of steps', () => {
 					expectVisibilityKeepsTheSurface(before, after, next);
 					expectHiddenOnlyByHide(before, after, next);
 					expectClicksToDismiss(before, after, next);
+					expectStepsToCloseOnlyTheirOwn(before, after, next);
 				}
 			}),
 			{ numRuns: 500 },

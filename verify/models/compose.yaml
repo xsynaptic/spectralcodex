@@ -1,6 +1,6 @@
 services:
   tlc:
-    image: tla2tools:2026.12.24.010009
+    image: tla2tools:2026.12.31.144741
     build:
       dockerfile_inline: |
         FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
@@ -8,7 +8,7 @@ services:
         RUN git init -q /src && cd /src \
           && git remote add origin https://github.com/tlaplus/tlaplus.git \
           && git sparse-checkout set tlatools/org.lamport.tlatools \
-          && git fetch -q --depth 1 --filter=blob:none origin 865079098ff49444e6e0b814adf9f88699db9d61 \
+          && git fetch -q --depth 1 --filter=blob:none origin 76957193632dfd942458f266b907ed32d591e4fd \
           && git checkout -q FETCH_HEAD
         RUN cd /src/tlatools/org.lamport.tlatools \
           && ant -q -f customBuild.xml -Dgit.shortRevision=$$(git rev-parse --short HEAD) compile compile-test dist
